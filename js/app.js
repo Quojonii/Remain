@@ -2110,10 +2110,10 @@ const EYE = (open) => open
   ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#4A4540"/></svg>'
   : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function signInSheet(msg, mode) {
-  const old = $('#signin'), keep = old ? { em: ($('#siEmail') || {}).value || '', fn: ($('#siFirst') || {}).value, ln: ($('#siLast') || {}).value } : {};
+  const old = $('#signin'), keep = old ? { em: ($('#siEmail') || {}).value || '', fn: ($('#siFirst') || {}).value } : {};
   if (old) old.remove();
   mode = mode === 'login' ? 'login' : 'create'; net.siMsg = msg || ''; const create = mode === 'create';
-  const first = keep.fn != null ? keep.fn : (S.profile.name || ''), last = keep.ln || '';
+  const first = keep.fn != null ? keep.fn : (S.profile.name || '');
   const o = document.createElement('div'); o.id = 'signin';
   o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; justify-content: center; overflow-y: auto; padding: 16px');
   const fld = 'display: block; width: 100%; min-width: 0; height: 56px; padding: 0 22px; border: 0; background: #F3F2F0; font-size: 16px; color: #1F1D1A; outline-offset: -2px';
@@ -2129,10 +2129,7 @@ function signInSheet(msg, mode) {
       ${net.siMsg ? `<p style="margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #3A3530">${net.siMsg}</p>` : ''}
       <button type="button" data-act="sigoogle" style="display: flex; align-items: center; justify-content: center; gap: 14px; height: 56px; border-radius: 999px; border: 1px solid #D6D2CC; background: #FFFFFF; font-size: 17px; font-weight: 500; color: #1F1D1A"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
       <span style="text-align: center; font-size: 16px; color: #6B655D">or</span>
-      ${create ? `<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px">
-        <input id="siFirst" type="text" autocomplete="given-name" placeholder="First Name" aria-label="First name" value="${esc(first)}" style="${fld}; border-radius: 999px 0 0 999px">
-        <input id="siLast" type="text" autocomplete="family-name" placeholder="Last Name" aria-label="Last name" value="${esc(last)}" style="${fld}; border-radius: 0 999px 999px 0">
-      </div>` : ''}
+      ${create ? `<input id="siFirst" type="text" autocomplete="name" placeholder="Name" aria-label="Name" value="${esc(first)}" style="${fld}; border-radius: 999px">` : ''}
       <input id="siEmail" type="email" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email" value="${esc(keep.em || '')}" style="${fld}; border-radius: 999px">
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 4px">
         <input id="siPass" type="password" autocomplete="${create ? 'new-password' : 'current-password'}" minlength="6" placeholder="Password" aria-label="Password" style="${fld}; border-radius: 999px 0 0 999px">
@@ -2673,11 +2670,11 @@ document.addEventListener('click', async (e) => {
   else if (act === 'sigoogle') { try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'siemail' || act === 'sicreate') {
     const em = $('#siEmail').value.trim(), pw = $('#siPass').value, mk = act === 'sicreate';
-    const fn = mk ? $('#siFirst').value.trim() : '', ln = mk ? $('#siLast').value.trim() : '';
-    if (mk && !fn) { siErr('Enter your first name.'); $('#siFirst').focus(); return; }
+    const fn = mk ? $('#siFirst').value.trim() : '';
+    if (mk && !fn) { siErr('Enter your name.'); $('#siFirst').focus(); return; }
     if (!em || !pw) { siErr('Enter your email and a password.'); return; }
-    if (mk && !S.profile.name) { S.profile.name = fn; save(true); }
-    try { await C.signInEmail(em, pw, mk, mk ? (fn + ' ' + ln).trim() : S.profile.name); const o = $('#signin'); if (o) o.remove(); toast((mk ? 'Account created.' : 'Signed in.') + (syncOn() ? ' Sync is on.' : ' Sync is off on this device.')); } catch (er) { siErr(authMsg(er)); }
+    if (mk && !S.profile.name) { S.profile.name = fn.split(' ')[0]; save(true); }
+    try { await C.signInEmail(em, pw, mk, mk ? fn : S.profile.name); const o = $('#signin'); if (o) o.remove(); toast((mk ? 'Account created.' : 'Signed in.') + (syncOn() ? ' Sync is on.' : ' Sync is off on this device.')); } catch (er) { siErr(authMsg(er)); }
   }
   else if (act === 'sieye') { const pi = $('#siPass'), show = pi.type === 'password'; pi.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', String(show)); t.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); t.innerHTML = EYE(!show); }
   else if (act === 'simode') { signInSheet(net.siMsg, t.dataset.mode); }
