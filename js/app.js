@@ -1,7 +1,10 @@
 import { getPassage, getVerseText, outsideLinks, parseRef, BOOKS } from './bible.js';
 import { heroFor } from './heroes.js';
+import { gameArt } from './gamearts.js';
 import { MAP_E, MAP_SVG } from './map.js';
-import { GAMES, MATURE, QUESTIONS as GQ } from './questions.js';
+import { GAMES, MATURE, QUESTIONS as GQ0 } from './questions.js';
+import { MORE as GQ1 } from './questions2.js';
+const GQ = GQ0.concat(GQ1);
 
 /* ---------- helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -398,21 +401,21 @@ function phoneNav(cur) {
   const tab = (icon, l, extra, on) => `style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; ${on ? 'color: #8A440A; font-size: 11px; font-weight: 600' : 'color: #6B655D; font-size: 11px'}; ${extra || ''}"`;
   const link = ([ic, l, h]) => { const on = h.slice(1) === cur; return `<a href="${h}" ${on ? 'aria-current="page" ' : ''}${tab(ic, l, '', on)}>${ico(ic, 22)}${l}</a>`; };
   const btn = (act, icon, l, label) => `<button type="button" data-act="${act}" aria-label="${label}" ${tab(0, l, 'border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit', false)}>${icon}${l}</button>`;
-  const grid = 'width: 50%; flex: 0 0 50%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); transition: visibility 0s';
+  const row = 'display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; width: 100%';
+  const mainHtml = main.map(link).join('') + btn('navmore', DOTS_SVG, 'More', 'More: prayers, fasting, goals, games and journey map');
+  const moreHtml = btn('navback', ico('back', 22), 'Back', 'Back to the main tabs') + more.map(link).join('');
+  window.__navRows = { main: mainHtml, more: moreHtml, row };
   return `<nav aria-label="Main" class="phone-nav" style="flex: 0 0 auto; background: #FFFFFF; border-top: 1px solid #E8E3DC; padding: 6px 4px 14px; overflow: hidden">
-  <div id="pnTrack" style="display: flex; width: 200%; transition: transform .32s cubic-bezier(.3,.7,.2,1); transform: translateX(${onMore ? '-50%' : '0'})">
-    <div id="pnMain" style="${grid}; visibility: ${onMore ? 'hidden' : 'visible'}">${main.map(link).join('')}${btn('navmore', DOTS_SVG, 'More', 'More: prayers, fasting, goals, games and journey map')}</div>
-    <div id="pnMore" style="${grid}; visibility: ${onMore ? 'visible' : 'hidden'}">${btn('navback', ico('back', 22), 'Back', 'Back to the main tabs')}${more.map(link).join('')}</div>
-  </div>
+  <div id="pnRow" data-state="${onMore ? 'more' : 'main'}" style="${row}">${onMore ? moreHtml : mainHtml}</div>
 </nav>`;
 }
 function setNavMore(on) {
-  const tr = $('#pnTrack'), m = $('#pnMain'), mo = $('#pnMore'); if (!tr) return;
-  tr.style.transform = on ? 'translateX(-50%)' : 'translateX(0)';
-  const show = on ? mo : m, hide = on ? m : mo;
-  show.style.transition = 'visibility 0s'; show.style.visibility = 'visible';
-  hide.style.transition = 'visibility 0s .32s'; hide.style.visibility = 'hidden';
-  const f = show.querySelector('a,button'); if (f && document.activeElement && tr.contains(document.activeElement)) f.focus({ preventScroll: true });
+  const r = $('#pnRow'); if (!r || !window.__navRows) return;
+  const hadFocus = r.contains(document.activeElement);
+  r.dataset.state = on ? 'more' : 'main';
+  r.innerHTML = on ? window.__navRows.more : window.__navRows.main;
+  r.classList.remove('pn-in-r', 'pn-in-l'); void r.offsetWidth; r.classList.add(on ? 'pn-in-r' : 'pn-in-l');
+  if (hadFocus) { const f = r.querySelector('a,button'); if (f) f.focus({ preventScroll: true }); }
 }
 function viewHomePhone() {
   const n = curN(), d = DAYS[n - 1], w = d.week, wi = d.wi, tn = todayN();
@@ -1760,7 +1763,9 @@ function viewMap() {
 const BADGE_BOTH = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#E3EFE6;color:#2F5F3E';
 const BADGE_ONLINE = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#E4ECF4;color:#2C4A66';
 const gameInfo = (gid) => { for (const [, list] of GAMES) for (const g of list) if (g[0] === gid) return g; return gid === 'missed' ? ['missed', 'Questions to try again', '', false] : null; };
-const gstore = () => (S.games = S.games || { best: {}, missed: [] });
+const qhash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const gstore = () => (S.games = S.games || { best: {}, missed: [], seen: [] });
+const tName = (t) => (t < 60 ? t + ' sec' : t % 60 ? Math.floor(t / 60) + ' min ' + (t % 60) + ' sec' : t / 60 + ' min');
 const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.max(0, t) % 60).padStart(2, '0');
 const qid = (q) => GQ.indexOf(q);
 const LEVELS = ['Beginner', 'Mature', 'Scholar'];
@@ -1770,44 +1775,48 @@ function viewGames() {
   const fr = net.friends, tdy = iso(today()), cwk = WEEKS[weekOfN(curN())], nfd = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
   const ch = fr.length ? [['Read together', (fr.filter((f) => f.readOn === tdy).length + (isDone(todayN()) ? 1 : 0)) + ' of ' + (fr.length + 1) + ' have read today'], ['Memory verse challenge', (fr.filter((f) => (f.learned || []).includes(cwk.id)).length + (S.learned[cwk.id] ? 1 : 0)) + ' of ' + (fr.length + 1) + ' can say ' + pretty(cwk.verse)], ['Fast together', nfd ? fmt(nfd, { weekday: 'long', day: 'numeric', month: 'short' }) + ' · ' + fr.filter((f) => f.nextFast === iso(nfd)).length + ' friends joining' : 'Turn on fasting in Settings'], ['Prayer partners', 'Pray for each other · coming soon'], ['Pass it on', 'Share a study each day for 7 days · coming soon'], ['Bonus season', 'Proverbs in 31 days · coming later', true]]
     : [['Read together', 'Starts when friends join'], ['Memory verse challenge', 'Starts when friends join'], ['Fast together', 'Starts when friends join'], ['Prayer partners', 'Starts when friends join'], ['Pass it on', 'Starts when friends join'], ['Bonus season', 'Proverbs in 31 days · coming later', true]];
-  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  const tabs = GAMES.map(([t]) => t.replace(/ \(.*\)/, ''));
+  gs.tab = Math.min(gs.tab || 0, GAMES.length - 1);
+  const list = GAMES[gs.tab][1];
+  const hbtn = 'display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255,246,230,.22); background: rgba(255,246,230,.08); color: #FFF6E6; font-size: 14px; cursor: pointer; font-family: inherit';
+  return page(`<section style="background: #131010; color: #FFF6E6; border-radius: 0 0 30px 30px; overflow: hidden; position: relative">
   <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #FFF6E6; font-weight: 500">${BACK_SVG}Back to today</a>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
-      <button type="button" data-act="invite" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite friends to play</button>
-      <button type="button" data-act="friends" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Friends · ${net.friends.length}</button>
-      <button type="button" data-act="invites" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Invites · ${net.games.filter(isInvitePending).length}</button>
+      <button type="button" data-act="invite" style="${hbtn}; background: #B85C0E; border-color: #B85C0E; font-weight: 600">${isPhone() ? '+ Invite' : '+ Invite friends to play'}</button>
+      <button type="button" data-act="friends" style="${hbtn}">Friends · ${net.friends.length}</button>
+      <button type="button" data-act="invites" style="${hbtn}">Invites · ${net.games.filter(isInvitePending).length}</button>
     </div>
   </div>
-</header>
-<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 24px">
-  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
-    <div style="display: flex; flex-direction: column; gap: 4px">
-      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">Learn by playing · every answer is a tap</span>
-      <h1 style="font-size: 36px; font-weight: 600">Games</h1>
+  <div style="text-align: center; padding: 4px 16px 0; display: flex; flex-direction: column; align-items: center; gap: 4px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #E9A25C">Every answer is a tap</span>
+    <h1 style="font-family: Outfit, Inter, sans-serif; font-size: ${isPhone() ? 32 : 'clamp(38px, 7vw, 64px)'}${isPhone() ? 'px' : ''}; line-height: 1.04; font-weight: 700; color: #FFF6E6; letter-spacing: -.01em">Fun Games<br><span style="color: #F2B05E">Learn the </span><span style="color: #E4741A">Word</span></h1>
+  </div>
+  <div role="tablist" aria-label="Game types" style="display: flex; justify-content: ${isPhone() ? 'flex-start' : 'center'}; flex-wrap: ${isPhone() ? 'nowrap' : 'wrap'}; overflow-x: auto; scrollbar-width: none; gap: 8px; padding: 14px 16px 0">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === gs.tab}" data-act="gtab" data-i="${i}" style="flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid ${i === gs.tab ? '#F2B05E' : 'rgba(255,246,230,.22)'}; background: ${i === gs.tab ? '#F2B05E' : 'transparent'}; color: ${i === gs.tab ? '#2A1606' : '#FFF6E6'}; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit">${t}</button>`).join('')}</div>
+  <div class="gstage" style="position: relative; height: 372px; overflow: hidden; margin-top: 10px">
+    <div class="gglow" aria-hidden="true" style="position: absolute; left: 50%; top: 58%; width: min(780px, 130%); height: 420px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(184,92,14,.5), rgba(184,92,14,.16) 60%, transparent 78%); pointer-events: none"></div>
+    <div class="gcar" role="list" style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 28px calc(50% - 124px) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; perspective: 1200px">
+      ${list.map(([gid, name, desc, on], i) => { const art = gameArt(gid, i + gs.tab * 2); const bt = bestText(gid).replace('Best ', ''); return `<a role="listitem" class="gcard" data-gcard data-desc="${esc(desc)}" data-name="${esc(name)}" href="#game/${gid}" aria-label="${esc(name)}. ${esc(desc)}" style="flex: 0 0 248px; margin: 0 -22px; height: 336px; position: relative; scroll-snap-align: center; border-radius: 28px 28px 0 0; overflow: hidden; text-decoration: none; color: #FFF6E6; transform-origin: 50% 100%; transition: transform .18s ease-out, filter .18s; box-shadow: 0 -8px 40px rgba(0,0,0,.35); background: ${art.pal.deep}">
+        <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 238px; overflow: visible">${art.svg}</svg>
+        <span style="position: absolute; left: 18px; right: 74px; top: 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Outfit, Inter, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.25)">${name}</span><span style="font-size: 12px; color: rgba(255,246,230,.85)">${on ? 'Online · discuss' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span></span>
+        <span style="position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px 0 5px; border-radius: 999px; background: rgba(20,14,8,.5); font-size: 12px; font-weight: 700"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #F2B05E; color: #2A1606; display: grid; place-items: center; font-size: 11px">★</span>${bt || 'New'}</span>
+      </a>`; }).join('')}
     </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A453F">
+  </div>
+  <div style="text-align: center; padding: 6px 20px 26px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <p id="gcap" aria-live="polite" style="margin: 0; max-width: 460px; font-size: 15px; color: rgba(255,246,230,.8)"></p>
+    <a id="gplay" href="#games" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 34px; border-radius: 999px; background: #B85C0E; color: #FFF6E6; font-weight: 700; font-size: 16px; text-decoration: none">Play</a>
+  </div>
+</section>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 24px">
+  ${gameBanners()}
+  <div style="display: flex; flex-direction: column; gap: 28px">
+    <div style="min-width: 0; display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A453F">
       <span style="display: inline-flex; align-items: center; gap: 6px"><span style="${BADGE_BOTH}">Offline + online</span>alone offline, friends online</span>
       <span style="display: inline-flex; align-items: center; gap: 6px"><span style="${BADGE_ONLINE}">Online only</span>needs the internet</span>
     </div>
-  </div>
-  ${gameBanners()}
 
-  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
-    <div style="flex: 3 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-      ${GAMES.map(([title, list]) => `<section style="display: flex; flex-direction: column; gap: 12px">
-          <h2 style="font-size: 19px; font-weight: 600">${title}</h2>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px">
-            ${list.map(([gid, name, desc, on]) => `<a href="#game/${gid}" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #1F1D1A">
-                <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 16px">${name}</span></span>
-                <span style="font-size: 13px; color: #4A453F">${desc}</span>
-                <span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px"><span style="${on ? BADGE_ONLINE : BADGE_BOTH}">${on ? 'Online only' : 'Offline + online'}</span><span style="font-size: 11px; color: #6B655D; padding: 2px 0">${bestText(gid)}</span></span>
-              </a>`).join('')}
-          </div>
-        </section>`).join('')}
-    </div>
-
-    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <aside style="min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start">
       <section style="${card(12, 20)}">
         <h3 style="font-size: 16px; font-weight: 600">Questions to try again</h3>
         <span style="font-size: 14px; color: #4A453F">${missed ? `${missed} ${missed === 1 ? 'question' : 'questions'} you missed will come back in your next games until you've got them.` : 'Questions you miss will come back in your next games until you’ve got them.'}</span>
@@ -1826,14 +1835,13 @@ function viewGames() {
   </div>
 </main>`);
 }
-const gs = { gid: null, scope: 1, who: 0, qi: 1, ti: 1, lvl: 1 };
+const gs = { gid: null, scope: 1, who: 0, qi: 1, tsec: 60, tno: false, lvl: 1, tab: 0 };
 function phoneCol(inner) { return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center"><div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">${inner}</div></div>`; }
 function viewGameSetup(gid) {
   const info = gameInfo(gid); if (!info) return viewGames();
-  if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, ti: 1, lvl: MATURE.includes(gid) ? 1 : 0 });
-  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
-  const tOpts = times[counts[gs.qi]].map((m) => m + ' min').concat(gs.who === 0 ? ['No timer'] : []);
-  if (gs.ti >= tOpts.length) gs.ti = 1;
+  if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, tsec: 60, tno: false, lvl: MATURE.includes(gid) ? 1 : 0 });
+  const counts = [5, 10, 15, 20];
+  if (gs.who !== 0) gs.tno = false;
   const cardS = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:10px 14px;border-radius:12px;cursor:pointer;color:#1F1D1A;font-size:14px;font-family:inherit;' + (on ? 'border:2px solid #B85C0E;background:#FFFBF6' : 'border:1px solid #E1DBD2;background:#FFFFFF');
   const seg = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
   const segWrap = (n) => `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#EDE8E1`;
@@ -1842,8 +1850,8 @@ function viewGameSetup(gid) {
   const whos = [['Alone', 'Works offline'], ['With friends, live', 'Online · invite friends in the app'], ['With friends, in your own time', 'Online · results when everyone’s done']];
   const group = (label, key, cur, list, from = 0) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="display: flex; flex-direction: column; gap: 6px">${list.map((x, i) => i < from ? '' : `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${cardS(i === cur)}"><span style="font-weight: 600">${x[0]}</span><span style="font-size: 12px; color: #6B655D">${x[1]}</span></button>`).join('')}</div></div>`;
   const segs = (label, key, cur, list) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="${segWrap(list.length)}">${list.map((x, i) => `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${seg(i === cur)}">${x}</button>`).join('')}</div></div>`;
-  const tLabel = tOpts[gs.ti], friends = gs.who > 0;
-  const summary = counts[gs.qi] + ' questions · ' + (tLabel === 'No timer' ? 'take as long as you like' : tLabel + ' for the whole game, one countdown') + '. Tap an answer and the next question appears. Your score and all the answers, with explanations and where they’re found, show at the end.';
+  const tLabel = gs.tno ? 'No timer' : tName(gs.tsec), friends = gs.who > 0;
+  const summary = counts[gs.qi] + ' questions · ' + (tLabel === 'No timer' ? 'take as long as you like' : '<span id="tsum">' + tLabel + '</span> for the whole game, one countdown') + '. Tap an answer and the next question appears. Your score and all the answers, with explanations and where they’re found, show at the end.';
   return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
     <a href="#games" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
     <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${gid === 'missed' ? 'Practice' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span><h1 style="font-size: 21px; font-weight: 600">${esc(info[1])}</h1></div>
@@ -1851,7 +1859,9 @@ function viewGameSetup(gid) {
   ${gid === 'missed' ? '' : group('Questions from', 'scope', gs.scope, scopes)}
   ${group('Play', 'who', gs.who, whos, info[3] ? 1 : 0)}
   ${segs('Number of questions', 'qi', gs.qi, counts.map(String))}
-  ${segs('Time for the whole game', 'ti', gs.ti, tOpts)}
+  <div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-weight: 600">Time for the whole game</span><span id="tread" style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; color: #B85C0E; font-variant-numeric: tabular-nums">${gs.tno ? 'No timer' : tName(gs.tsec)}</span></div>
+    <div style="padding: 12px 14px; border-radius: 12px; background: #EDE8E1; display: flex; flex-direction: column; gap: 8px; ${gs.tno ? 'opacity: .45' : ''}"><input id="tslide" type="range" min="10" max="600" step="5" value="${gs.tsec}" ${gs.tno ? 'disabled' : ''} aria-label="Time for the whole game, in seconds" style="width: 100%; height: 36px; accent-color: #B85C0E"><div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B655D"><span>10 sec</span><span>5 min</span><span>10 min</span></div></div>
+    ${gs.who === 0 ? `<button type="button" role="switch" aria-checked="${gs.tno}" data-act="tno" style="min-height: 44px; border-radius: 12px; font-size: 14px; font-family: inherit; cursor: pointer; ${gs.tno ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; color: #1F1D1A">No timer, take as long as you like</button>` : ''}</div>
   ${segs('Difficulty', 'lvl', gs.lvl, LEVELS)}
   <div style="padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC; font-size: 13px; color: #3A3530">${summary}</div>
   ${friends && !net.user ? '<div style="padding: 12px 14px; border-radius: 12px; background: #FBEEE2; font-size: 13px; color: #5A3410">Sign in to play with friends. It\u2019s free and keeps your journal synced too.</div>' : ''}
@@ -1860,11 +1870,50 @@ function viewGameSetup(gid) {
 }
 let game = null, gameTimer = null;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// Endless fresh questions: built from the Bible text of the weeks in scope, so a round never has to repeat.
+async function genVerseQs(weeks, gid, want) {
+  const bank = [];
+  for (const w of weeks) {
+    for (const d of w.days || []) {
+      let segs = []; try { segs = parseRef(d.ref); } catch (e) { continue; }
+      let ps = []; try { ps = await getPassage(S.profile.translation, d.ref); } catch (e) { continue; }
+      ps.forEach((sec, k) => sec.verses.forEach((v) => {
+        const t = v.text.replace(/^[“"‘']+|[”"’']+$/g, '').trim(), n = t.split(/\s+/).length, seg = segs[Math.min(k, segs.length - 1)] || segs[0];
+        if (n >= 9 && n <= 45 && seg) bank.push({ w: w.id, b: seg.b, c: v.c, v: v.v, t, n });
+      }));
+    }
+  }
+  const counts = {}; bank.forEach((x) => { counts[x.t] = (counts[x.t] || 0) + 1; });
+  const uniq = shuffle(bank.filter((x) => counts[x.t] === 1));
+  const out = [];
+  const nm = (b) => (b === 18 ? 'Psalms' : BOOKS[b][0]);
+  const SIB = [[39, 40, 41, 42], [8, 9, 10, 11, 12, 13], [44, 45, 46], [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64], [0, 1, 2, 3, 4], [22, 23, 24, 25, 26, 27, 28, 29, 30]];
+  const pickBooks = (b) => { const ot = b < 39, bad = SIB.find((g) => g.includes(b)) || [], pool = shuffle(BOOKS.map((_, i) => i).filter((i) => i !== b && (i < 39) === ot && nm(i) !== nm(b) && !bad.includes(i))); return [pool[0], pool[1]]; };
+  uniq.forEach((x, i) => {
+    const ref = nm(x.b) + ' ' + x.c + ':' + x.v;
+    if (gid === 'context' && i % 2 === 1) {
+      const nch = CHAPTERS[x.b], cs = shuffle([...Array(nch).keys()].map((k) => k + 1).filter((k) => k !== x.c)).slice(0, 2);
+      if (cs.length < 2) return;
+      out.push({ g: gid, w: x.w, l: 2, q: 'Which chapter of ' + nm(x.b) + ' is this verse in? “' + x.t + '”', o: [nm(x.b) + ' ' + x.c, ...cs.map((k) => nm(x.b) + ' ' + k)], a: 0, why: '“' + x.t + '” This is ' + ref + '.', ref, gen: true });
+    } else if (i % 2 === 0 || gid === 'context') {
+      const [p1, p2] = pickBooks(x.b);
+      out.push({ g: gid, w: x.w, l: 1, q: 'Which book of the Bible is this verse from? “' + x.t + '”', o: [nm(x.b), nm(p1), nm(p2)], a: 0, why: '“' + x.t + '” This is ' + ref + '.', ref, gen: true });
+    } else {
+      const words = x.t.split(/\s+/), cut = Math.max(4, Math.round(words.length * 0.55)), head = words.slice(0, cut).join(' '), tail = words.slice(cut).join(' ');
+      const others = shuffle(uniq.filter((y) => y !== x && y.n >= 9)).slice(0, 2).map((y) => { const ww = y.t.split(/\s+/); return ww.slice(Math.max(3, Math.round(ww.length * 0.55))).join(' '); });
+      if (others.length < 2 || others.some((o) => !o || o === tail)) return;
+      out.push({ g: gid, w: x.w, l: 2, q: 'Finish the verse (' + ref + '): “' + head + ' …”', o: [tail, ...others], a: 0, why: '“' + x.t + '”', ref, gen: true });
+    }
+  });
+  return shuffle(out).slice(0, want);
+}
 async function buildQuestions() {
   const counts = [5, 10, 15, 20], want = counts[gs.qi], gid = gs.gid, lvl = gs.lvl + 1;
   const cw = weekOfN(curN()), reached = WEEKS.slice(0, cw + 1).map((w) => w.id), all = WEEKS.map((w) => w.id);
   const inScope = (q) => gs.scope === 0 ? q.w === WEEKS[cw].id : gs.scope === 1 ? reached.includes(q.w) : (q.w == null || all.includes(q.w));
-  const rank = (list) => shuffle(list.slice()).sort((a, b) => Math.abs(a.l - lvl) - Math.abs(b.l - lvl));
+  const seen = new Set(gstore().seen || []), sk = (q) => qhash(q.g + '|' + q.q), fresh = (q) => (seen.has(sk(q)) ? 1 : 0);
+  const rank = (list) => shuffle(list.slice()).sort((a, b) => fresh(a) - fresh(b) || Math.abs(a.l - lvl) - Math.abs(b.l - lvl));
   let pool = [], note = '';
   if (gid === 'missed') pool = gstore().missed.map((i) => GQ[i]).filter(Boolean);
   else if (gid === 'race' || gid === 'recall') {
@@ -1879,8 +1928,16 @@ async function buildQuestions() {
         pool.push({ g: gid, w: w.id, l: gid === 'race' ? 1 : 2, q: (gid === 'race' ? 'What comes next? ' : 'Finish the passage: ') + shown, o: [ph[i], ...wrong], a: 0, why: '“' + texts[k] + '”', ref: pretty(w.verse), gen: true });
       }
     });
-    pool = shuffle(pool);
+    pool = shuffle(pool).sort((a, b) => fresh(a) - fresh(b));
   } else pool = rank(GQ.filter((q) => q.g === gid && inScope(q)));
+  if (gid === 'quiz' || gid === 'context') {
+    const unseen = pool.filter((q) => !fresh(q));
+    if (unseen.length < want) {
+      const wk = gs.scope === 0 ? [WEEKS[cw]] : gs.scope === 1 ? WEEKS.slice(0, cw + 1) : shuffle(WEEKS.slice()).slice(0, 14);
+      const gq = (await genVerseQs(shuffle(wk.slice()).slice(0, 14), gid, want * 3)).filter((q) => !fresh(q));
+      pool = unseen.concat(gq, pool.filter((q) => fresh(q)));
+    }
+  }
   if (pool.length < want && gid !== 'missed') {
     const extra = rank(GQ.filter((q) => q.g !== gid && !pool.includes(q) && inScope(q) && (q.g === 'quiz' || (MATURE.includes(gid) === MATURE.includes(q.g)))));
     if (extra.length) note = 'Some questions come from other games, because this one has fewer questions on your readings so far.';
@@ -1890,15 +1947,16 @@ async function buildQuestions() {
     pool = pool.concat(rank(GQ.filter((q) => !pool.includes(q) && (q.w == null || all.includes(q.w)))));
     note = 'Some questions come from parts of the Bible you haven’t reached yet.';
   }
+  const dup = new Set(); pool = pool.filter((q) => (dup.has(q.q) ? false : dup.add(q.q)));
+  const st = gstore(); st.seen = (st.seen || []).concat(pool.slice(0, want).map(sk)).slice(-4000); st.seenAt = Date.now(); if (gid !== 'missed') save();
   const qs = pool.slice(0, want).map((q) => { const order = shuffle([0, 1, 2]); return { ...q, opts: order.map((i) => q.o[i]), right: order.indexOf(q.a) }; });
   return { qs, note };
 }
 async function startGame() {
   const { qs, note } = await buildQuestions();
   if (!qs.length) { toast('No questions here yet. Try The whole Bible.'); return; }
-  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
-  const tOpts = times[counts[gs.qi]];
-  const limit = gs.ti < tOpts.length ? tOpts[gs.ti] * 60 : 0;
+  const counts = [5, 10, 15, 20];
+  const limit = gs.tno ? 0 : gs.tsec;
   game = { gid: gs.gid, qs, note, i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
   location.hash = '#play';
 }
@@ -1956,7 +2014,7 @@ function endGame() {
 function viewResults() {
   if (!game || !game.done) return viewGames();
   const g = game, info = gameInfo(g.gid), best = gstore().best[g.gid];
-  const tag = `${info[1]} · ${g.qs.length} questions · ${g.limit ? g.limit / 60 + ' min' : 'no timer'}`;
+  const tag = `${info[1]} · ${g.qs.length} questions · ${g.limit ? mmss(g.limit) : 'no timer'}`;
   const title = g.right === g.qs.length ? 'Perfect score!' : g.newBest && g.prevBest ? 'A new personal best!' : 'You got ' + g.right + ' of ' + g.qs.length;
   const M = ['Gold', '#E2B33C', '#9A7417', '#2A1E05'];
   const medal = g.right / g.qs.length >= .8 ? `<span aria-label="Gold medal" style="position:relative;flex:0 0 32px;height:32px;margin-top:8px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:${M[1]};color:${M[3]};box-shadow:inset 0 0 0 3px ${M[2]}"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" style="position:absolute;top:-9px;left:9px"><path d="M1 0h4l2 5 2-5h4l-4 10H5Z" fill="${M[2]}"></path></svg>1</span>` : '<span style="flex:0 0 32px;height:32px;display:grid;place-items:center;font-weight:700;color:#CFC8BE">1</span>';
@@ -2000,7 +2058,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 20;
+const APPV = 25;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2171,6 +2229,7 @@ function mergeState(a, b) {
   out.games = out.games || { best: {}, missed: [] }; const bg = b.games || { best: {}, missed: [] };
   Object.keys(bg.best || {}).forEach((k) => { if (!out.games.best[k] || bg.best[k].score > out.games.best[k].score) out.games.best[k] = bg.best[k]; });
   out.games.missed = [...new Set([...(out.games.missed || []), ...(bg.missed || [])])];
+  out.games.seen = [...new Set([...(bg.seen || []), ...(out.games.seen || [])])].slice(-4000);
   if ((b.savedAt || 0) > (a.savedAt || 0)) { ['profile', 'fasting', 'reminders', 'goal', 'backupEvery'].forEach((k) => { if (b[k] != null) out[k] = b[k]; }); }
   out.onboarded = a.onboarded || b.onboarded;
   return out;
@@ -2499,7 +2558,7 @@ function viewMpResults(id) {
   const ok = 'font-size:13px;font-weight:600;color:#2F5F3E', bad = 'font-size:13px;font-weight:600;color:#9A3412';
   const right = g.qs.filter((q, i) => mine.picks[i] === q.right).length;
   return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${g.qs.length} questions · ${g.limit ? g.limit / 60 + ' min' : 'no timer'}</span><h1 style="font-size: 26px; font-weight: 700">${title}</h1></div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${g.qs.length} questions · ${g.limit ? mmss(g.limit) : 'no timer'}</span><h1 style="font-size: 26px; font-weight: 700">${title}</h1></div>
     ${rk.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;${r.uid === myId() ? 'background:#3B352F' : ''}">${medal(i + 1)}<span style="flex: 1">${esc(r.name)}</span><span style="font-size: 12px; color: #CFC8BE">${r.right}/${g.qs.length} · ${mmss(r.used)}</span><span style="font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums">${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
     <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = correct answers, with a bonus for time left</span>
   </section>
@@ -2546,8 +2605,8 @@ function gameBanners() {
 async function sendInvites() {
   const ids = Object.keys(inv.sel).filter((k) => inv.sel[k]); if (!ids.length) return;
   const { qs } = await buildQuestions(); if (!qs.length) { toast('No questions here yet. Try The whole Bible.'); return; }
-  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
-  const tOpts = times[counts[gs.qi]], limit = gs.ti < tOpts.length ? tOpts[gs.ti] * 60 : 0;
+  const counts = [5, 10, 15, 20];
+  const limit = gs.tno ? 0 : gs.tsec;
   const names = { [myId()]: S.profile.name || 'Friend' }; ids.forEach((u) => { const f = net.friends.find((x) => x.uid === u); names[u] = f ? f.name : 'Friend'; });
   const cw = WEEKS[weekOfN(curN())];
   const g = { gid: gs.gid, title: gameInfo(gs.gid)[1], lvl: gs.lvl, limit, mode: gs.who === 1 ? 'live' : 'async', scopeLabel: ['This week: ' + shortTitle(cw), 'Everything read so far', 'The whole Bible'][gs.scope], invited: ids, names, qs: qs.map((q) => ({ q: q.q, opts: q.opts, right: q.right, why: q.why, ref: q.ref, g: q.g })), status: gs.who === 1 ? 'lobby' : 'live', players: { [myId()]: { joined: true, i: 0, picks: [], done: false } } };
@@ -2634,7 +2693,7 @@ function route() {
   else if (r === 'map') html = viewMap();
   else if (r === 'progress') html = viewProgress();
   else if (r === 'goals') html = viewGoals();
-  else if (r === 'games') html = viewGames();
+  else if (r === 'games') { html = viewGames(); after = focusCars; }
   else if (r === 'game') html = viewGameSetup(a);
   else if (r === 'play') { html = viewPlay(); after = () => { if (game && !game.done) tickGame(); }; }
   else if (r === 'results') html = viewResults();
@@ -2652,6 +2711,37 @@ function route() {
   fillVerses(); fillMins();
   if (S.onboarded && !$('#celebrate')) checkGoals();
 }
+/* Games carousel: the card nearest the middle rises and straightens; the others tilt away, shrink and sink like a fanned hand of cards */
+function focusCars() {
+  document.querySelectorAll('.gcar').forEach((car) => {
+    if (car.dataset.ready) return; car.dataset.ready = '1';
+    const cards = [...car.querySelectorAll('.gcard')];
+    let raf = 0, last = null;
+    const run = () => {
+      raf = 0;
+      const cr = car.getBoundingClientRect(), mid = cr.left + cr.width / 2;
+      let best = null, bd = 1e9;
+      cards.forEach((c) => {
+        const r = c.getBoundingClientRect(), dx = (r.left + r.width / 2 - mid), d = dx / 210, ad = Math.min(Math.abs(d), 2.4);
+        c.style.transform = 'translateY(' + (ad * 16 + ad * ad * 6).toFixed(1) + 'px) rotate(' + (Math.max(-2.4, Math.min(2.4, d)) * 4.2).toFixed(2) + 'deg) scale(' + (1.07 - ad * .09).toFixed(3) + ')';
+        c.style.filter = 'brightness(' + (1 - Math.min(ad, 2) * .1).toFixed(2) + ')';
+        c.style.zIndex = String(100 - Math.round(Math.abs(dx) / 4));
+        if (Math.abs(dx) < bd) { bd = Math.abs(dx); best = c; }
+      });
+      cards.forEach((c) => { c.dataset.focus = c === best ? '1' : '0'; });
+      if (best && best !== last) { last = best; const cap = document.getElementById('gcap'), pl = document.getElementById('gplay'); if (cap) cap.textContent = best.dataset.desc || ''; if (pl) { pl.setAttribute('href', best.getAttribute('href')); pl.setAttribute('aria-label', 'Play ' + best.dataset.name); } }
+    };
+    const q = () => { if (!raf) raf = requestAnimationFrame(run); };
+    car.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q);
+    const c0 = cards[Math.min(2, Math.floor((cards.length - 1) / 2))];
+    if (c0) car.scrollLeft = c0.offsetLeft - (car.clientWidth - c0.offsetWidth) / 2;
+    run(); setTimeout(run, 120);
+  });
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest && e.target.closest('[data-gcard]'); if (!c || c.dataset.focus === '1') return;
+  e.preventDefault(); const car = c.closest('.gcar'); car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+}, true);
 let lastPhone = null;
 window.addEventListener('resize', () => { const p = isPhone(); if (lastPhone !== null && p !== lastPhone && S && S.onboarded && /^#?(home|plan)?$/.test(location.hash)) route(); lastPhone = p; });
 async function fillVerses() {
@@ -2734,6 +2824,7 @@ function addToCalendar() {
 function setPath(path, value) { const parts = path.split('.'); if (parts.length === 1) S[parts[0]] = value; else S[parts[0]][parts[1]] = value; save(); }
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (t.id === 'tslide') { gs.tsec = +t.value; const r = $('#tread'), u = $('#tsum'); if (r) r.textContent = tName(gs.tsec); if (u) u.textContent = tName(gs.tsec); return; }
   if (t.dataset.ans != null) {
     const n = curDayFromHash(), before = answeredCount(n); dayRec(n).answers[+t.dataset.ans] = t.value; save();
     const c = answeredCount(n), s = $('#saved'); if (s) s.textContent = c + ' of 6 answered · saved';
@@ -2826,6 +2917,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invite') { if (net.user) openFriends(); else shareTextOut('Remain', 'Join me reading the whole Bible as one story with Remain. It\u2019s free: ' + appUrl()); }
   else if (act === 'jfast') { e.preventDefault(); journalState.filter = 'all'; journalState.sel = t.dataset.k; location.hash = '#journal'; }
   else if (act === 'pickms') { mapState.sel = +t.dataset.i; rerender(); }
+  else if (act === 'tno') { gs.tno = !gs.tno; rerender(); }
   else if (act === 'gset') { gs[t.dataset.k] = +t.dataset.v; rerender(); }
   else if (act === 'gstart') { startGame(); }
   else if (act === 'gpick') {
@@ -2875,6 +2967,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'ics') addToCalendar();
   else if (act === 'notifs') { openNotifs(); }
   else if (act === 'profmenu') { openProfile(); }
+  else if (act === 'gtab') { gs.tab = +t.dataset.i; route(); }
   else if (act === 'goto') { closeSheets(); location.hash = t.dataset.to; }
   else if (act === 'legal') { e.preventDefault(); openLegal(t.dataset.k); }
   else if (act === 'legalclose') { const x = document.getElementById('legalsheet'); if (x) x.remove(); }

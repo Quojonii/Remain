@@ -54,3 +54,8 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 #signin input::placeholder { color: #8A8580 }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { #notifsheet section, #profsheet section { animation: none !important } }
+@keyframes pnInR { from { transform: translateX(46px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes pnInL { from { transform: translateX(-46px); opacity: 0 } to { transform: none; opacity: 1 } }
+.pn-in-r { animation: pnInR .26s cubic-bezier(.3,.7,.2,1) }
+.pn-in-l { animation: pnInL .26s cubic-bezier(.3,.7,.2,1) }
+@media (prefers-reduced-motion: reduce) { .pn-in-r, .pn-in-l { animation: none } }

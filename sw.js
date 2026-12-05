@@ -1,6 +1,6 @@
 // Remain offline support: cache the app shell, then cache Bible books as they are read.
-const CACHE = 'remain-v20';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/bible.js', 'js/heroes.js', 'js/map.js', 'js/questions.js', 'js/cloud.js', 'data/plan.json', 'manifest.webmanifest', 'icons/icon-192.png', 'img/signin.jpg', 'img/logo-r.png'];
+const CACHE = 'remain-v25';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/bible.js', 'js/heroes.js', 'js/gamearts.js', 'js/map.js', 'js/questions.js', 'js/questions2.js', 'js/cloud.js', 'data/plan.json', 'manifest.webmanifest', 'icons/icon-192.png', 'img/signin.jpg', 'img/logo-r.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
