@@ -1262,6 +1262,7 @@ function viewSettings() {
       <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" data-act="delconfirm" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #9A3412; color: #FFFFFF; font-weight: 600; font-size: 14px">Delete my account</button><button type="button" data-act="delcancel" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Cancel</button></div>
     </div>` : '<button type="button" data-act="delopen" style="align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0; font-size: 14px; color: #9A3412; text-decoration: underline">Delete my account</button>') : ''}
   </section>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: #8A8178">Remain · version ${APPV}</p>
 </main>
 </div>`;
 }
@@ -1974,7 +1975,8 @@ function viewResults() {
 }
 
 /* ---------- Accounts, sync and friends ---------- */
-let C = null;
+let C = null, cloudLoading = null;
+const APPV = 16;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2001,11 +2003,17 @@ async function setSync(on) {
   else { stopSync(); toast('Sync is off. Changes on this device stay on this device.'); }
   if (!$('#signin')) { if (!S.onboarded) app().innerHTML = viewSetup(); else rerender(); }
 }
-async function startCloud() {
-  if (C || !navigator.onLine) return;
-  try { C = await import('./cloud.js'); await C.load(); await C.onUser(onUserChange); }
-  catch (e) { C = null; net.avail = false; }
+function startCloud() {
+  if (C) return Promise.resolve();
+  if (cloudLoading) return cloudLoading;
+  cloudLoading = (async () => {
+    try { const m = await import('./cloud.js'); await m.load(); C = m; await C.onUser(onUserChange); }
+    catch (e) { C = null; net.avail = false; }
+    finally { cloudLoading = null; }
+  })();
+  return cloudLoading;
 }
+async function cloudReady() { if (!C) await startCloud(); if (!C) { siErr('Couldn\u2019t reach the sign-in service. Check your internet connection and try again.'); return false; } return true; }
 function mergeState(a, b) {
   const out = JSON.parse(JSON.stringify(a));
   const filled = (r) => (r ? (r.done ? 100 : 0) + r.answers.join('').length + (r.prayer || '').length : -1);
@@ -2150,7 +2158,7 @@ function signInSheet(msg, mode) {
 }
 const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
 const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
-async function needSignIn(msg, mode) { if (net.user) return true; if (!C) await startCloud(); if (!C) { toast('Sign-in needs the internet. Try again when you’re online.'); return false; } signInSheet(msg, mode); return false; }
+async function needSignIn(msg, mode) { if (net.user) return true; signInSheet(msg, mode); if (!C) startCloud(); return false; }
 function openFriends() {
   if ($('#friendsheet')) return;
   const o = document.createElement('div'); o.id = 'friendsheet';
@@ -2664,18 +2672,19 @@ document.addEventListener('click', async (e) => {
   else if (act === 'signin' || act === 'sync') { if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
   else if (act === 'siclose') { const o = $('#signin'); if (o) o.remove(); }
-  else if (act === 'sigoogle') { try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'sigoogle') { if (!(await cloudReady())) return; try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'siemail' || act === 'sicreate') {
     const em = $('#siEmail').value.trim(), pw = $('#siPass').value, mk = act === 'sicreate';
     const fn = mk ? $('#siFirst').value.trim() : '';
     if (mk && !fn) { siErr('Enter your name.'); $('#siFirst').focus(); return; }
     if (!em || !pw) { siErr('Enter your email and a password.'); return; }
     if (mk && !S.profile.name) { S.profile.name = fn.split(' ')[0]; save(true); }
+    if (!(await cloudReady())) return;
     try { await C.signInEmail(em, pw, mk, mk ? fn : S.profile.name); const o = $('#signin'); if (o) o.remove(); toast((mk ? 'Account created.' : 'Signed in.') + (syncOn() ? ' Sync is on.' : ' Sync is off on this device.')); } catch (er) { siErr(authMsg(er)); }
   }
   else if (act === 'sieye') { const pi = $('#siPass'), show = pi.type === 'password'; pi.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', String(show)); t.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); t.innerHTML = EYE(!show); }
   else if (act === 'simode') { signInSheet(net.siMsg, t.dataset.mode); }
-  else if (act === 'sireset') { const em = $('#siEmail').value.trim(); if (!em) { siErr('Type your email first, then tap Forgot password.'); return; } try { await C.resetPassword(em); siErr('We\u2019ve emailed you a link to reset your password.'); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'sireset') { const em = $('#siEmail').value.trim(); if (!em) { siErr('Type your email first, then tap Forgot password.'); return; } if (!(await cloudReady())) return; try { await C.resetPassword(em); siErr('We\u2019ve emailed you a link to reset your password.'); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'frclose') { const o = $('#friendsheet'); if (o) o.remove(); }
   else if (act === 'frshare') { e.preventDefault(); shareTextOut('Remain', 'Read the Bible with me on Remain, one connected story, free. Tap to add me as a friend: ' + inviteLink() + ' (or use my code ' + (S.friendCode || '') + ')'); }
   else if (act === 'fradd') { const c = ($('#frCode').value || '').trim(); if (c) await addFriendByCode(c); }
