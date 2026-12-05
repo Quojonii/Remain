@@ -40,3 +40,5 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 @keyframes here { 0% { transform: translate(-50%,-50%) scale(.6); opacity: .9 } 100% { transform: translate(-50%,-50%) scale(1.8); opacity: 0 } }
 .here { animation: here 1.8s ease-out infinite }
 @media (prefers-reduced-motion: reduce) { .here { animation: none } }
+@keyframes riseA { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes riseB { from { transform: scaleY(0) } to { transform: scaleY(1) } }

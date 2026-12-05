@@ -66,6 +66,7 @@ let saveTimer;
 function save(now) {
   const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
   clearTimeout(saveTimer); if (now) write(); else saveTimer = setTimeout(write, 300);
+  if (net.user && !net.applying) pushCloud();
 }
 const dayRec = (n) => (S.days[n] = S.days[n] || { read: false, answers: ['', '', '', '', '', ''], prayer: '', prayed: false, done: false });
 
@@ -1241,8 +1242,8 @@ function viewSettings() {
     </div>
     <label for="bEvery" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600">Remind me to back up<select id="bEvery" data-set="backupEvery" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A">${['Every Sunday', 'Every month', 'Never'].map((x) => `<option ${S.backupEvery === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
-      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">Sign in to keep one journal on all your devices.</span></span>
-      <button type="button" data-act="sync" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Turn on sync</button>
+      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">${net.user ? 'On · signed in as ' + esc(net.user.email || net.user.name) + (net.lastSync ? ' · synced ' + new Date(net.lastSync).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) : '') : 'Sign in to keep one journal on all your devices.'}</span></span>
+      <button type="button" data-act="${net.user ? 'signout' : 'signin'}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${net.user ? 'Sign out' : 'Turn on sync'}</button>
     </div>
   </section>
 
@@ -1478,7 +1479,7 @@ function viewProgress() {
         <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #F1EEE9; color: #4A453F">Optional</span>
       </div>
       <span style="font-size: 14px; color: #3A3530">Friends see that you've finished today's reading. They never see your answers or prayers.</span>
-      <span style="font-size: 14px; color: #6B655D">Friends you invite will appear here once accounts are switched on.</span>
+      ${net.friends.length ? net.friends.map((f) => { const r2 = f.readOn === iso(today()); return `<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600">${initial(f.name)}</span><span style="flex: 1; font-weight: 500">${esc(f.name)}</span><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;${r2 ? 'background:#E3EFE6;color:#2F5F3E' : 'background:#F1EEE9;color:#6B655D'}">${r2 ? 'Read today' : 'Not yet'}</span></div>`; }).join('') : `<span style="font-size: 14px; color: #6B655D">${net.user ? 'Invite friends with your code ' + esc(S.friendCode || '') + '.' : 'Sign in to study alongside friends.'}</span>`}
       <button type="button" data-act="invite" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1F1D1A">Invite a friend</button>
     </section>
   </div>
@@ -1729,14 +1730,16 @@ const LEVELS = ['Beginner', 'Mature', 'Scholar'];
 function viewGames() {
   const st = gstore(), missed = st.missed.length;
   const bestText = (gid) => { const b = st.best[gid]; return b ? 'Best ' + b.right + '/' + b.total : ''; };
-  const ch = [['Read together', 'Starts when friends join'], ['Memory verse challenge', 'Starts when friends join'], ['Fast together', 'Starts when friends join'], ['Prayer partners', 'Starts when friends join'], ['Pass it on', 'Starts when friends join'], ['Bonus season', 'Proverbs in 31 days · coming later', true]];
+  const fr = net.friends, tdy = iso(today()), cwk = WEEKS[weekOfN(curN())], nfd = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
+  const ch = fr.length ? [['Read together', (fr.filter((f) => f.readOn === tdy).length + (isDone(todayN()) ? 1 : 0)) + ' of ' + (fr.length + 1) + ' have read today'], ['Memory verse challenge', (fr.filter((f) => (f.learned || []).includes(cwk.id)).length + (S.learned[cwk.id] ? 1 : 0)) + ' of ' + (fr.length + 1) + ' can say ' + pretty(cwk.verse)], ['Fast together', nfd ? fmt(nfd, { weekday: 'long', day: 'numeric', month: 'short' }) + ' · ' + fr.filter((f) => f.nextFast === iso(nfd)).length + ' friends joining' : 'Turn on fasting in Settings'], ['Prayer partners', 'Pray for each other · coming soon'], ['Pass it on', 'Share a study each day for 7 days · coming soon'], ['Bonus season', 'Proverbs in 31 days · coming later', true]]
+    : [['Read together', 'Starts when friends join'], ['Memory verse challenge', 'Starts when friends join'], ['Fast together', 'Starts when friends join'], ['Prayer partners', 'Starts when friends join'], ['Pass it on', 'Starts when friends join'], ['Bonus season', 'Proverbs in 31 days · coming later', true]];
   return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
   <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
     <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
       <button type="button" data-act="invite" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite friends to play</button>
-      <button type="button" data-act="friendsoon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Friends · 0</button>
-      <button type="button" data-act="friendsoon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Invites · 0</button>
+      <button type="button" data-act="friends" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Friends · ${net.friends.length}</button>
+      <button type="button" data-act="invites" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Invites · ${net.games.filter(isInvitePending).length}</button>
     </div>
   </div>
 </header>
@@ -1751,6 +1754,7 @@ function viewGames() {
       <span style="display: inline-flex; align-items: center; gap: 6px"><span style="${BADGE_ONLINE}">Online only</span>needs the internet</span>
     </div>
   </div>
+  ${gameBanners()}
 
   <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
     <div style="flex: 3 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
@@ -1774,7 +1778,7 @@ function viewGames() {
       </section>
       <section style="${card(10, 20)}">
         <h3 style="font-size: 16px; font-weight: 600">Head to head</h3>
-        <span style="font-size: 14px; color: #4A453F; padding-top: 8px; border-top: 1px solid #F1EEE9">Play a friend and your record together will show here.</span>
+        ${net.friends.filter((f) => h2hWith(f.uid).some((x) => x)).map((f) => { const [w, l] = h2hWith(f.uid); return `<div style="display: flex; justify-content: space-between; font-size: 14px; padding-top: 8px; border-top: 1px solid #F1EEE9"><span>You vs ${esc(f.name)}</span><span><strong>${w}</strong> – ${l}</span></div>`; }).join('') || '<span style="font-size: 14px; color: #4A453F; padding-top: 8px; border-top: 1px solid #F1EEE9">Play a friend and your record together will show here.</span>'}
         <span style="font-size: 12px; color: #6B655D">Wins and losses across all games with each friend</span>
       </section>
       <section style="${card(10, 20)}">
@@ -1813,8 +1817,9 @@ function viewGameSetup(gid) {
   ${segs('Time for the whole game', 'ti', gs.ti, tOpts)}
   ${segs('Difficulty', 'lvl', gs.lvl, LEVELS)}
   <div style="padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC; font-size: 13px; color: #3A3530">${summary}</div>
-  ${friends ? '<div style="padding: 12px 14px; border-radius: 12px; background: #FBEEE2; font-size: 13px; color: #5A3410">Playing with friends needs accounts, which come in the next update. Choose <strong>Alone</strong> to play now.</div>' : ''}
-  <button type="button" data-act="${friends ? 'friendsoon' : 'gstart'}" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: ${friends ? '#EDE8E1' : '#B85C0E'}; color: ${friends ? '#8A8178' : '#FFFFFF'}; font-weight: 700; font-size: 16px">${friends ? 'Choose friends to invite' : 'Start game'}</button>`);
+  ${friends && !net.user ? '<div style="padding: 12px 14px; border-radius: 12px; background: #FBEEE2; font-size: 13px; color: #5A3410">Sign in to play with friends. It\u2019s free and keeps your journal synced too.</div>' : ''}
+  ${info[3] && !friends ? '' : ''}
+  <button type="button" data-act="${friends ? (net.user ? 'toinvite' : 'signin') : 'gstart'}" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">${friends ? (net.user ? 'Choose friends to invite' : 'Sign in to play with friends') : 'Start game'}</button>`);
 }
 let game = null, gameTimer = null;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1866,7 +1871,7 @@ function viewPlay() {
   const low = g.limit && g.left <= 20;
   return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
     <span style="font-size: 13px; font-weight: 600">Question ${g.i + 1} of ${g.qs.length}</span>
-    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E; font-weight: 600">Solo · ${LEVELS[gs.lvl]}</span>
+    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: ${g.mp ? '#E4ECF4' : '#E3EFE6'}; color: ${g.mp ? '#2C4A66' : '#2F5F3E'}; font-weight: 600">${g.mp ? ((gameById(g.mp) || {}).mode === 'live' ? 'Live' : 'Own time') + ' · ' + LEVELS[(gameById(g.mp) || gs).lvl] : 'Solo · ' + LEVELS[gs.lvl]}</span>
     <span id="clock" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:${low ? '#C2410C' : '#1F1D1A'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(g.left) : mmss(g.used)}</span></span>
   </div>
   <div style="height: 6px; border-radius: 3px; background: #EDE8E1; overflow: hidden"><div id="timebar" style="height:100%;transition:width 1s linear;width:${g.limit ? g.left / g.limit * 100 : g.i / g.qs.length * 100}%;background:${low ? '#C2410C' : '#C9650F'}"></div></div>
@@ -1899,6 +1904,7 @@ function endGame() {
   if (!game || game.done) return;
   game.done = true; clearInterval(gameTimer);
   game.used = Math.min(game.limit || 1e9, Math.round((Date.now() - game.started) / 1000));
+  if (game.mp) { endMp(); return; }
   const st = gstore();
   game.right = game.qs.filter((q, i) => game.picks[i] === q.right).length;
   game.score = game.right * 1000 + (game.limit ? Math.max(0, game.limit - game.used) * 10 : 0);
@@ -1953,6 +1959,363 @@ function viewResults() {
       <a href="#games" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Back to games</a>
     </div>
   </div>`);
+}
+
+/* ---------- Accounts, sync and friends ---------- */
+let C = null;
+const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
+const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
+async function startCloud() {
+  if (C || !navigator.onLine) return;
+  try { C = await import('./cloud.js'); await C.load(); await C.onUser(onUserChange); }
+  catch (e) { C = null; net.avail = false; }
+}
+function mergeState(a, b) {
+  const out = JSON.parse(JSON.stringify(a));
+  const filled = (r) => (r ? (r.done ? 100 : 0) + r.answers.join('').length + (r.prayer || '').length : -1);
+  Object.keys(b.days || {}).forEach((n) => { if (filled(b.days[n]) > filled(out.days[n])) out.days[n] = b.days[n]; });
+  const pm = new Map((out.prayers || []).map((p) => [p.id, p]));
+  (b.prayers || []).forEach((p) => { const m = pm.get(p.id); if (!m) pm.set(p.id, p); else { m.prayed = [...new Set([...(m.prayed || []), ...(p.prayed || [])])]; if (!m.answered && p.answered) m.answered = p.answered; } });
+  out.prayers = [...pm.values()].sort((x, y) => (y.created > x.created ? 1 : -1));
+  ['learned', 'fasts', 'celebrated'].forEach((k) => { out[k] = Object.assign({}, b[k] || {}, out[k] || {}); });
+  ['fastNotes', 'reviews'].forEach((k) => { out[k] = out[k] || {}; Object.keys(b[k] || {}).forEach((x) => { if (JSON.stringify(b[k][x]).length > JSON.stringify(out[k][x] || '').length) out[k][x] = b[k][x]; }); });
+  const gm = new Map((out.goals || []).map((g) => [g.id, g])); (b.goals || []).forEach((g) => { if (!gm.has(g.id)) gm.set(g.id, g); }); out.goals = [...gm.values()];
+  out.games = out.games || { best: {}, missed: [] }; const bg = b.games || { best: {}, missed: [] };
+  Object.keys(bg.best || {}).forEach((k) => { if (!out.games.best[k] || bg.best[k].score > out.games.best[k].score) out.games.best[k] = bg.best[k]; });
+  out.games.missed = [...new Set([...(out.games.missed || []), ...(bg.missed || [])])];
+  if ((b.savedAt || 0) > (a.savedAt || 0)) { ['profile', 'fasting', 'reminders', 'goal', 'backupEvery'].forEach((k) => { if (b[k] != null) out[k] = b[k]; }); }
+  out.onboarded = a.onboarded || b.onboarded;
+  return out;
+}
+async function onUserChange(u) {
+  net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = [];
+  net.user = u; net.friends = []; net.games = [];
+  if (!u) { refreshSocial(); return; }
+  try {
+    const remote = await C.getState();
+    if (remote && remote.json) { const r = JSON.parse(remote.json); S = mergeState(S, r); net.lastRemote = remote.updatedAt; }
+    if (!S.profile.name && u.name) S.profile.name = u.name.split(' ')[0];
+    if (!S.onboarded && remote) S.onboarded = true;
+    save(true); await pushCloud(true);
+    if (!S.friendCode) { S.friendCode = await makeCode(); save(true); }
+    await pushProfile();
+    C.saveReminderSettings(S.reminders).catch(() => {});
+    net.unsub.push(C.watchState((rs) => {
+      if (rs.device === deviceId || rs.updatedAt <= net.lastRemote) return;
+      net.lastRemote = rs.updatedAt; net.applying = true;
+      try { S = mergeState(S, JSON.parse(rs.json)); save(true); } finally { net.applying = false; }
+      refreshSocial(true);
+    }));
+    net.unsub.push(C.watchFriends((fr) => { net.friends = fr; refreshSocial(); }));
+    net.unsub.push(C.watchMyGames((gs2) => { net.games = gs2; announceInvites(); refreshSocial(); }));
+    const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
+  } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); }
+  refreshSocial(true);
+}
+async function makeCode() {
+  const words = ['NOAH', 'RUTH', 'JOHN', 'MARK', 'LUKE', 'ABEL', 'SETH', 'AMOS', 'JOEL', 'PAUL', 'ESTHER', 'DAVID', 'LIGHT', 'GRACE', 'VINE', 'ARK', 'DOVE', 'STAR'];
+  for (let i = 0; i < 6; i++) { const c = words[Math.floor(Math.random() * words.length)] + '-' + (10 + Math.floor(Math.random() * 90)); try { if (!(await C.findByCode(c))) return c; } catch (e) { return c; } }
+  return 'REMAIN-' + Math.floor(Math.random() * 9000 + 1000);
+}
+function pushProfile() {
+  if (!net.user) return Promise.resolve();
+  const tn = todayN(), done = S.days[tn] && S.days[tn].done;
+  const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
+  return C.putProfile({ name: S.profile.name || 'Friend', code: S.friendCode || '', readOn: done ? iso(today()) : (S.readOn || ''), learned: Object.keys(S.learned || {}), nextFast: nf ? iso(nf) : '', together: S.profile.together !== false }).catch(() => {});
+}
+function pushCloud(now) {
+  if (!net.user || net.applying) return Promise.resolve();
+  clearTimeout(net.pushT);
+  const go = () => { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } return C.putState(JSON.stringify(S), deviceId).then(() => { net.lastRemote = Date.now(); net.lastSync = Date.now(); }).catch(() => {}); };
+  if (now) return go();
+  net.pushT = setTimeout(() => { go(); pushProfile(); }, 2500);
+  return Promise.resolve();
+}
+function pendingFriend() { try { const u = new URL(location.href); const c = u.searchParams.get('friend') || localStorage.getItem('remain.pendingFriend'); if (u.searchParams.get('friend')) { localStorage.setItem('remain.pendingFriend', c); history.replaceState(null, '', location.pathname + location.hash); } return c; } catch (e) { return null; } }
+async function addFriendByCode(code, fromLink) {
+  try {
+    const p = await C.findByCode(code);
+    if (!p) { toast('No one has the code ' + code.toUpperCase() + '. Check it and try again.'); return; }
+    if (p.uid === net.user.uid) { if (!fromLink) toast('That’s your own code.'); return; }
+    await C.addFriend(p.uid, S.profile.name || 'Friend', p.name);
+    try { localStorage.removeItem('remain.pendingFriend'); } catch (e) { /* ignore */ }
+    toast(p.name + ' is now your friend on Remain.');
+  } catch (e) { toast('Couldn’t add that friend: ' + (e.code || e.message)); }
+}
+function refreshSocial(force) {
+  const r = location.hash.slice(1).split('/')[0] || 'home';
+  if (r === 'lobby') { const g = gameById(location.hash.split('/')[1]); if (g && g.status === 'live' && g.host !== myId() && g.players[myId()] && !g.players[myId()].done && !g.players[myId()].declined) { playMp(g); return; } }
+  const live = ['games', 'progress', 'invite', 'lobby', 'wait', 'winners', 'settings', 'mpresults'];
+  const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if ((live.includes(r) || force) && !typing && !$('#signin') && r !== 'play') rerender();
+  const fs2 = $('#friendsheet'); if (fs2) { fs2.remove(); openFriends(); }
+}
+function announceInvites() {
+  net.games.filter((g) => isInvitePending(g)).forEach((g) => { if (net.seenInv.has(g.id)) return; net.seenInv.add(g.id); if (!location.hash.startsWith('#games')) toast(g.names[g.host] + ' invited you to play ' + g.title); });
+}
+const myId = () => net.user && net.user.uid;
+const isInvitePending = (g) => g.host !== myId() && g.status !== 'done' && !(g.players && g.players[myId()]);
+const initial = (n) => esc((n || '?').trim().charAt(0).toUpperCase());
+function signInSheet(msg) {
+  if ($('#signin')) return;
+  const o = document.createElement('div'); o.id = 'signin';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
+  const inp = 'min-height: 48px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; color: #1F1D1A';
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="siTitle" style="width: min(100%, 520px); max-height: 100vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.5">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E1DBD2"></span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="${eyebrow('#A9530C')}">Your Remain account</span>
+      <h1 id="siTitle" style="font-size: 26px; font-weight: 600">Turn on sync</h1>
+      <p style="margin: 0; color: #3A3530; font-size: 15px">${msg || 'Keep one journal on your phone and computer, and play and study with friends. Friends only see that you’ve read today, never your answers or prayers.'}</p>
+    </div>
+    <button type="button" data-act="sigoogle" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 15px; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <div style="display: flex; align-items: center; gap: 10px; color: #8A8178; font-size: 13px"><span style="flex: 1; height: 1px; background: #E8E3DC"></span>or use email<span style="flex: 1; height: 1px; background: #E8E3DC"></span></div>
+    <label for="siEmail" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Email<input id="siEmail" type="email" autocomplete="email" style="${inp}"></label>
+    <label for="siPass" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Password<input id="siPass" type="password" autocomplete="current-password" minlength="6" style="${inp}"></label>
+    <span id="siErr" role="alert" style="display: none; font-size: 13px; color: #C2410C; font-weight: 500"></span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" data-act="siemail" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Sign in</button>
+      <button type="button" data-act="sicreate" style="min-height: 48px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 15px; color: #1F1D1A">Create account</button>
+    </div>
+    <div style="display: flex; justify-content: space-between; gap: 10px"><button type="button" data-act="sireset" style="border: 0; background: transparent; padding: 0; font-size: 13px; color: #A9530C; text-decoration: underline">Forgot password?</button><button type="button" data-act="siclose" style="border: 0; background: transparent; padding: 0; font-size: 13px; color: #6B655D; text-decoration: underline">Not now</button></div>
+  </section>`;
+  document.body.appendChild(o);
+}
+const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
+const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
+async function needSignIn(msg) { if (net.user) return true; if (!C) await startCloud(); if (!C) { toast('Sign-in needs the internet. Try again when you’re online.'); return false; } signInSheet(msg); return false; }
+function openFriends() {
+  if ($('#friendsheet')) return;
+  const o = document.createElement('div'); o.id = 'friendsheet';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
+  const t = iso(today());
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="frTitle" style="width: min(100%, 520px); max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.5">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E1DBD2"></span>
+    <div style="display: flex; justify-content: space-between; align-items: center"><h1 id="frTitle" style="font-size: 24px; font-weight: 600">Friends · ${net.friends.length}</h1><button type="button" data-act="frclose" aria-label="Close" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1D1A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    ${net.friends.length ? net.friends.map((f) => `<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600">${initial(f.name)}</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600">${esc(f.name)}</span><span style="font-size: 12px; color: #6B655D">${f.readOn === t ? 'Read today' : 'Not read yet today'}</span></span><button type="button" data-act="frremove" data-id="${f.uid}" data-name="${esc(f.name)}" style="border: 0; background: transparent; font-size: 13px; color: #6B655D; text-decoration: underline">Remove</button></div>`).join('') : '<span style="color: #6B655D">No friends yet. Share your code, or add a friend’s code below.</span>'}
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #FBEEE2">
+      <span style="font-size: 13px; color: #6B4A2C">Your friend code</span>
+      <span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: .05em; color: #1F1D1A">${esc(S.friendCode || '…')}</span>
+      <button type="button" data-act="frshare" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #1F7A4D; color: #FFFFFF; font-weight: 600; font-size: 14px">Send my invite link</button>
+    </div>
+    <label for="frCode" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Add a friend by their code
+      <span style="display: flex; gap: 8px"><input id="frCode" type="text" autocapitalize="characters" placeholder="e.g. NOAH-42" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A; text-transform: uppercase"><button type="button" data-act="fradd" style="min-height: 48px; padding: 0 18px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Add</button></span></label>
+  </section>`;
+  document.body.appendChild(o);
+}
+const inviteLink = () => appUrl() + '?friend=' + encodeURIComponent(S.friendCode || '');
+
+/* ---------- Playing with friends ---------- */
+const inv = { sel: {}, gameId: null };
+function viewInvite() {
+  const info = gameInfo(gs.gid) || ['quiz', 'Weekly quiz'];
+  const t = iso(today());
+  const n = Object.keys(inv.sel).filter((k) => inv.sel[k]).length;
+  return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
+    <a href="#game/${gs.gid}" aria-label="Back to setup" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(info[1])} · ${gs.who === 1 ? 'Live' : 'In your own time'} · ${LEVELS[gs.lvl]}</span><h1 style="font-size: 21px; font-weight: 600">Invite friends to play</h1></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-weight: 600">Friends</span>
+      ${net.friends.length ? net.friends.map((f) => { const on = !!inv.sel[f.uid]; return `<button type="button" role="checkbox" aria-checked="${on}" data-act="invpick" data-id="${f.uid}" style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;cursor:pointer;color:#1F1D1A;font-size:14px;font-family:inherit;${on ? 'border:2px solid #B85C0E;background:#FFFBF6' : 'border:1px solid #E1DBD2;background:#FFFFFF'}">
+            <span style="width: 40px; height: 40px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600">${initial(f.name)}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; text-align: left"><span style="font-weight: 600">${esc(f.name)}</span><span style="font-size: 12px; color: #6B655D">${f.seen && Date.now() - f.seen < 6e5 ? 'Online now' : f.readOn === t ? 'Read today' : 'Last seen ' + (f.seen ? agoText(new Date(new Date(f.seen).setHours(0, 0, 0, 0))) : 'a while ago')}</span></span>
+            <span style="width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-weight:700;box-sizing:border-box;${on ? 'background:#B85C0E;color:#FFFFFF' : 'border:2px solid #D9D2C8;color:transparent'}">✓</span></button>`; }).join('') : '<span style="font-size: 14px; color: #6B655D">You haven’t added any friends yet. Share your code below, and they’ll appear here once they join.</span>'}
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC">
+      <span style="font-size: 13px; font-weight: 600">Someone not on the app yet?</span>
+      <span style="font-size: 13px; color: #6B655D"><a href="#" data-act="frshare">Send a link on WhatsApp</a>, or share code <strong style="color: #1F1D1A; letter-spacing: .05em">${esc(S.friendCode || '…')}</strong></span>
+    </div>
+    <button type="button" data-act="invsend" style="margin-top:auto;min-height:52px;border-radius:14px;border:0;font-weight:700;font-size:16px;font-family:inherit;${n ? 'background:#B85C0E;color:#FFFFFF;cursor:pointer' : 'background:#EDE8E1;color:#8A8178'}">${n ? 'Send invites to ' + n + (n === 1 ? ' friend' : ' friends') : 'Choose friends to invite'}</button>
+  </div>`);
+}
+const gameById = (id) => net.games.find((g) => g.id === id);
+const pchip = (st) => 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;' + (st === 'joined' || st === 'done' ? 'background:#E3EFE6;color:#2F5F3E' : st === 'not now' ? 'background:#F1EEE9;color:#6B655D' : 'background:#FBEEE2;color:#8A440A');
+function playerRows(g, mode) {
+  const ids = [g.host, ...g.invited];
+  return ids.map((id) => { const p = (g.players || {})[id], name = id === myId() ? 'You' + (id === g.host ? ' (host)' : '') : g.names[id] || 'Friend';
+    let st, label;
+    if (mode === 'lobby') { st = !p ? 'invited' : p.declined ? 'not now' : 'joined'; label = id === g.host ? 'Ready' : !p ? 'Invited…' : p.declined ? 'Not now' : 'Joined'; }
+    else { st = p && p.done ? 'done' : p && p.declined ? 'not now' : 'playing'; label = p && p.done ? 'Done' : p && p.declined ? 'Not now' : !p ? 'Invited' : (p.i || 0) + '/' + g.qs.length; }
+    const sub = mode === 'lobby' ? '' : p && p.done ? 'Finished in ' + mmss(p.used || 0) : p && !p.declined ? 'On question ' + Math.min((p.i || 0) + 1, g.qs.length) + ' of ' + g.qs.length : p && p.declined ? 'Not playing this time' : 'Hasn’t joined yet';
+    return `<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC">
+          <span style="width: 40px; height: 40px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600">${initial(id === myId() ? (S.profile.name || 'Y') : g.names[id])}</span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600">${esc(name)}</span>${sub ? `<span style="font-size: 12px; color: #6B655D">${sub}</span>` : ''}</span>
+          <span style="${pchip(st)}">${label}</span></div>`; }).join('');
+}
+function viewLobby(id) {
+  const g = gameById(id);
+  if (!g) return phoneCol('<span style="color: #6B655D">Loading the game…</span>');
+  const joined = g.invited.filter((u) => g.players && g.players[u] && !g.players[u].declined).length;
+  const host = g.host === myId();
+  return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
+    <a href="#games" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(g.title)} · ${g.mode === 'live' ? 'Live' : 'In your own time'} · ${LEVELS[g.lvl]}</span><h1 style="font-size: 21px; font-weight: 600">${host ? 'Waiting for friends' : 'Waiting for ' + esc(g.names[g.host]) + ' to start'}</h1></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; flex: 1">
+    <span style="color: #3A3530">${host ? 'Invites sent. Friends see them in the app and get a notification.' : 'You’ve joined. The game starts when ' + esc(g.names[g.host]) + ' is ready.'}</span>
+    ${playerRows(g, 'lobby')}
+    <span style="font-size: 13px; color: #6B655D">${joined} of ${g.invited.length} joined. ${host ? 'Start whenever you’re ready; anyone who joins late can still play.' : ''}</span>
+    ${host ? `<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <button type="button" data-act="mpstart" data-id="${g.id}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">Start game</button>
+      <a href="#invite" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Invite more friends</a>
+    </div>` : ''}
+  </div>`);
+}
+function playMp(g) {
+  const limit = g.limit || 0;
+  game = { gid: g.gid, mp: g.id, qs: g.qs, note: '', i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
+  location.hash = '#play';
+}
+async function endMp() {
+  const g = game, right = g.qs.filter((q, i) => g.picks[i] === q.right).length;
+  const score = right * 1000 + (g.limit ? Math.max(0, g.limit - g.used) * 10 : 0);
+  g.right = right; g.score = score;
+  try { await C.setPlayer(g.mp, { done: true, i: g.qs.length, picks: g.picks, right, score, used: g.used }); } catch (e) { toast('Couldn’t send your score. Check your connection.'); }
+  location.hash = '#wait/' + g.mp;
+}
+const activePlayers = (g) => [g.host, ...g.invited].filter((u) => g.players && g.players[u] && !g.players[u].declined);
+const allDone = (g) => activePlayers(g).every((u) => g.players[u].done);
+function viewWait(id) {
+  const g = gameById(id); if (!g) return phoneCol('<span style="color: #6B655D">Loading…</span>');
+  const me = g.players[myId()] || {};
+  const waitingOn = activePlayers(g).filter((u) => !g.players[u].done && u !== myId()).map((u) => g.names[u]);
+  const done = allDone(g);
+  if (done && g.status !== 'done') C.updateGame(g.id, { status: 'done' }).catch(() => {});
+  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600">Game over</span><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E4ECF4; color: #2C4A66; font-weight: 600">${g.mode === 'live' ? 'Live' : 'Own time'} · ${LEVELS[g.lvl]}</span><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 17px">${mmss(me.used || 0)}</span></div>
+  <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+    <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${g.limit && (me.used || 0) >= g.limit ? 'Time’s up' : 'You finished in ' + mmss(me.used || 0)}</span>
+      <h1 style="font-size: 24px; font-weight: 700">${done ? 'Everyone has finished!' : 'Waiting for ' + esc(waitingOn.join(', ')) + ' to finish…'}</h1>
+      <span style="font-size: 14px; color: #E6DED3">${(me.picks || []).filter((x) => x != null).length} of ${g.qs.length} answered. Your score and the answers appear when everyone is done.</span>
+    </section>
+    ${playerRows(g, 'play')}
+    <a href="#winners/${g.id}" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;text-decoration:none;font-weight:700;font-size:16px;margin-top:auto;${done ? 'background:#B85C0E;color:#FFFFFF' : 'background:#EDE8E1;color:#8A8178;pointer-events:none'}">${done ? 'See the winners' : 'Results open when ' + esc(waitingOn[0] || 'everyone') + ' finishes'}</a>
+    <a href="#games" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Back to games</a>
+  </div>`);
+}
+function ranking(g) {
+  return activePlayers(g).filter((u) => g.players[u].done).map((u) => ({ uid: u, name: u === myId() ? 'You' : g.names[u], ...g.players[u] })).sort((a, b) => b.score - a.score || a.used - b.used);
+}
+const MEDALS = { 1: { name: 'Gold', fill: '#E2B33C', ring: '#9A7417', ink: '#2A1E05', block: '#B88A1E', h: 170, delay: .6 }, 2: { name: 'Silver', fill: '#C9CED6', ring: '#7D8590', ink: '#1F2328', block: '#8C939C', h: 125, delay: .3 }, 3: { name: 'Bronze', fill: '#C98A5A', ring: '#7E4E2A', ink: '#2A170A', block: '#94603A', h: 95, delay: 0 } };
+function h2hWith(friend) {
+  let w = 0, l = 0;
+  net.games.forEach((g) => { const a = g.players && g.players[myId()], b = g.players && g.players[friend]; if (a && b && a.done && b.done) { if (a.score > b.score || (a.score === b.score && a.used < b.used)) w++; else if (a.score !== b.score || a.used !== b.used) l++; } });
+  return [w, l];
+}
+let winRun = 0;
+function viewWinners(id) {
+  const g = gameById(id); if (!g) return phoneCol('<span style="color: #6B655D">Loading…</span>');
+  const rk = ranking(g), me = rk.findIndex((r) => r.uid === myId()) + 1, first = rk[0];
+  const v = winRun % 2 ? 'B' : 'A';
+  const colors = ['#E2B33C', '#C9CED6', '#C98A5A', '#F7F5F2', '#8FB59A', '#7FA3C9'];
+  const pieces = Array.from({ length: 44 }, (_, i) => { const w = 6 + (i % 3) * 3, h = i % 2 ? w : w * 1.8; return `<span style="position:absolute;top:0;left:${(i * 41 + 7) % 100}%;width:${w}px;height:${h}px;border-radius:${i % 4 === 0 ? '50%' : '2px'};background:${colors[i % 6]};animation:fall ${2.8 + ((i * 31) % 16) / 10}s ${((i * 47) % 22) / 10}s ease-in 2 both"></span>`; }).join('');
+  const P = (r, rank) => { if (!r) return '<div></div>'; const m = MEDALS[rank], you = r.uid === myId();
+    return `<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+          <div class="pop" style="position:relative;display:flex;flex-direction:column;align-items:center;animation-delay:${m.delay + .5}s">
+            <span style="width:${rank === 1 ? 64 : 52}px;height:${rank === 1 ? 64 : 52}px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:${rank === 1 ? 22 : 18}px;${you ? 'background:#F0B878;color:#2A1E14' : 'background:#F7F5F2;color:#24211D'};box-shadow:0 0 0 3px ${m.fill}">${you ? 'You' : initial(r.name)}</span>
+            <span style="position:relative;margin-top:-12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:${m.fill};color:${m.ink};box-shadow:inset 0 0 0 3px ${m.ring}"><svg width="16" height="11" viewBox="0 0 14 10" aria-hidden="true" style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%)"><path d="M1 0h4l2 5 2-5h4l-4 10H5Z" fill="${m.ring}"></path></svg>${rank}</span>
+          </div>
+          <span style="font-weight: 700; font-size: 15px">${esc(r.name)}</span>
+          <span style="font-size: 12px; color: #CFC8BE; font-variant-numeric: tabular-nums">${r.score.toLocaleString('en-GB')}</span>
+          <div style="width:100%;height:${m.h}px;border-radius:12px 12px 0 0;background:${m.block};display:flex;align-items:flex-start;justify-content:center;padding-top:12px;box-sizing:border-box;transform-origin:bottom;animation:rise${v} .7s ${m.delay}s cubic-bezier(.2,.8,.3,1) both"><span style="font-family: Outfit, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: ${m.ink}">${m.name}</span></div>
+        </div>`; };
+  const second = rk[1], third = rk[2];
+  let line = '';
+  if (me === 1 && second) line = second.right === first.right ? `${esc(second.name)} also got ${second.right} right, but you finished ${Math.max(1, second.used - first.used)} seconds faster.` : `You got ${first.right} right, ${first.right - second.right} more than ${esc(second.name)}.`;
+  else if (me > 1) line = `You came ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][me] || me + 'th'} with ${rk[me - 1].right} of ${g.qs.length}. ${esc(first.name)} won with ${first.right}.`;
+  if (first && first.uid !== myId()) { const [w, l] = h2hWith(first.uid); line += ` You’ve won ${w} and lost ${l} against ${esc(first.name)} so far.`; }
+  else if (second) { const [w, l] = h2hWith(second.uid); line += w === 1 && l > 0 ? ` That’s your first win against ${esc(second.name)} in ${w + l} games.` : ` You’ve now won ${w} of ${w + l} against ${esc(second.name)}.`; }
+  return `<div style="min-height: 100vh; background: #1E1B18; display: flex; justify-content: center"><div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #F7F5F2; font-size: 14px; line-height: 1.5">
+  <div aria-hidden="true" class="confetti-wrap" style="position: absolute; inset: 0; pointer-events: none; z-index: 3">${pieces}</div>
+  <div style="position: relative; z-index: 2; min-height: 100vh; box-sizing: border-box; padding: 40px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${esc(g.scopeLabel || '')}</span>
+      <h1 style="font-size: 34px; font-weight: 800; line-height: 1.1">${me === 1 ? 'You win! 🥇' : esc(first ? first.name : '') + ' wins!'}</h1>
+      <span style="font-size: 15px; color: #E6DED3">${me === 1 ? `Gold with ${first.right} out of ${g.qs.length}${second && first.used <= second.used ? ', and the fastest finish: ' + mmss(first.used) : ''}` : me ? (MEDALS[me] ? MEDALS[me].name + ' for you with ' : 'You got ') + rk[me - 1].right + ' out of ' + g.qs.length : ''}</span>
+    </div>
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; padding-top: 10px">${P(second, 2)}${P(first, 1)}${P(third, 3)}</div>
+    ${rk.slice(3).map((r, i) => `<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #2B2723"><span style="flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #CFC8BE; border: 1px solid #4A443D">${i + 4}</span><span style="flex: 1; font-weight: 600">${esc(r.name)}</span><span style="font-size: 13px; color: #CFC8BE">${r.right}/${g.qs.length} · ${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
+    <div style="padding: 14px 16px; border-radius: 14px; background: #3B2A1E; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-weight: 700; color: #F0B878">${me === 1 ? 'Well done' : 'Good game'}${S.profile.name ? ', ' + esc(S.profile.name) : ''}!</span>
+      <span style="font-size: 14px; color: #F3E9DC">${line}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="#mpresults/${g.id}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #F0B878; color: #2A1E14; text-decoration: none; font-weight: 800; font-size: 16px">See all answers</a>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" data-act="rematch" data-id="${g.id}" style="min-height: 44px; border-radius: 12px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Rematch</button>
+        <button type="button" data-act="celebagain" style="min-height: 44px; border-radius: 12px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Celebrate again</button>
+      </div>
+    </div>
+  </div></div></div>`;
+}
+function viewMpResults(id) {
+  const g = gameById(id); if (!g) return phoneCol('<span style="color: #6B655D">Loading…</span>');
+  const rk = ranking(g), mine = g.players[myId()] || { picks: [] };
+  const medal = (r) => MEDALS[r] ? `<span aria-label="${MEDALS[r].name} medal, place ${r}" style="position:relative;flex:0 0 32px;height:32px;margin-top:8px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:${MEDALS[r].fill};color:${MEDALS[r].ink};box-shadow:inset 0 0 0 3px ${MEDALS[r].ring}"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" style="position:absolute;top:-9px;left:9px"><path d="M1 0h4l2 5 2-5h4l-4 10H5Z" fill="${MEDALS[r].ring}"></path></svg>${r}</span>` : `<span style="flex:0 0 32px;height:32px;display:grid;place-items:center;font-weight:700;color:#CFC8BE">${r}</span>`;
+  const title = rk.length ? (rk[0].uid === myId() ? 'You win gold!' : esc(rk[0].name) + ' wins gold!') + (rk[1] ? ' ' + (rk[1].uid === myId() ? 'You take' : esc(rk[1].name) + ' takes') + ' silver' : '') : 'Results';
+  const others = activePlayers(g).filter((u) => u !== myId());
+  const ok = 'font-size:13px;font-weight:600;color:#2F5F3E', bad = 'font-size:13px;font-weight:600;color:#9A3412';
+  const right = g.qs.filter((q, i) => mine.picks[i] === q.right).length;
+  return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${g.qs.length} questions · ${g.limit ? g.limit / 60 + ' min' : 'no timer'}</span><h1 style="font-size: 26px; font-weight: 700">${title}</h1></div>
+    ${rk.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;${r.uid === myId() ? 'background:#3B352F' : ''}">${medal(i + 1)}<span style="flex: 1">${esc(r.name)}</span><span style="font-size: 12px; color: #CFC8BE">${r.right}/${g.qs.length} · ${mmss(r.used)}</span><span style="font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums">${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
+    <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = correct answers, with a bonus for time left</span>
+  </section>
+  ${others.length ? `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 17px; font-weight: 600">Head to head</h2><span style="font-size: 12px; color: #6B655D">All games together</span></div>
+    ${others.map((u) => { const [w, l] = h2hWith(u); return `<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">You vs ${esc(g.names[u])}</span><span style="font-variant-numeric: tabular-nums"><strong>${w}</strong> won · ${l} lost</span></div><div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #E1DBD2"><span style="display:block;height:100%;background:#B85C0E;width:${w + l ? Math.round(w / (w + l) * 100) : 0}%"></span></div></div>`; }).join('')}
+  </section>` : ''}
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 18px; font-weight: 600">Your answers</h2><span style="font-size: 13px; font-weight: 600; color: #2F5F3E">${right} of ${g.qs.length} right</span></div>
+    ${g.qs.map((q, i) => { const pk = mine.picks[i], r2 = pk === q.right; return `<article style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;${r2 ? 'border:1px solid #E8E3DC' : 'border:2px solid #F0C9B4'}">
+        <span style="font-size: 12px; font-weight: 600; color: #6B655D">Question ${i + 1}</span><span style="font-weight: 600">${esc(q.q)}</span>
+        <span style="${r2 ? ok : bad}">${r2 ? '✓ You said: ' : '✗ You said: '}${esc(pk == null ? 'No answer' : q.opts[pk])}</span>
+        ${r2 ? '' : `<span style="font-size: 13px; font-weight: 600; color: #2F5F3E">✓ Answer: ${esc(q.opts[q.right])}</span>`}
+        <span style="font-size: 14px; color: #3A3530">${esc(q.why)}</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 12px; color: #6B655D">Found in</span><a href="${outsideLinks(q.ref.split(';')[0], S.profile.outside).gateway}" target="_blank" rel="noopener" style="font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #F2F7F3; border: 1px solid #CFE2D4; color: #2F5F3E; text-decoration: none">${esc(pretty(q.ref))}</a></div></article>`; }).join('')}
+  </section>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <button type="button" data-act="rematch" data-id="${g.id}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">Rematch</button>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" data-act="mpshare" data-id="${g.id}" style="min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Share results</button>
+      <a href="#games" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Back to games</a>
+    </div>
+  </div>`);
+}
+function gameBanners() {
+  if (!net.user) return '';
+  const pend = net.games.filter(isInvitePending).slice(0, 3);
+  const mine = net.games.filter((g) => g.status !== 'done' && g.players && g.players[myId()] && !g.players[myId()].declined && Date.now() - g.createdAt < 3 * 864e5).slice(0, 3);
+  const doneRecent = net.games.filter((g) => g.players && g.players[myId()] && g.players[myId()].done && allDone(g) && Date.now() - g.createdAt < 864e5).slice(0, 2);
+  const rows = pend.map((g) => { const waiting = activePlayers(g).length;
+    return `<section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 14px; flex: 1 1 360px; min-width: 0">
+      <span aria-hidden="true" style="flex: 0 0 48px; height: 48px; border-radius: 50%; background: #F0B878; color: #2A1E14; display: grid; place-items: center; font-weight: 700; font-size: 18px">${initial(g.names[g.host])}</span>
+      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(g.names[g.host])} invited you to play ${esc(g.title)}</span><span style="font-size: 14px; color: #CFC8BE">${g.mode === 'live' ? 'Live' : 'In your own time'} · ${esc(g.scopeLabel || '')} · ${LEVELS[g.lvl]} · ${waiting} ${waiting === 1 ? 'friend' : 'friends'} waiting</span></div>
+    </div>
+    <div style="display: flex; gap: 10px"><button type="button" data-act="declinegame" data-id="${g.id}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Not now</button><button type="button" data-act="joingame" data-id="${g.id}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 10px; border: 0; background: #F0B878; color: #2A1E14; font-weight: 700; font-size: 14px">Join</button></div>
+  </section>`; });
+  const cont = mine.filter((g) => !doneRecent.includes(g)).map((g) => { const me = g.players[myId()]; const to = me.done ? '#wait/' + g.id : g.status === 'lobby' ? '#lobby/' + g.id : null;
+    return `<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E8E3DC"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">${esc(g.title)} with ${esc([g.host, ...g.invited].filter((u) => u !== myId()).map((u) => g.names[u]).join(', '))}</span><span style="font-size: 13px; color: #6B655D">${me.done ? 'You\u2019ve finished · waiting for others' : g.status === 'lobby' ? 'Waiting to start' : 'Your turn to play'}</span></span>${to ? `<button type="button" data-act="opengame" data-to="${to}" style="min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Open</button>` : `<button type="button" data-act="joingame" data-id="${g.id}" style="min-height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-size: 14px; font-weight: 600">Play</button>`}</div>`; });
+  const fin = doneRecent.map((g) => `<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 14px; background: #FBEEE2"><span style="font-weight: 600">${esc(g.title)}: everyone has finished</span><button type="button" data-act="opengame" data-to="#winners/${g.id}" style="min-height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-size: 14px; font-weight: 600">See the winners</button></div>`);
+  const all = rows.concat(cont, fin);
+  return all.length ? `<div id="banners" style="display: flex; flex-direction: column; gap: 12px">${all.join('')}</div>` : '';
+}
+async function sendInvites() {
+  const ids = Object.keys(inv.sel).filter((k) => inv.sel[k]); if (!ids.length) return;
+  const { qs } = await buildQuestions(); if (!qs.length) { toast('No questions here yet. Try The whole Bible.'); return; }
+  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
+  const tOpts = times[counts[gs.qi]], limit = gs.ti < tOpts.length ? tOpts[gs.ti] * 60 : 0;
+  const names = { [myId()]: S.profile.name || 'Friend' }; ids.forEach((u) => { const f = net.friends.find((x) => x.uid === u); names[u] = f ? f.name : 'Friend'; });
+  const cw = WEEKS[weekOfN(curN())];
+  const g = { gid: gs.gid, title: gameInfo(gs.gid)[1], lvl: gs.lvl, limit, mode: gs.who === 1 ? 'live' : 'async', scopeLabel: ['This week: ' + shortTitle(cw), 'Everything read so far', 'The whole Bible'][gs.scope], invited: ids, names, qs: qs.map((q) => ({ q: q.q, opts: q.opts, right: q.right, why: q.why, ref: q.ref, g: q.g })), status: gs.who === 1 ? 'lobby' : 'live', players: { [myId()]: { joined: true, i: 0, picks: [], done: false } } };
+  try {
+    const id = await C.createGame(g); inv.gameId = id; inv.sel = {};
+    ids.forEach((u) => C.notify(u, { type: 'game', game: id, title: (S.profile.name || 'A friend') + ' invited you to play', body: g.title + ' · ' + (g.mode === 'live' ? 'Live' : 'Play in your own time') }).catch(() => {}));
+    if (g.mode === 'live') location.hash = '#lobby/' + id; else { playMp({ ...g, id }); }
+  } catch (e) { toast('Couldn’t send invites: ' + (e.code || e.message)); }
 }
 
 /* ---------- screens for later stages ---------- */
@@ -2035,6 +2398,11 @@ function route() {
   else if (r === 'game') html = viewGameSetup(a);
   else if (r === 'play') { html = viewPlay(); after = () => { if (game && !game.done) tickGame(); }; }
   else if (r === 'results') html = viewResults();
+  else if (r === 'invite') html = viewInvite();
+  else if (r === 'lobby') html = viewLobby(a);
+  else if (r === 'wait') html = viewWait(a);
+  else if (r === 'winners') html = viewWinners(a);
+  else if (r === 'mpresults') html = viewMpResults(a);
   else { html = (isPhone() ? viewHomePhone() : viewHome()) + welcomeSheet(); after = startHero; }
   app().innerHTML = html;
   if (!b || r !== 'day') window.scrollTo(0, 0);
@@ -2211,7 +2579,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'goalidea') { $('#gTitle').value = t.dataset.t; $('#gType').value = t.dataset.k; $('#gTarget').value = t.dataset.n; $('#gBy').value = +t.dataset.d ? iso(addDays(today(), +t.dataset.d)) : iso(addDays(start(), 89)); $('#gTitle').focus(); }
   else if (act === 'goaldel') { S.goals = S.goals.filter((g) => g.id !== t.dataset.id); save(true); rerender(); }
   else if (act === 'goalplus') { const g = S.goals.find((x) => x.id === t.dataset.id); g.manual = (g.manual || 0) + 1; save(true); rerender(); }
-  else if (act === 'invite') { shareTextOut('Remain', 'Join me reading the whole Bible as one story with Remain. It\u2019s free: ' + appUrl()); }
+  else if (act === 'invite') { if (net.user) openFriends(); else shareTextOut('Remain', 'Join me reading the whole Bible as one story with Remain. It\u2019s free: ' + appUrl()); }
   else if (act === 'jfast') { e.preventDefault(); journalState.filter = 'all'; journalState.sel = t.dataset.k; location.hash = '#journal'; }
   else if (act === 'pickms') { mapState.sel = +t.dataset.i; rerender(); }
   else if (act === 'gset') { gs[t.dataset.k] = +t.dataset.v; rerender(); }
@@ -2219,11 +2587,32 @@ document.addEventListener('click', async (e) => {
   else if (act === 'gpick') {
     if (!game || game.done || game.flash != null) return;
     game.flash = +t.dataset.k; const keep = window.scrollY; app().innerHTML = viewPlay(); window.scrollTo(0, keep);
-    setTimeout(() => { if (!game || game.done) return; game.picks[game.i] = game.flash; game.flash = null; game.i++; if (game.i >= game.qs.length) endGame(); else { app().innerHTML = viewPlay(); window.scrollTo(0, 0); } }, 250);
+    setTimeout(() => { if (!game || game.done) return; game.picks[game.i] = game.flash; game.flash = null; game.i++; if (game.mp && C) C.setPlayer(game.mp, { i: game.i, picks: game.picks }).catch(() => {}); if (game.i >= game.qs.length) endGame(); else { app().innerHTML = viewPlay(); window.scrollTo(0, 0); } }, 250);
   }
   else if (act === 'gquit') { endGame(); }
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
-  else if (act === 'friendsoon') { toast('Friends, invites and live games come with accounts in the next update.'); }
+  else if (act === 'friendsoon' || act === 'friends') { if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
+  else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
+  else if (act === 'signin' || act === 'sync') { if (await needSignIn()) toast('You\u2019re signed in.'); }
+  else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
+  else if (act === 'siclose') { const o = $('#signin'); if (o) o.remove(); }
+  else if (act === 'sigoogle') { try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'siemail' || act === 'sicreate') { const em = $('#siEmail').value.trim(), pw = $('#siPass').value; if (!em || !pw) { siErr('Enter your email and a password.'); return; } try { await C.signInEmail(em, pw, act === 'sicreate', S.profile.name); const o = $('#signin'); if (o) o.remove(); toast(act === 'sicreate' ? 'Account created. Sync is on.' : 'Signed in. Sync is on.'); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'sireset') { const em = $('#siEmail').value.trim(); if (!em) { siErr('Type your email first, then tap Forgot password.'); return; } try { await C.resetPassword(em); siErr('We\u2019ve emailed you a link to reset your password.'); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'frclose') { const o = $('#friendsheet'); if (o) o.remove(); }
+  else if (act === 'frshare') { e.preventDefault(); shareTextOut('Remain', 'Read the Bible with me on Remain, one connected story, free. Tap to add me as a friend: ' + inviteLink() + ' (or use my code ' + (S.friendCode || '') + ')'); }
+  else if (act === 'fradd') { const c = ($('#frCode').value || '').trim(); if (c) await addFriendByCode(c); }
+  else if (act === 'frremove') { await C.removeFriend(t.dataset.id); toast(t.dataset.name + ' removed from your friends.'); }
+  else if (act === 'toinvite') { location.hash = '#invite'; }
+  else if (act === 'invpick') { inv.sel[t.dataset.id] = !inv.sel[t.dataset.id]; rerender(); }
+  else if (act === 'invsend') { await sendInvites(); }
+  else if (act === 'mpstart') { const g = gameById(t.dataset.id); await C.updateGame(g.id, { status: 'live', startedAt: Date.now() }); playMp(g); }
+  else if (act === 'joingame') { const g = gameById(t.dataset.id); await C.setPlayer(g.id, { joined: true, i: 0, picks: [], done: false }); if (g.status === 'live') playMp(g); else location.hash = '#lobby/' + g.id; }
+  else if (act === 'declinegame') { await C.setPlayer(t.dataset.id, { declined: true }); toast('No problem. Maybe next time.'); }
+  else if (act === 'opengame') { location.hash = t.dataset.to; }
+  else if (act === 'rematch') { const g = gameById(t.dataset.id); Object.assign(gs, { gid: g.gid, lvl: g.lvl, who: g.mode === 'live' ? 1 : 2, scope: 1 }); inv.sel = {}; [g.host, ...g.invited].filter((u) => u !== myId()).forEach((u) => { inv.sel[u] = true; }); location.hash = '#invite'; }
+  else if (act === 'celebagain') { winRun++; rerender(); }
+  else if (act === 'mpshare') { const g = gameById(t.dataset.id), rk = ranking(g); shareTextOut('Remain', g.title + ' on Remain: ' + rk.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.right + '/' + g.qs.length).join(', ') + '. ' + appUrl()); }
   else if (act === 'ics') addToCalendar();
   else if (act === 'backup') downloadBackup();
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
@@ -2284,6 +2673,7 @@ function splash() {
   const planP = fetch('data/plan.json').then((r) => r.json());
   await Promise.all([planP.then((p) => { PLAN = p; }), splash()]);
   route();
+  startCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
     try { navigator.serviceWorker.register('sw.js'); } catch (e) { /* offline support unavailable */ }
   }
