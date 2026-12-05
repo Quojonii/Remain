@@ -1795,8 +1795,9 @@ function viewGames() {
   <div role="tablist" aria-label="Game types" style="display: flex; justify-content: ${isPhone() ? 'flex-start' : 'center'}; flex-wrap: ${isPhone() ? 'nowrap' : 'wrap'}; overflow-x: auto; scrollbar-width: none; gap: 8px; padding: 14px 16px 0">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === gs.tab}" data-act="gtab" data-i="${i}" style="flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid ${i === gs.tab ? '#F2B05E' : 'rgba(255,246,230,.22)'}; background: ${i === gs.tab ? '#F2B05E' : 'transparent'}; color: ${i === gs.tab ? '#2A1606' : '#FFF6E6'}; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit">${t}</button>`).join('')}</div>
   <div class="gstage" style="position: relative; height: 372px; overflow: hidden; margin-top: 10px">
     <div class="gglow" aria-hidden="true" style="position: absolute; left: 50%; top: 58%; width: min(780px, 130%); height: 420px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(184,92,14,.5), rgba(184,92,14,.16) 60%, transparent 78%); pointer-events: none"></div>
-    <div class="gcar" role="list" style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 28px calc(50% - 124px) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; perspective: 1200px">
-      ${list.map(([gid, name, desc, on], i) => { const art = gameArt(gid, i + gs.tab * 2); const bt = bestText(gid).replace('Best ', ''); return `<a role="listitem" class="gcard" data-gcard data-desc="${esc(desc)}" data-name="${esc(name)}" href="#game/${gid}" aria-label="${esc(name)}. ${esc(desc)}" style="flex: 0 0 248px; margin: 0 -22px; height: 336px; position: relative; scroll-snap-align: center; border-radius: 28px 28px 0 0; overflow: hidden; text-decoration: none; color: #FFF6E6; transform-origin: 50% 100%; transition: transform .18s ease-out, filter .18s; box-shadow: 0 -8px 40px rgba(0,0,0,.35); background: ${art.pal.deep}">
+    <div class="gcar" role="list" style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 28px calc(50% - 124px) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain">
+      ${list.map(([gid, name, desc, on], i) => { const art = gameArt(gid, i + gs.tab * 2); const bt = bestText(gid).replace('Best ', ''); return `<a role="listitem" class="gcard" data-gcard data-desc="${esc(desc)}" data-name="${esc(name)}" href="#game/${gid}" aria-label="${esc(name)}. ${esc(desc)}" style="flex: 0 0 248px; margin: 0 -22px; height: 336px; position: relative; scroll-snap-align: center; border-radius: 28px 28px 0 0; overflow: hidden; text-decoration: none; color: #FFF6E6; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; contain: layout paint; box-shadow: 0 -6px 18px rgba(0,0,0,.3); background: ${art.pal.deep}">
+        <span data-shade="1" aria-hidden="true" style="position: absolute; inset: 0; background: #1A0E05; opacity: 0; z-index: 3; pointer-events: none; will-change: opacity"></span>
         <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 238px; overflow: visible">${art.svg}</svg>
         <span style="position: absolute; left: 18px; right: 74px; top: 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Outfit, Inter, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.25)">${name}</span><span style="font-size: 12px; color: rgba(255,246,230,.85)">${on ? 'Online · discuss' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span></span>
         <span style="position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px 0 5px; border-radius: 999px; background: rgba(20,14,8,.5); font-size: 12px; font-weight: 700"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #F2B05E; color: #2A1606; display: grid; place-items: center; font-size: 11px">★</span>${bt || 'New'}</span>
@@ -2058,7 +2059,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 26;
+const APPV = 27;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2716,26 +2717,35 @@ function focusCars() {
   document.querySelectorAll('.gcar').forEach((car) => {
     if (car.dataset.ready) return; car.dataset.ready = '1';
     const cards = [...car.querySelectorAll('.gcard')];
-    let raf = 0, last = null;
+    let raf = 0, last = null, centers = [], half = 0;
+    const measure = () => { centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2); half = car.clientWidth / 2; };
     const run = () => {
       raf = 0;
-      const cr = car.getBoundingClientRect(), mid = cr.left + cr.width / 2;
-      let best = null, bd = 1e9;
-      cards.forEach((c) => {
-        const r = c.getBoundingClientRect(), dx = (r.left + r.width / 2 - mid), d = dx / 210, ad = Math.min(Math.abs(d), 2.4);
-        c.style.transform = 'translateY(' + (ad * 16 + ad * ad * 6).toFixed(1) + 'px) rotate(' + (Math.max(-2.4, Math.min(2.4, d)) * 4.2).toFixed(2) + 'deg) scale(' + (1.07 - ad * .09).toFixed(3) + ')';
-        c.style.filter = 'brightness(' + (1 - Math.min(ad, 2) * .1).toFixed(2) + ')';
-        c.style.zIndex = String(100 - Math.round(Math.abs(dx) / 4));
-        if (Math.abs(dx) < bd) { bd = Math.abs(dx); best = c; }
-      });
-      cards.forEach((c) => { c.dataset.focus = c === best ? '1' : '0'; });
-      if (best && best !== last) { last = best; const cap = document.getElementById('gcap'), pl = document.getElementById('gplay'); if (cap) cap.textContent = best.dataset.desc || ''; if (pl) { pl.setAttribute('href', best.getAttribute('href')); pl.setAttribute('aria-label', 'Play ' + best.dataset.name); } }
+      const mid = car.scrollLeft + half;
+      let best = -1, bd = 1e9;
+      for (let i = 0; i < cards.length; i++) {
+        const dx = centers[i] - mid, adx = Math.abs(dx);
+        if (adx < bd) { bd = adx; best = i; }
+        if (adx > 620) continue;
+        const d = dx / 210, ad = Math.min(Math.abs(d), 2.4), c = cards[i];
+        c.style.transform = 'translate3d(0,' + (ad * 16 + ad * ad * 6).toFixed(1) + 'px,0) rotate(' + (Math.max(-2.4, Math.min(2.4, d)) * 4.2).toFixed(2) + 'deg) scale(' + (1.07 - ad * .09).toFixed(3) + ')';
+        const sh = c.firstElementChild; if (sh && sh.dataset.shade) sh.style.opacity = (Math.min(ad, 2) * .22).toFixed(2);
+      }
+      if (best >= 0 && cards[best] !== last) {
+        last = cards[best];
+        cards.forEach((c, i) => { c.dataset.focus = i === best ? '1' : '0'; c.style.zIndex = String(100 - Math.abs(i - best)); });
+        const cap = document.getElementById('gcap'), pl = document.getElementById('gplay');
+        if (cap) cap.textContent = last.dataset.desc || '';
+        if (pl) { pl.setAttribute('href', last.getAttribute('href')); pl.setAttribute('aria-label', 'Play ' + last.dataset.name); }
+      }
     };
     const q = () => { if (!raf) raf = requestAnimationFrame(run); };
-    car.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q);
+    car.addEventListener('scroll', q, { passive: true });
+    window.addEventListener('resize', () => { measure(); q(); });
     const c0 = cards[Math.min(2, Math.floor((cards.length - 1) / 2))];
+    measure();
     if (c0) car.scrollLeft = c0.offsetLeft - (car.clientWidth - c0.offsetWidth) / 2;
-    run(); setTimeout(run, 120);
+    run(); setTimeout(() => { measure(); run(); }, 150);
   });
 }
 document.addEventListener('click', (e) => {
