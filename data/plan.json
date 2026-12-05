@@ -1,0 +1,673 @@
+{
+ "version": 1,
+ "warmup": [
+  {
+   "id": "w-john-1",
+   "milestone": "The Word became flesh",
+   "title": "The Word became flesh",
+   "question": "Who is Jesus, and why did He come?",
+   "intro": "Before the year begins, three weeks in the Gospel of John. John wrote so that you may believe that Jesus is the Christ, the Son of God, and have life in His name. This week Jesus steps onto the scene, and person after person meets Him.",
+   "look": "Notice how differently people respond when they meet Jesus: questions, doubt, faith, and joy.",
+   "verse": "John 1:14",
+   "fast": {
+    "focus": "Hunger for God",
+    "refs": "Psalm 63:1-8; Matthew 5:6",
+    "prayer": "Father, create in me a deeper hunger for You than for anything else I want. Teach me to seek You, not only Your gifts. Amen.",
+    "questions": [
+     "Where am I most hungry for something other than God?",
+     "What has Jesus already shown me about who He is?",
+     "What would it look like to seek Him first this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "John 1:1-18",
+     "kind": "main",
+     "context": "John opens his Gospel by going back to the very beginning, before anything was made.",
+     "prayer": "Lord Jesus, You are the Word who made all things and became flesh for me. Let me see Your glory today. Amen.",
+     "connection": "\"In the beginning\" deliberately echoes Genesis 1:1. When John says the Word \"made His dwelling\" among us (v14), the word means \"pitched His tent\", like the tabernacle where God's glory lived among Israel (Exodus 40:34)."
+    },
+    {
+     "ref": "John 1:19-51",
+     "kind": "main",
+     "context": "John the Baptist points away from himself, and the first disciples begin to follow Jesus.",
+     "prayer": "Jesus, Lamb of God, I want to follow You and stay where You are. Amen.",
+     "connection": "\"Lamb of God\" reaches back to the Passover lamb (Exodus 12) and the lamb led to slaughter in Isaiah 53:7. Jesus' words to Nathanael about angels ascending and descending recall Jacob's ladder in Genesis 28:12."
+    },
+    {
+     "ref": "John 2",
+     "kind": "main",
+     "context": "At a wedding in Cana the wine runs out. Later, in Jerusalem, Jesus drives the traders out of the temple.",
+     "prayer": "Lord, You turn ordinary things into joy. Clear out of my heart whatever crowds out true worship. Amen.",
+     "connection": "This is the first of seven signs in John. The prophets pictured God's coming kingdom overflowing with new wine (Amos 9:13). The temple Jesus speaks of is His own body (v21)."
+    },
+    {
+     "ref": "John 3",
+     "kind": "main",
+     "context": "A respected teacher named Nicodemus visits Jesus at night with questions.",
+     "prayer": "Father, thank You for loving the world so much that You gave Your Son. Give me new life by Your Spirit. Amen.",
+     "connection": "The snake lifted up in the wilderness comes from Numbers 21:4-9. Being born of water and Spirit echoes God's promise of a new heart and a new spirit in Ezekiel 36:25-27."
+    },
+    {
+     "ref": "John 4:1-42",
+     "kind": "main",
+     "context": "Tired from the road, Jesus sits by a well in Samaria and asks a woman for a drink.",
+     "prayer": "Jesus, You know everything about me and still offer living water. Let me drink and tell others. Amen.",
+     "connection": "Jacob's well connects to Genesis 33:18-20. God calls Himself \"the fountain of living water\" in Jeremiah 2:13. Jews and Samaritans had been divided since 2 Kings 17."
+    },
+    {
+     "ref": "John 5",
+     "kind": "main",
+     "context": "At a pool in Jerusalem, Jesus heals a man who had been ill for 38 years, and does it on the Sabbath.",
+     "prayer": "Lord, You see the people everyone else passes by. Help me to hear Your voice and believe. Amen.",
+     "connection": "Jesus says Moses wrote about Him (v46). One example is the promised prophet like Moses in Deuteronomy 18:15."
+    },
+    {
+     "ref": "John 6",
+     "kind": "main",
+     "context": "Jesus feeds a huge crowd, walks on the water, and calls Himself the bread of life.",
+     "prayer": "Jesus, You are the bread of life. When others turn away, help me say with Peter, \"Lord, to whom would we go?\" Amen.",
+     "connection": "The manna in the wilderness (Exodus 16) stands behind this whole chapter. \"I am\" is the first of seven \"I am\" sayings in John, echoing God's name in Exodus 3:14."
+    }
+   ],
+   "summary": {
+    "title": "Jesus arrives",
+    "text": "The eternal Word becomes a man. John the Baptist points to Him and the first disciples follow."
+   }
+  },
+  {
+   "id": "w-john-2",
+   "milestone": "The Word became flesh",
+   "title": "The light of the world",
+   "question": "How do people respond when Jesus shows who He is?",
+   "intro": "Jesus goes up to Jerusalem for the great festivals and speaks openly about who He is. Light, life, the good shepherd, the resurrection: each claim divides the crowd, and the road begins to lead toward the cross.",
+   "look": "Watch the growing division: some see more clearly, others harden their hearts.",
+   "verse": "John 11:25",
+   "fast": {
+    "focus": "Walking in His light",
+    "refs": "Psalm 27:1; John 8:12",
+    "prayer": "Lord Jesus, You are the light of the world. Shine into the hidden places of my life and help me walk in Your light. Amen.",
+    "questions": [
+     "Is there anything I am keeping in the dark?",
+     "Where has Jesus already brought light into my life?",
+     "What would walking in His light look like this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "John 7",
+     "kind": "main",
+     "context": "At the Festival of Shelters, the crowds argue about who Jesus is.",
+     "prayer": "Jesus, I am thirsty for You. Let rivers of living water flow from my life. Amen.",
+     "connection": "During this festival, water was poured out at the temple each day. Jesus' promise of living water echoes the river flowing from the temple in Ezekiel 47 and Zechariah 14:8."
+    },
+    {
+     "ref": "John 8",
+     "kind": "main",
+     "context": "Jesus calls Himself the light of the world and speaks about truth, freedom and Abraham.",
+     "prayer": "Lord, set me free with Your truth. Help me remain in Your word. Amen.",
+     "connection": "\"Before Abraham was born, I am\" (v58) uses God's own name from Exodus 3:14, which is why the crowd picks up stones. You will meet Abraham himself in the year plan (Genesis 12)."
+    },
+    {
+     "ref": "John 9",
+     "kind": "main",
+     "context": "Jesus heals a man born blind, and the religious leaders refuse to see.",
+     "prayer": "Lord, open my eyes. I want to say, \"I was blind, but now I see.\" Amen.",
+     "connection": "Isaiah 42:7 promised a servant who would open blind eyes. This sign acts out Jesus' claim from yesterday: \"I am the light of the world.\""
+    },
+    {
+     "ref": "John 10",
+     "kind": "main",
+     "context": "Jesus describes Himself as the good shepherd who lays down His life for the sheep.",
+     "prayer": "Good Shepherd, I belong to You. Help me know Your voice and follow You. Amen.",
+     "connection": "In Ezekiel 34 God condemns Israel's selfish shepherds and promises to shepherd His people Himself. Psalm 23 sits behind this chapter too."
+    },
+    {
+     "ref": "John 11",
+     "kind": "main",
+     "context": "Jesus' friend Lazarus dies, and Jesus arrives four days later.",
+     "prayer": "Jesus, You are the resurrection and the life. When I grieve, help me believe. Amen.",
+     "connection": "This is the seventh and greatest sign. Ironically, the high priest Caiaphas prophesies without knowing it that Jesus will die for the people (v49-52)."
+    },
+    {
+     "ref": "John 12",
+     "kind": "main",
+     "context": "Mary anoints Jesus, crowds welcome Him into Jerusalem, and His hour arrives.",
+     "prayer": "Lord, like Mary, I want to pour out my best for You. Amen.",
+     "connection": "Riding on a donkey fulfils Zechariah 9:9. John also quotes Isaiah 53:1 and Isaiah 6:10 to explain why many still did not believe."
+    },
+    {
+     "ref": "John 13",
+     "kind": "main",
+     "context": "At the last supper, Jesus washes His disciples' feet.",
+     "prayer": "Jesus, You served me first. Make me humble enough to serve others. Amen.",
+     "connection": "Jesus quotes Psalm 41:9 about the betrayer. The new command to love one another becomes the mark of His followers (v35)."
+    }
+   ],
+   "summary": {
+    "title": "The light of the world",
+    "text": "Jesus speaks openly at the festivals. Some see more clearly, others turn away."
+   }
+  },
+  {
+   "id": "w-john-3",
+   "milestone": "The Word became flesh",
+   "title": "Remain in me",
+   "question": "What does it mean to remain in Christ as He goes to the cross and rises again?",
+   "intro": "On His last night, Jesus speaks to His friends about His Father's house, the coming Holy Spirit and the vine and its branches, then prays for them. Then come the arrest, the cross and the empty tomb.",
+   "look": "Look for the word \"remain\" (or \"abide\") and every promise Jesus makes to those who stay close to Him.",
+   "verse": "John 15:5",
+   "fast": {
+    "focus": "Surrender",
+    "refs": "Proverbs 3:5-6; Luke 22:42",
+    "prayer": "Father, not my will but Yours. Help me trust You with my plans and remain in You. Amen.",
+    "questions": [
+     "What am I holding on to that I need to give Him?",
+     "When has trusting His will turned out better than my plan?",
+     "What does remaining in Him look like this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "John 14",
+     "kind": "main",
+     "context": "On His last night, Jesus comforts His anxious friends.",
+     "prayer": "Lord, You are the way, the truth and the life. Give me Your peace today. Amen.",
+     "connection": "Jesus promises \"another Advocate\", the Holy Spirit (v16). His peace is not like the world's (v27)."
+    },
+    {
+     "ref": "John 15",
+     "kind": "main",
+     "context": "Jesus pictures Himself as the true vine and His followers as branches.",
+     "prayer": "Jesus, I want to remain in You as You remain in me. Make my life fruitful. Amen.",
+     "connection": "Israel was often pictured as God's vine (Psalm 80:8-16; Isaiah 5:1-7). Jesus calls Himself the true vine. This chapter is where the name Remain comes from (v4)."
+    },
+    {
+     "ref": "John 16",
+     "kind": "main",
+     "context": "Jesus explains why it is good for Him to leave, and what the Holy Spirit will do.",
+     "prayer": "Holy Spirit, guide me into truth. Turn my sorrow into joy. Amen.",
+     "connection": "Grief turning to joy like a woman after childbirth echoes Isaiah 66:7-14. \"I have overcome the world\" (v33)."
+    },
+    {
+     "ref": "John 17",
+     "kind": "main",
+     "context": "Jesus prays for Himself, for His disciples, and for everyone who will believe through them.",
+     "prayer": "Father, thank You that Jesus prayed for me. Make us one, as You and the Son are one. Amen.",
+     "connection": "Like the high priest interceding for the people (Leviticus 16), Jesus prays before offering Himself. Verse 20 includes you."
+    },
+    {
+     "ref": "John 18",
+     "kind": "main",
+     "context": "Jesus is arrested in a garden, Peter denies Him, and Pilate questions Him.",
+     "prayer": "Lord, when I am afraid, keep me from denying You. Amen.",
+     "connection": "When Jesus says \"I am He\", the soldiers fall back (v6), another echo of God's name. Crossing the Kidron valley recalls King David fleeing Jerusalem (2 Samuel 15:23)."
+    },
+    {
+     "ref": "John 19",
+     "kind": "main",
+     "context": "Jesus is crucified, dies and is buried.",
+     "prayer": "Jesus, it is finished. Thank You for giving Your life for me. Amen.",
+     "connection": "John points to Psalm 22:18 (the garments), Exodus 12:46 (no bone broken, like the Passover lamb) and Zechariah 12:10 (they will look on the one they pierced)."
+    },
+    {
+     "ref": "John 20-21",
+     "kind": "main",
+     "context": "The tomb is empty, the risen Jesus appears, and Peter is restored beside the lake.",
+     "prayer": "Risen Lord, I believe. Like Peter, I want to love You and follow You. Amen.",
+     "connection": "Jesus breathes on His disciples (20:22), as God breathed life into the first man (Genesis 2:7). His three questions to Peter mirror Peter's three denials."
+    }
+   ],
+   "summary": {
+    "title": "Remain in me",
+    "text": "Jesus prepares His friends, goes to the cross for them and rises on the third day."
+   }
+  }
+ ],
+ "year": [
+  {
+   "id": "y-1",
+   "milestone": "In the beginning",
+   "title": "In the beginning: God makes everything good",
+   "question": "Why did God make the world, and what went wrong?",
+   "intro": "The Bible's story starts here. God makes a good world and gives people a special place in it. Then trust breaks, and sin spreads from the garden to the first family.",
+   "look": "Count how often God calls what He made \"good\", and notice what changes after chapter 3.",
+   "verse": "Genesis 1:27",
+   "fast": {
+    "focus": "Made for Him",
+    "refs": "Psalm 139:13-16; Colossians 1:16",
+    "prayer": "Creator God, You made me and I belong to You. Shape my life for Your purposes. Amen.",
+    "questions": [
+     "Where do I forget that I was made by God and for Him?",
+     "How has He shown that He still cares for what He made?",
+     "How can I live this week as someone who belongs to Him?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 1:1-2:3",
+     "kind": "main",
+     "context": "God creates the heavens and the earth in six days, and rests on the seventh.",
+     "prayer": "Creator God, everything You made is good. Thank You for making me in Your image. Amen.",
+     "connection": "John 1:1 opens with the same words, \"In the beginning\", and Colossians 1:16 says all things were created through Christ. The seven-day pattern becomes the basis for the Sabbath (Exodus 20:11)."
+    },
+    {
+     "ref": "Psalm 8",
+     "kind": "linked",
+     "context": "A psalm of David that marvels at the creation you read yesterday.",
+     "prayer": "Lord, how majestic is Your name. Who am I that You care for me? Amen.",
+     "connection": "Psalm 8 sings about the calling given in Genesis 1:26-28. Hebrews 2:6-9 applies it to Jesus, the true human who fulfils it."
+    },
+    {
+     "ref": "Genesis 2:4-25",
+     "kind": "main",
+     "context": "A closer look at the sixth day: God forms the man, plants a garden, and makes the woman.",
+     "prayer": "Father, thank You for the gifts of work, rest and relationships. Help me honour You in each. Amen.",
+     "connection": "Jesus quotes Genesis 2:24 when He teaches about marriage (Matthew 19:4-6), and Paul uses it to describe Christ and the church (Ephesians 5:31-32)."
+    },
+    {
+     "ref": "Genesis 3",
+     "kind": "main",
+     "context": "A serpent questions God's word, and the first man and woman disobey.",
+     "prayer": "Lord, when I am tempted to doubt Your word, help me trust Your goodness. Amen.",
+     "connection": "Genesis 3:15 is often called the first gospel promise: the woman's offspring will crush the serpent's head. Revelation 12:9 names the serpent, and Romans 16:20 looks forward to his defeat."
+    },
+    {
+     "ref": "Romans 5:12-21",
+     "kind": "linked",
+     "context": "Paul looks back at Adam's sin and sets it beside what Jesus has done.",
+     "prayer": "Thank You, Jesus, that where sin increased, grace increased all the more. Amen.",
+     "connection": "Paul calls Adam \"a pattern of the one to come\" (v14). One man's disobedience brought death; one man's obedience brings life (see also 1 Corinthians 15:22)."
+    },
+    {
+     "ref": "Genesis 4",
+     "kind": "main",
+     "context": "Outside Eden, two brothers bring offerings, and jealousy turns to murder.",
+     "prayer": "Lord, show me where sin is crouching at my door, and help me master it. Amen.",
+     "connection": "Hebrews 11:4 says Abel offered his sacrifice by faith, and 1 John 3:12 warns against being like Cain. The chapter ends with people beginning to call on the name of the Lord (v26)."
+    },
+    {
+     "ref": "Genesis 5",
+     "kind": "main",
+     "context": "A family line from Adam to Noah with a repeated ending, \"and then he died\", and one man who walked with God.",
+     "prayer": "Lord, I want to walk with You like Enoch, every day of my life. Amen.",
+     "connection": "Hebrews 11:5 and Jude 14 remember Enoch. Luke 3:36-38 traces Jesus' family line back through these names to Adam."
+    }
+   ],
+   "summary": {
+    "title": "Creation and the fall",
+    "text": "God made everything good. Adam and Eve turned away, and sin spread to Cain and beyond."
+   }
+  },
+  {
+   "id": "y-2",
+   "milestone": "In the beginning",
+   "title": "God starts again: Noah and the flood",
+   "question": "What does God do when the world He made good is ruined by violence?",
+   "intro": "The world God made good has filled with violence. This week asks what judgement and rescue look like, and why God makes a promise never to destroy the earth this way again.",
+   "look": "Notice every time God acts first: He sees, He warns, He shuts the door, He remembers, He promises.",
+   "verse": "Genesis 8:22",
+   "fast": {
+    "focus": "A clean heart",
+    "refs": "Psalm 51:1-12",
+    "prayer": "Create in me a clean heart, O God, and renew a right spirit within me. Amen.",
+    "questions": [
+     "What needs washing away in my heart right now?",
+     "Where has God shown me mercy instead of what I deserved?",
+     "What would a clean heart change in how I live this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 6",
+     "kind": "main",
+     "context": "Violence fills the earth. God sees, grieves, and tells Noah to build an ark.",
+     "prayer": "Lord, in a world that has turned away, help me walk with You like Noah. Amen.",
+     "connection": "\"Noah found favour\" (v8) is the first time the Bible uses the word for grace. Jesus compares the days before His return to the days of Noah (Matthew 24:37-39)."
+    },
+    {
+     "ref": "Genesis 7",
+     "kind": "main",
+     "context": "Noah and his family go into the ark, God shuts the door, and the flood comes.",
+     "prayer": "Thank You, Lord, that You are the one who keeps me safe. Amen.",
+     "connection": "It is the Lord who shuts Noah in (v16). 2 Peter 2:5 calls Noah a preacher of righteousness."
+    },
+    {
+     "ref": "Psalm 29",
+     "kind": "linked",
+     "context": "A psalm that sees God enthroned over the flood. It pauses the story to show who is in charge.",
+     "prayer": "Lord, You sit enthroned over every storm. Give me strength and peace. Amen.",
+     "connection": "\"The LORD sits enthroned over the flood\" (v10) uses the same rare Hebrew word as the flood in Genesis."
+    },
+    {
+     "ref": "Genesis 8",
+     "kind": "main",
+     "context": "After 150 days on the water, God remembers Noah and the waters begin to go down.",
+     "prayer": "Lord, thank You that You remember me even when I am waiting and cannot see what You are doing. Amen.",
+     "connection": "In the Bible, when God \"remembers\" He acts on His promises (see Exodus 2:24). Noah's first act on dry ground is worship (v20)."
+    },
+    {
+     "ref": "Genesis 9:1-17",
+     "kind": "main",
+     "context": "God makes a covenant with every living thing and sets His bow in the clouds.",
+     "prayer": "Faithful God, every rainbow reminds me that You keep Your promises. Amen.",
+     "connection": "A rainbow surrounds God's throne in Ezekiel 1:28 and Revelation 4:3. The promise to Noah is the first covenant in the Bible."
+    },
+    {
+     "ref": "1 Peter 3:18-22",
+     "kind": "linked",
+     "context": "Peter looks back at the ark and sees a picture of rescue through Christ.",
+     "prayer": "Jesus, thank You for suffering once for my sins to bring me to God. Amen.",
+     "connection": "Peter compares Noah's family being brought safely through the water to baptism, which saves through the resurrection of Jesus."
+    },
+    {
+     "ref": "Hebrews 11:1-7",
+     "kind": "linked",
+     "context": "Hebrews describes Noah's faith: he believed what he could not yet see.",
+     "prayer": "Lord, give me faith to trust You for what I cannot yet see. Amen.",
+     "connection": "Noah was warned about things not yet seen and obeyed (v7). Faith is being sure of what we hope for (v1)."
+    }
+   ],
+   "summary": {
+    "title": "Noah and the flood",
+    "text": "Judgement comes, but God rescues one family and makes a promise to the whole earth."
+   }
+  },
+  {
+   "id": "y-3",
+   "milestone": "The Patriarchs",
+   "title": "Babel and the call of Abram",
+   "question": "What happens when people try to make a name for themselves, and when God makes a name for someone?",
+   "intro": "After the flood, people unite to build a tower and make a name for themselves, and God scatters them. Then the story narrows to one man, Abram, and God promises to bless every nation through him.",
+   "look": "Compare \"let us make a name for ourselves\" (11:4) with God's promise \"I will make your name great\" (12:2).",
+   "verse": "Genesis 12:2",
+   "fast": {
+    "focus": "Trusting God's promises",
+    "refs": "Hebrews 6:13-20; 2 Corinthians 1:20",
+    "prayer": "Father, You have never broken a promise. When I cannot see the way ahead, help me hold on to what You have said. Amen.",
+    "questions": [
+     "Which of God's promises do I find hardest to believe right now?",
+     "Where have I seen Him keep His word before?",
+     "What would trusting Him look like this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 11:1-9",
+     "kind": "main",
+     "context": "The whole world speaks one language and decides to build a city and a tower.",
+     "prayer": "Lord, keep me from building my own name. Let my life make Yours great. Amen.",
+     "connection": "Babel is the Hebrew name for Babylon, which later becomes a picture of human pride (Revelation 18). Compare 11:4 with God's promise to Abram in 12:2."
+    },
+    {
+     "ref": "Acts 2:1-13",
+     "kind": "linked",
+     "context": "At Pentecost the Holy Spirit comes, and people from many nations hear God's works in their own languages.",
+     "prayer": "Holy Spirit, unite people from every nation in praising God. Amen.",
+     "connection": "At Babel, languages scattered people. At Pentecost, the Spirit brings people of many languages together to hear the same good news."
+    },
+    {
+     "ref": "Genesis 11:10-32",
+     "kind": "main",
+     "context": "A family line runs from Shem to Terah and ends with Abram, his wife Sarai who has no children, and a move from Ur.",
+     "prayer": "Lord, You know the details of my story too. Help me trust You with what seems impossible. Amen.",
+     "connection": "\"Sarai was barren\" (v30) sets up the tension of the promise to come. Stephen says God first appeared to Abraham in Mesopotamia (Acts 7:2-4)."
+    },
+    {
+     "ref": "Genesis 12:1-9",
+     "kind": "main",
+     "context": "God speaks to Abram: leave your country, and I will bless you and all nations through you.",
+     "prayer": "Lord, give me courage to follow where You lead, even when I cannot see the whole road. Amen.",
+     "connection": "Paul says this promise was the gospel announced in advance (Galatians 3:8). Matthew's Gospel opens by calling Jesus \"the son of Abraham\" (Matthew 1:1)."
+    },
+    {
+     "ref": "Hebrews 11:8-12",
+     "kind": "linked",
+     "context": "Hebrews looks back at Abram leaving home without knowing where he was going.",
+     "prayer": "Father, I am looking forward to the city You are building. Help me live by faith. Amen.",
+     "connection": "Abraham lived in tents in the promised land because he was looking for a city whose architect and builder is God (v10)."
+    },
+    {
+     "ref": "Genesis 12:10-20",
+     "kind": "main",
+     "context": "A famine drives Abram to Egypt, where fear leads him to lie about Sarai.",
+     "prayer": "Lord, when I am afraid, help me trust You instead of trying to protect myself. Amen.",
+     "connection": "Abram repeats this mistake in Genesis 20, and Isaac does the same in Genesis 26. God protects His promise despite their failures. The story also hints at the later Exodus: plagues on Pharaoh, and leaving Egypt with wealth."
+    },
+    {
+     "ref": "Galatians 3:6-9",
+     "kind": "linked",
+     "context": "Paul explains who Abraham's true children are.",
+     "prayer": "Thank You, Lord, that through faith I share in the blessing given to Abraham. Amen.",
+     "connection": "Paul quotes Genesis 15:6 and 12:3. Everyone who has faith, from every nation, is blessed along with Abraham."
+    }
+   ],
+   "summary": {
+    "title": "Babel and the call of Abram",
+    "text": "People try to make a name for themselves. God chooses one man to bless all nations."
+   }
+  },
+  {
+   "id": "y-4",
+   "milestone": "The Patriarchs",
+   "title": "Walking by faith: Abram in Canaan",
+   "question": "What does trusting God look like when His promise seems slow?",
+   "intro": "Abram is in the land God promised, but he owns none of it and still has no son. This week he parts from Lot, meets a mysterious priest-king, receives a covenant under the stars, and then tries to hurry God's plan.",
+   "look": "Watch the difference between choosing by sight and living by God's promise.",
+   "verse": "Genesis 15:6",
+   "fast": {
+    "focus": "Faith that waits",
+    "refs": "Psalm 27:13-14; Isaiah 40:31",
+    "prayer": "Lord, strengthen me while I wait. Help me remain faithful even when I cannot see what You are doing. Amen.",
+    "questions": [
+     "What am I waiting on God for?",
+     "How has He been faithful while I waited before?",
+     "How can I wait well this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 13",
+     "kind": "main",
+     "context": "Abram and his nephew Lot have too many flocks to stay together, so they part ways.",
+     "prayer": "Lord, help me choose by Your promises, not by what looks best to me. Amen.",
+     "connection": "Lot chooses by what he sees and moves toward Sodom (v10-13). Only after Lot leaves does God show Abram the whole land (v14-17)."
+    },
+    {
+     "ref": "Genesis 14",
+     "kind": "main",
+     "context": "Abram rescues Lot from raiding kings and meets Melchizedek, king of Salem.",
+     "prayer": "God Most High, everything I have comes from You. Amen.",
+     "connection": "Salem is Jerusalem (Psalm 76:2). Melchizedek brings out bread and wine and blesses Abram, who gives him a tenth of everything."
+    },
+    {
+     "ref": "Hebrews 7:1-10",
+     "kind": "linked",
+     "context": "Hebrews explains why the mysterious Melchizedek matters.",
+     "prayer": "Jesus, You are my great high priest for ever. Amen.",
+     "connection": "Psalm 110:4 promised a priest for ever \"in the order of Melchizedek\". Hebrews shows that Jesus is that priest."
+    },
+    {
+     "ref": "Genesis 15",
+     "kind": "main",
+     "context": "Under the stars, God promises Abram countless descendants and seals a covenant.",
+     "prayer": "Lord, I believe You. Count my faith as You counted Abram's. Amen.",
+     "connection": "Verse 6 is quoted three times in the New Testament (Romans 4:3; Galatians 3:6; James 2:23). Only God passes between the pieces, binding Himself to keep the promise (compare Jeremiah 34:18)."
+    },
+    {
+     "ref": "Romans 4:1-12",
+     "kind": "linked",
+     "context": "Paul uses Genesis 15:6 to explain how anyone is made right with God.",
+     "prayer": "Thank You, God, that I am made right with You by faith, not by earning it. Amen.",
+     "connection": "Abraham was counted righteous before he was circumcised. Paul also quotes David in Psalm 32:1-2."
+    },
+    {
+     "ref": "Genesis 16",
+     "kind": "main",
+     "context": "Tired of waiting, Sarai gives her servant Hagar to Abram, and Ishmael is born.",
+     "prayer": "You are the God who sees me. Help me wait for Your way. Amen.",
+     "connection": "Hagar names God \"the God who sees me\" (v13). Paul later uses this story as a picture in Galatians 4:21-31."
+    },
+    {
+     "ref": "Psalm 105:1-15",
+     "kind": "linked",
+     "context": "A psalm that celebrates God's covenant with Abraham.",
+     "prayer": "Lord, You remember Your covenant for ever. I give You thanks. Amen.",
+     "connection": "These verses were sung when the ark was brought to Jerusalem (1 Chronicles 16:8-22). God remembers His covenant for a thousand generations."
+    }
+   ],
+   "summary": {
+    "title": "Abram in Canaan",
+    "text": "Abram lives by promise, not by sight, while he waits for a son and a land."
+   }
+  },
+  {
+   "id": "y-5",
+   "milestone": "The Patriarchs",
+   "title": "A covenant with Abraham",
+   "question": "Is anything too hard for the Lord?",
+   "intro": "Years later God renews His covenant, gives new names, and promises a son within a year. Sarah laughs. Abraham pleads for Sodom. And then, exactly as promised, Isaac is born.",
+   "look": "Notice how many times laughter appears, and what changes it from doubt to joy.",
+   "verse": "Romans 4:20-21",
+   "fast": {
+    "focus": "Nothing too hard",
+    "refs": "Genesis 18:14; Jeremiah 32:17",
+    "prayer": "Sovereign Lord, nothing is too hard for You. Grow my faith as I bring You what seems impossible. Amen.",
+    "questions": [
+     "What situation feels too hard for God?",
+     "When has God done what I thought was impossible?",
+     "What will I bring to Him in faith this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 17",
+     "kind": "main",
+     "context": "Thirteen years later, God renews the covenant and gives Abram and Sarai new names.",
+     "prayer": "God Almighty, help me walk before You faithfully. Amen.",
+     "connection": "Abraham means \"father of a multitude\". Paul calls circumcision a seal of the righteousness Abraham had by faith (Romans 4:11)."
+    },
+    {
+     "ref": "Genesis 18:1-15",
+     "kind": "main",
+     "context": "Three visitors arrive at Abraham's tent, and Sarah laughs at the promise of a son.",
+     "prayer": "Lord, when I laugh in disbelief, remind me that nothing is too hard for You. Amen.",
+     "connection": "Hebrews 13:2 recalls people who welcomed angels without knowing it. The angel's words to Mary in Luke 1:37 echo verse 14."
+    },
+    {
+     "ref": "Genesis 18:16-33",
+     "kind": "main",
+     "context": "The Lord shares His plans for Sodom, and Abraham pleads for the city.",
+     "prayer": "Judge of all the earth, teach me to pray boldly for others. Amen.",
+     "connection": "\"Will not the Judge of all the earth do what is right?\" (v25). Abraham becomes a model of intercession."
+    },
+    {
+     "ref": "Genesis 19:1-29",
+     "kind": "main",
+     "context": "Angels rescue Lot's family before Sodom and Gomorrah are destroyed.",
+     "prayer": "Lord, thank You for rescuing me. Keep me from looking back. Amen.",
+     "connection": "\"God remembered Abraham\" (v29): Lot was rescued in answer to Abraham's prayer. 2 Peter 2:6-9 uses this story to show that God knows how to rescue the godly."
+    },
+    {
+     "ref": "Luke 17:26-33",
+     "kind": "linked",
+     "context": "Jesus points back to Noah and to Lot to teach about His return.",
+     "prayer": "Lord Jesus, help me live ready for Your return. Amen.",
+     "connection": "Jesus links this week to the flood you read two weeks ago. \"Remember Lot's wife\" (v32)."
+    },
+    {
+     "ref": "Genesis 21:1-21",
+     "kind": "main",
+     "context": "Isaac is born, exactly as promised, and Hagar and Ishmael are sent away.",
+     "prayer": "Faithful God, You always keep Your word. You hear those who cry out to You. Amen.",
+     "connection": "Isaac means \"he laughs\", and now Sarah laughs with joy (v6). God also hears Ishmael crying in the desert (v17)."
+    },
+    {
+     "ref": "Romans 4:16-25",
+     "kind": "linked",
+     "context": "Paul describes Abraham's faith when his body was \"as good as dead\".",
+     "prayer": "God who gives life to the dead, strengthen my faith. Amen.",
+     "connection": "Paul says this was written for us too: God credits righteousness to all who believe in Him who raised Jesus from the dead (v23-24)."
+    }
+   ],
+   "summary": {
+    "title": "A covenant with Abraham",
+    "text": "God renews His covenant, Abraham pleads for Sodom, and Isaac is born as promised."
+   }
+  },
+  {
+   "id": "y-6",
+   "milestone": "The Patriarchs",
+   "title": "The Lord will provide",
+   "question": "What does it cost to trust God completely, and how does He provide?",
+   "intro": "God tests Abraham with the hardest command of all. On a mountain in Moriah, Abraham learns that the Lord will provide. Then Sarah dies, a wife is found for Isaac, and Abraham's long journey ends.",
+   "look": "Follow the lamb: from Moriah to John the Baptist's words about Jesus.",
+   "verse": "Genesis 22:14",
+   "fast": {
+    "focus": "Holding nothing back",
+    "refs": "Romans 12:1-2",
+    "prayer": "Father, I offer my whole life to You. Help me hold nothing back. Amen.",
+    "questions": [
+     "What am I holding back from God?",
+     "How has He provided for me when I trusted Him?",
+     "What would holding nothing back look like this week?"
+    ]
+   },
+   "days": [
+    {
+     "ref": "Genesis 22:1-19",
+     "kind": "main",
+     "context": "God tells Abraham to offer his son Isaac on a mountain in Moriah.",
+     "prayer": "Lord, You provided the Lamb. Help me trust You with what I love most. Amen.",
+     "connection": "\"God Himself will provide the lamb\" (v8). Moriah is where Solomon later builds the temple (2 Chronicles 3:1). \"Your only son, whom you love\" points ahead to John 3:16."
+    },
+    {
+     "ref": "Hebrews 11:17-19",
+     "kind": "linked",
+     "context": "Hebrews explains what Abraham believed as he climbed the mountain.",
+     "prayer": "God who raises the dead, give me Abraham's kind of faith. Amen.",
+     "connection": "Abraham reasoned that God could even raise the dead, and in a sense he did receive Isaac back (v19)."
+    },
+    {
+     "ref": "John 1:29-34",
+     "kind": "linked",
+     "context": "John the Baptist sees Jesus coming and says, \"Look, the Lamb of God.\"",
+     "prayer": "Jesus, Lamb of God, thank You for taking away my sin. Amen.",
+     "connection": "The lamb promised on Moriah arrives. You read this passage in the warm-up, and now you can see the story behind it."
+    },
+    {
+     "ref": "Genesis 23",
+     "kind": "main",
+     "context": "Sarah dies, and Abraham buys a field with a cave at Machpelah to bury her.",
+     "prayer": "Lord, when I grieve, help me hold on to Your promises. Amen.",
+     "connection": "The first piece of the promised land Abraham owns is a grave. Hebrews 11:13 says they died in faith without receiving the promise."
+    },
+    {
+     "ref": "Genesis 24:1-27",
+     "kind": "main",
+     "context": "Abraham sends his servant to find a wife for Isaac, and the servant prays beside a well.",
+     "prayer": "Lord, guide my steps and answer when I ask for Your help. Amen.",
+     "connection": "The servant's specific prayer is answered before he finishes speaking (v15). He praises God's steadfast love and faithfulness (v27)."
+    },
+    {
+     "ref": "Genesis 24:28-67",
+     "kind": "main",
+     "context": "Rebekah agrees to go, and Isaac meets her in a field at evening.",
+     "prayer": "Father, thank You for Your care in the details of life. Amen.",
+     "connection": "Rebekah's \"I will go\" (v58) echoes Abraham's own leaving in Genesis 12. Isaac is comforted after his mother's death (v67)."
+    },
+    {
+     "ref": "Genesis 25:1-11",
+     "kind": "main",
+     "context": "Abraham dies at a good old age and is buried beside Sarah.",
+     "prayer": "God of Abraham, Isaac and Jacob, thank You that You are the God of the living. Amen.",
+     "connection": "Isaac and Ishmael bury their father together (v9). Jesus later says God is \"the God of Abraham\", the God of the living (Matthew 22:32)."
+    }
+   ],
+   "summary": {
+    "title": "The Lord will provide",
+    "text": "Abraham offers Isaac on Mount Moriah, and God provides the lamb."
+   }
+  }
+ ]
+}

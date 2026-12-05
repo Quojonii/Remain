@@ -1,0 +1,36 @@
+/* Remain: base styles. Each screen carries its own styling, copied from the approved mockups. */
+* { box-sizing: border-box }
+html { color-scheme: light }
+html, body { min-height: 100% }
+input, select, textarea { color: #1F1D1A; background-color: #FFFFFF }
+body { margin: 0; background: #F7F5F2; color: #1F1D1A; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased }
+h1, h2, h3 { font-family: Outfit, Inter, system-ui, sans-serif; margin: 0 }
+a { color: #A9530C } a:hover { color: #7F3E09 }
+button, input, select, textarea { font-family: inherit }
+button { cursor: pointer }
+button:disabled { cursor: default }
+:focus-visible { outline: 2px solid #B85C0E; outline-offset: 2px }
+.hero > *:not(.layer) { position: relative; z-index: 2 }
+.hero svg.layer { transition: opacity 1.2s ease }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.rowlink { text-decoration: none; color: inherit }
+.rowlink:hover { background: #FBFAF8 }
+textarea:focus, input:focus, select:focus { outline: 2px solid #E0B88E; outline-offset: 0 }
+
+/* toast */
+.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #24211D; color: #F7F5F2; padding: 12px 18px; border-radius: 12px; font-size: 14px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: calc(100% - 32px) }
+
+/* celebration confetti and pop */
+@keyframes fall { 0% { transform: translateY(-40px) rotate(0) } 100% { transform: translateY(110vh) rotate(720deg) } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+.pop { animation: pop .7s cubic-bezier(.2,.8,.3,1.2) both }
+@keyframes shake { 0%, 100% { transform: none } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.shake { animation: shake .3s }
+@media (prefers-reduced-motion: reduce) { .pop, .shake { animation: none } .confetti-piece { display: none } * { transition: none !important } }
+
+/* phone bottom bar sits on top of the page */
+.phone-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important }
+
+/* dark appearance: the screens are designed light; dark flips them, keeping pictures true */
+html.dark { filter: invert(.9) hue-rotate(180deg); background: #F7F5F2 }
+html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180deg) }

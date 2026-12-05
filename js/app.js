@@ -1,0 +1,1594 @@
+import { getPassage, getVerseText, outsideLinks, parseRef, BOOKS } from './bible.js';
+import { heroFor } from './heroes.js';
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const diffDays = (a, b) => Math.round((b - a) / 864e5);
+const fmt = (d, o) => d.toLocaleDateString('en-GB', o || { weekday: 'long', day: 'numeric', month: 'long' });
+const dShort = (d) => fmt(d, { weekday: 'short' }) + ' ' + d.getDate();
+const dayMonth = (d) => d.getDate() + ' ' + fmt(d, { month: 'long' });
+const dm = (d) => d.getDate() + ' ' + fmt(d, { month: 'short' });
+const pretty = (ref) => ref.replace(/(\d)-(\d)/g, '$1–$2');
+const fmtTime = (t) => { const [h, m] = t.split(':').map(Number); const hh = h % 12 || 12; return hh + (m ? ':' + pad(m) : '') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const fmtTimeLong = (t) => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + pad(m) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const QUESTIONS = ['What is happening in this passage?', 'What does this passage reveal?', 'What is God teaching me through this passage?', 'Is there anything I need to change or practise?', 'How can I respond to God?', 'How will I apply it today?'];
+const STEPS = [['R', 'Read'], ['E', 'Encounter'], ['M', 'Meditate'], ['A', 'Apply'], ['I', 'Intercede'], ['N', 'Never stop']];
+const STEP_TEXT = ['Read the whole story', 'Meet God in the passage', 'Hold on to one truth', 'Live it out today', 'Pray for yourself and others', 'Missed a day? Keep going'];
+const MILESTONES = [['The Word became flesh', 'Gospel of John'], ['In the beginning', 'Creation to the Tower of Babel · Genesis 1–11'], ['The Patriarchs', 'Abraham, Isaac, Jacob and Joseph · Genesis 12–50, Job'], ['Out of Egypt', 'Exodus'], ['The Law is complete', 'Leviticus–Deuteronomy'], ['Into the Promised Land', 'Joshua'], ['When judges ruled', 'Judges, Ruth'], ['A king for Israel', 'Samuel, Psalms'], ['A kingdom divided', 'Kings, prophets'], ['Exile in Babylon', 'Jeremiah, Ezekiel, Daniel'], ['Back from exile', 'Ezra, Nehemiah, Esther'], ['The Messiah arrives', 'The Gospels'], ['The Church is born', 'Acts 1–12'], ['To the ends of the earth', 'Acts 13–28, letters'], ['All things new', 'Revelation']];
+const VERSIONS = [['BSB', 'BSB · Berean Standard'], ['WEB', 'WEB · World English'], ['KJV', 'KJV · King James'], ['ASV', 'ASV · American Standard']];
+const LOGO = (w) => `<svg width="${w}" viewBox="330 300 540 600" role="img" aria-label="Remain logo"><path d="M415 323H672C770 323 835 405 835 505C835 575 800 628 752 660L836 830C846 852 832 875 812 875H390C370 875 357 860 357 840V383C357 350 385 323 415 323Z" fill="#FFFFFF"/><path d="M521 875L440 622C428 585 445 545 485 528L620 472L662 540L590 572C572 581 566 600 574 618L692 875Z" fill="#B85C0E"/><rect x="612" y="380" width="50" height="180" rx="6" fill="#B85C0E"/><rect x="560" y="418" width="154" height="44" rx="6" fill="#B85C0E"/></svg>`;
+const I = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/>',
+  plan: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  journal: '<path d="M5 3h11l3 3v15H5Z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+  prayer: '<path d="M12 3c-1.5 3-1.5 6 0 9 1.5-3 1.5-6 0-9Z"/><path d="M5 21c2-4 4-6 7-7 3 1 5 3 7 7"/>',
+  verse: '<path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11Z"/>',
+  fast: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Z"/><path d="M9 4v14M15 6v14"/>',
+  progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/>',
+  games: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.8" r=".8"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h0a2 2 0 1 1 0 4Z"/>'
+};
+const ico = (n, w = 20, extra = '') => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${I[n]}</svg>`;
+const BACK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const BELL = (w) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="#1F1D1A" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg>`;
+const SR = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)';
+const isPhone = () => window.innerWidth < 640;
+
+/* ---------- saved state (on this device) ---------- */
+const KEY = 'remain.v1';
+const blank = () => ({
+  onboarded: false,
+  profile: { name: '', startDate: iso(today()), warmup: true, translation: 'BSB', outside: 'NIV', outsideSite: 'gw', textSize: 18, theme: 'light', together: true },
+  fasting: { day: 1, often: 'weekly', start: '06:00', end: '17:00', type: 'Water only' },
+  reminders: { morning: '04:45', midday: '11:45', evening: '21:00', fastEve: true },
+  backupEvery: 'Every Sunday', goal: '', days: {}, prayers: [], fasts: {}, fastNotes: {}, learned: {}, lastBackup: null, celebrated: {}, welcomed: ''
+});
+let S;
+function load() {
+  const b = blank();
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+  S = Object.assign(b, d || {});
+  ['profile', 'fasting', 'reminders'].forEach((k) => { S[k] = Object.assign(blank()[k], (d && d[k]) || {}); });
+  if (S.profile.theme === 'auto') S.profile.theme = 'light';
+}
+let saveTimer;
+function save(now) {
+  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
+  clearTimeout(saveTimer); if (now) write(); else saveTimer = setTimeout(write, 300);
+}
+const dayRec = (n) => (S.days[n] = S.days[n] || { read: false, answers: ['', '', '', '', '', ''], prayer: '', prayed: false, done: false });
+
+/* ---------- the plan ---------- */
+let PLAN, DAYS = [], WEEKS = [];
+function buildPlan() {
+  WEEKS = (S.profile.warmup ? PLAN.warmup : []).concat(PLAN.year);
+  DAYS = [];
+  WEEKS.forEach((w, wi) => w.days.forEach((d, di) => DAYS.push({ n: DAYS.length + 1, wi, di, week: w, day: d })));
+}
+const TOTAL = () => (S.profile.warmup ? 21 : 0) + 364;
+const start = () => parseIso(S.profile.startDate);
+const dateOf = (n) => addDays(start(), n - 1);
+const todayN = () => diffDays(start(), today()) + 1;
+const curN = () => Math.min(Math.max(todayN(), 1), DAYS.length);
+const weekOfN = (n) => DAYS[n - 1].wi;
+const firstNOfWeek = (wi) => WEEKS.slice(0, wi).reduce((a, w) => a + w.days.length, 0) + 1;
+const isDone = (n) => !!(S.days[n] && S.days[n].done);
+const doneCount = () => DAYS.filter((d) => isDone(d.n)).length;
+const answeredCount = (n) => (S.days[n] ? S.days[n].answers.filter((a) => a && a.trim()).length : 0);
+const warmCount = () => (S.profile.warmup ? PLAN.warmup.length : 0);
+const weekLabel = (wi) => (wi < warmCount() ? 'Warm-up week ' + (wi + 1) : 'Week ' + (wi + 1 - warmCount()));
+const shortTitle = (w) => (w.summary && w.summary.title) || w.title;
+const milestoneIndex = (name) => Math.max(0, MILESTONES.findIndex((m) => m[0] === name));
+
+function isFastDay(d) {
+  const f = S.fasting;
+  if (f.often === 'off' || d.getDay() !== f.day) return false;
+  if (f.often === 'monthly') return d.getDate() <= 7;
+  if (f.often === 'biweekly') return Math.floor(diffDays(start(), d) / 7) % 2 === 0;
+  return true;
+}
+function nextFastFrom(d) { for (let i = 0; i < 70; i++) { const x = addDays(d, i); if (isFastDay(x)) return x; } return null; }
+function weekOfDate(d) { const n = Math.min(Math.max(diffDays(start(), d) + 1, 1), DAYS.length); return weekOfN(n); }
+function fastTimes(d = new Date()) {
+  const [sh, sm] = S.fasting.start.split(':').map(Number), [eh, em] = S.fasting.end.split(':').map(Number);
+  const s = new Date(d); s.setHours(sh, sm, 0, 0); const e = new Date(d); e.setHours(eh, em, 0, 0);
+  return { s, e };
+}
+function pastFastDates() {
+  const out = [], t = today();
+  for (let d = start(); d <= t; d = addDays(d, 1)) if (isFastDay(d)) out.push(iso(d));
+  return out;
+}
+const fastKept = (key) => { if (S.fasts[key] === false) return false; if (key !== iso(today())) return true; return new Date() > fastTimes().e || S.fasts[key] === true; };
+const fastsKeptCount = () => pastFastDates().filter(fastKept).length;
+
+function refsSummary(w) {
+  const groups = [];
+  w.days.forEach((d) => parseRef(d.ref).forEach((s) => {
+    const name = BOOKS[s.b][0], g = groups.find((x) => x.name === name);
+    if (g) { g.lo = Math.min(g.lo, s.c1); g.hi = Math.max(g.hi, s.c2); } else groups.push({ name, lo: s.c1, hi: s.c2 });
+  }));
+  return groups.map((g) => (g.name === 'Psalms' ? 'Psalm' : g.name) + ' ' + g.lo + (g.hi > g.lo ? '–' + g.hi : '')).join(', ');
+}
+function milestoneDays(name) { return DAYS.filter((d) => d.week.milestone === name); }
+function verseLearnedCount() { return Object.keys(S.learned).length; }
+function journalEntries() {
+  return Object.keys(S.days).map(Number).filter((n) => DAYS[n - 1] && (S.days[n].answers.some((a) => a.trim()) || (S.days[n].prayer || '').trim()));
+}
+
+/* ---------- screen pieces ---------- */
+const app = () => $('#app');
+const topbar = (max, right) => `<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: ${max}px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>${right || ''}</div></header>`;
+const page = (inner) => `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">${inner}</div>`;
+const card = (gap, pad = 24, r = 18) => `background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: ${r}px; padding: ${pad}px; display: flex; flex-direction: column; gap: ${gap}px`;
+const eyebrow = (color = '#6B655D') => `font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: ${color}; font-weight: 600`;
+const chipBase = 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;';
+const CHIP = { done: chipBase + 'background:#E3EFE6;color:#2F5F3E', today: chipBase + 'background:#B85C0E;color:#FFFFFF', next: 'font-size:12px;padding:4px 10px;border-radius:999px;background:#F1EEE9;color:#6B655D', catch: chipBase + 'background:#FBEEE2;color:#8A440A' };
+const verseSpan = (ref, style) => `<p data-verse="${esc(ref)}" style="${style}">…</p>`;
+
+function heroLayers(w, ratio) {
+  return heroFor(w.id).map((h, i) => `<svg class="layer" viewBox="0 0 900 340" preserveAspectRatio="${ratio} slice" role="img" aria-label="${esc(h.alt)}" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:${i === 0 ? 1 : 0}" data-slide="${i}">${h.svg('h' + w.id.replace(/\W/g, '') + i + ratio.slice(-3))}</svg>`).join('');
+}
+function heroDots(w, wdot) {
+  return heroFor(w.id).map((h, i) => `<button type="button" aria-label="Show image ${i + 1}: ${esc(h.cap)}" data-act="slide" data-i="${i}" style="width: 28px; height: 28px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; cursor: pointer"><span data-dot="${i}" style="display:block;height:8px;border-radius:4px;transition:all .3s;${i === 0 ? `width:${wdot}px;background:#F7F5F2` : 'width:8px;background:rgba(247,245,242,.45)'}"></span></button>`).join('');
+}
+let heroTimer = null, heroCur = 0;
+function startHero() {
+  clearInterval(heroTimer); heroCur = 0;
+  if (!$('.hero svg.layer')) return;
+  heroTimer = setInterval(() => showSlide((heroCur + 1) % 3), 6000);
+}
+function showSlide(i) {
+  const hero = $('.hero'); if (!hero) { clearInterval(heroTimer); return; }
+  heroCur = i;
+  hero.querySelectorAll('svg.layer').forEach((s) => { s.style.opacity = +s.dataset.slide === i ? 1 : 0; });
+  const w = WEEKS[+hero.dataset.wi], wide = +hero.dataset.wdot;
+  hero.querySelectorAll('[data-dot]').forEach((d) => { const on = +d.dataset.dot === i; d.style.width = (on ? wide : 8) + 'px'; d.style.background = on ? '#F7F5F2' : 'rgba(247,245,242,.45)'; });
+  const cap = $('[data-caption]', hero); if (cap) cap.textContent = heroFor(w.id)[i].cap;
+}
+
+/* ---------- Today (desktop) ---------- */
+function sideNav(cur) {
+  const items = [['home', 'Today', '#home'], ['plan', 'Reading plan', '#plan'], ['journal', 'Journal', '#journal'], ['prayer', 'Prayers', '#prayers'], ['verse', 'Memory verses', '#verse'], ['fast', 'Fasting', '#fast'], ['map', 'Journey map', '#map'], ['progress', 'Progress', '#progress'], ['goals', 'Goals', '#goals'], ['games', 'Games', '#games'], ['settings', 'Settings', '#settings']];
+  const backup = S.lastBackup ? 'Last backup ' + agoText(parseIso(S.lastBackup)) : 'Not backed up yet';
+  return `<nav aria-label="Main" style="flex: 1 1 220px; max-width: 264px; box-sizing: border-box; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px; background: #FFFFFF; border-right: 1px solid #E8E3DC">
+  <a href="#home" style="display: flex; align-items: center; gap: 10px; padding: 0 10px; text-decoration: none; color: #1F1D1A">
+    <span style="flex: 0 0 auto; width: 56px; height: 56px; border-radius: 14px; background: #B85C0E; display: grid; place-items: center">${LOGO(34)}</span>
+    <span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 24px">Remain</span><span style="font-size: 13px; color: #6B655D">Rooted in the Word.</span></span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">${items.map(([ic, l, h]) => h.slice(1) === cur
+    ? `<a href="${h}" aria-current="page" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; background: #FBEEE2; color: #8A440A; text-decoration: none; font-weight: 600">${ico(ic)}${l}</a>`
+    : `<a href="${h}" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #4A453F; text-decoration: none">${ico(ic)}${l}</a>`).join('')}</div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #E8E3DC; border-radius: 14px">
+    <span style="font-weight: 600">Keep your journal safe</span>
+    <span style="font-size: 13px; color: #6B655D">${backup}</span>
+    <button type="button" data-act="backup" style="min-height: 44px; border: 1px solid #D9D2C8; background: #FFFFFF; border-radius: 10px; font-weight: 500; font-size: 14px; color: #1F1D1A">Back up journal</button>
+  </div>
+</nav>`;
+}
+function agoText(d) { const n = diffDays(d, today()); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; }
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function headerLabel(short) {
+  const tn = todayN(), t = today();
+  const date = short ? fmt(t, { weekday: 'short', day: 'numeric', month: 'short' }) : fmt(t, { weekday: 'long', day: 'numeric', month: 'long' });
+  if (tn < 1) return date + ' · Starts ' + fmt(start(), { weekday: short ? 'short' : 'long', day: 'numeric', month: short ? 'short' : 'long' });
+  return date + ' · Day ' + tn + ' of ' + TOTAL();
+}
+function continuesChip(n) {
+  const d = DAYS[n - 1]; if (d.day.kind === 'linked') return '';
+  for (let k = n - 1; k >= 1 && k >= n - 7; k--) {
+    const p = DAYS[k - 1];
+    if (p.day.kind === 'main') return k === n - 1 ? '' : `<span style="font-size: 13px; padding: 5px 12px; border-radius: 999px; background: #F1EEE9; color: #4A453F">Continues from ${WEEKDAYS[dateOf(k).getDay()]} · ${esc(pretty(p.day.ref))}</span>`;
+  }
+  return '';
+}
+function weekRows(wi, tn) {
+  const w = WEEKS[wi], f = firstNOfWeek(wi);
+  return w.days.map((x, i) => {
+    const nn = f + i, dd = dateOf(nn), fast = isFastDay(dd);
+    const st = isDone(nn) ? ['Done', CHIP.done] : nn === tn ? ['Today', CHIP.today] : nn < tn ? ['Catch up', CHIP.catch] : ['Upcoming', CHIP.next];
+    const note = (x.kind === 'linked' ? 'Linked: ' : '') + x.context + (fast ? ' · Fast day' : '');
+    return `<a href="#day/${nn}" class="rowlink" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid #F1EEE9">
+      <span style="font-size: 13px; color: #6B655D; font-variant-numeric: tabular-nums">${dShort(dd)}</span>
+      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(pretty(x.ref))}</span><span style="font-size: 13px; color: #6B655D">${esc(note)}</span></div>
+      <span style="${st[1]}">${st[0]}</span></a>`;
+  }).join('');
+}
+function lookBackCard() {
+  const tn = todayN();
+  const past = Object.keys(S.days).map(Number).filter((n) => n < tn - 6 && DAYS[n - 1] && S.days[n].answers && (S.days[n].answers[5] || '').trim());
+  if (!past.length) return '';
+  const n = past[tn % past.length], d = DAYS[n - 1], ago = tn - n;
+  const label = ago >= 28 ? 'A month ago you wrote' : ago >= 21 ? 'Three weeks ago you wrote' : ago >= 14 ? 'Two weeks ago you wrote' : 'Last week you wrote';
+  return `<section style="${card(12)}">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px"><span style="${eyebrow()}">${label}</span><span style="font-size: 13px; color: #6B655D">Day ${n} · ${dm(dateOf(n))} · ${esc(pretty(d.day.ref))}</span></div>
+    <p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 1.6; color: #2A2622; max-width: 640px">“${esc(S.days[n].answers[5].trim())}”</p>
+    <span style="font-size: 13px; color: #6B655D">Your answer to “How will I apply it today?”</span>
+    <a href="#day/${n}" style="font-size: 14px; font-weight: 500">Read that day again</a></section>`;
+}
+
+function viewHome() {
+  const n = curN(), d = DAYS[n - 1], w = d.week, wi = d.wi, tn = todayN();
+  const name = S.profile.name ? ', ' + esc(S.profile.name) : '';
+  const rec = S.days[n] || {};
+  const openP = S.prayers.filter((p) => !p.answered).length, ansP = S.prayers.filter((p) => p.answered).length;
+  const done = doneCount(), total = TOTAL(), pct = done / total;
+  const f = firstNOfWeek(wi);
+  const weekDone = w.days.filter((x, i) => isDone(f + i)).length;
+  const caught = DAYS.filter((x) => isDone(x.n) && S.days[x.n].doneAt && parseIso(S.days[x.n].doneAt) > dateOf(x.n)).length;
+  const wk = w.days.map((x, i) => { const nn = f + i, st = isDone(nn) ? 'background:#4F8A63' : nn === tn ? 'border:3px solid #B85C0E;background:#FFFFFF' : 'background:#F1EEE9'; return `<div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="display:block;width:26px;height:26px;border-radius:50%;box-sizing:border-box;${st}"></span><span style="font-size: 11px; color: #6B655D">${fmt(dateOf(nn), { weekday: 'narrow' })}</span></div>`; }).join('');
+  const m90 = Math.min(done, 90), endDate = addDays(start(), total - 1);
+  // milestone
+  const ms = w.milestone, mi = milestoneIndex(ms), mDays = milestoneDays(ms), mDone = mDays.filter((x) => isDone(x.n)).length;
+  const lastM = mDays[mDays.length - 1], nextMs = MILESTONES[mi + 1];
+  const toGo = mDays.length - mDone;
+  const reached = MILESTONES.filter((m) => { const md = milestoneDays(m[0]); return md.length && md.every((x) => isDone(x.n)); });
+  // fasting
+  const nf = S.fasting.often !== 'off' ? nextFastFrom(isFastDay(today()) && new Date() > fastTimes().e ? addDays(today(), 1) : today()) : null;
+  const nfWeek = nf ? WEEKS[weekOfDate(nf)] : null;
+  const kept = pastFastDates().slice(-5);
+  const bars = Array.from({ length: 5 }, (_, i) => `<span style="width: 28px; height: 8px; border-radius: 4px; background: ${kept[i] && fastKept(kept[i]) ? '#C9650F' : '#EBD3BD'}"></span>`).join('');
+  const learned = verseLearnedCount(), entries = journalEntries().length;
+  const ringLen = 2 * Math.PI * 58;
+  return `<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
+${sideNav('home')}
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${esc(headerLabel(false))}</span>
+      <h1 style="font-size: 30px; font-weight: 600">${greeting()}${name}</h1>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="#settings/reminders" aria-label="Reminders" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(20)}</a>
+      <a href="#settings" aria-label="Your profile" style="width: 44px; height: 44px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600; text-decoration: none">${esc((S.profile.name || 'R').trim().charAt(0).toUpperCase())}</a>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+      <section class="hero" data-wi="${wi}" data-wdot="22" style="position: relative; overflow: hidden; border-radius: 20px; background: #1C232B; color: #F7F5F2; padding: 32px; min-height: 380px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+        ${heroLayers(w, 'xMaxYMid')}
+        <div class="layer" aria-hidden="true" style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(18,16,14,.88) 0%, rgba(18,16,14,.6) 42%, rgba(18,16,14,0) 72%)"></div>
+        <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #E9A25C; font-weight: 600">This week · ${wi < warmCount() ? 'Warm-up week ' + (wi + 1) : 'Week ' + (wi + 1 - warmCount()) + ' of the year'}</span>
+        <h2 style="font-size: 34px; font-weight: 600; max-width: 520px; line-height: 1.15">${esc(w.title)}</h2>
+        <p style="margin: 0; max-width: 480px; color: #D6D0C7">${esc(w.intro)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+          <a href="#day/${n}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 12px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
+          <a href="#week/${wi}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; color: #F7F5F2; text-decoration: none; border: 1px solid #6A635A">Read week intro</a>
+        </div>
+        <div style="margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px">
+          <span data-caption style="font-size: 13px; color: #E8E3DC">${esc(heroFor(w.id)[0].cap)}</span>
+          <div style="display: flex; gap: 4px">${heroDots(w, 22)}</div>
+        </div>
+      </section>
+
+      <section style="${card(16)}">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+          <h3 style="font-size: 18px; font-weight: 600">Today's reading</h3>
+          <span data-mins="${esc(d.day.ref)}" style="font-size: 13px; color: #6B655D"></span>
+        </div>
+        <a href="#day/${n}" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; text-decoration: none; color: inherit">
+          <div style="width: 64px; height: 64px; border-radius: 14px; background: #FBEEE2; color: #8A440A; display: grid; place-items: center; font-family: Outfit, sans-serif; font-weight: 700; font-size: 22px">${n}</div>
+          <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">${esc(pretty(d.day.ref))}</span>
+            <span style="color: #4A453F">${esc(d.day.context)}</span>
+          </div>
+        </a>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span style="font-size: 13px; padding: 5px 12px; border-radius: 999px; background: #F1EEE9; color: #4A453F">${d.day.kind === 'linked' ? 'Linked passage' : 'Main story'}</span>
+          ${continuesChip(n)}
+          <span style="font-size: 13px; padding: 5px 12px; border-radius: 999px; background: ${rec.done ? '#E3EFE6' : '#F1EEE9'}; color: ${rec.done ? '#2F5F3E' : '#4A453F'}">${rec.done ? '✓ Day complete' : answeredCount(n) + ' of 6 questions answered'}</span>
+        </div>
+      </section>
+
+      <section style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A440A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I.prayer}</svg>
+            <h3 style="font-size: 18px; font-weight: 600">Today's prayer</h3>
+          </div>
+          <span style="font-size: 13px; color: #6B4A2C">From ${esc(pretty(d.day.ref).split(':')[0])}</span>
+        </div>
+        <p style="margin: 0; font-style: italic; font-size: 17px; line-height: 1.6; color: #3A2A1C; max-width: 640px">${esc(d.day.prayer)}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <a href="#day/${n}/pray" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Write my own prayer</a>
+          <a href="#prayers" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #E0C3A6; color: #5A3410; text-decoration: none; font-weight: 500; font-size: 14px">My prayer list · ${openP} open</a>
+          ${ansP ? `<a href="#prayers/answered" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #E3EFE6; color: #2F5F3E; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${ansP} answered</a>` : ''}
+        </div>
+      </section>
+
+      ${lookBackCard()}
+
+      <section style="${card(6)}">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px">
+          <h3 style="font-size: 18px; font-weight: 600">This week's journey</h3>
+          <a href="#plan" style="font-size: 14px; font-weight: 500">Full plan</a>
+        </div>
+        ${weekRows(wi, tn)}
+      </section>
+    </div>
+
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <section style="${card(16)}; align-items: center; text-align: center">
+        <h3 style="font-size: 18px; font-weight: 600; align-self: flex-start">Your journey through the Bible</h3>
+        <div style="position: relative; width: 140px; height: 140px">
+          <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="58" fill="none" stroke="#F1EEE9" stroke-width="12"/>${done ? `<circle cx="70" cy="70" r="58" fill="none" stroke="#C9650F" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.max(1, pct * ringLen).toFixed(1)} ${ringLen.toFixed(1)}" transform="rotate(-90 70 70)"/>` : ''}</svg>
+          <div style="position: absolute; inset: 0; display: grid; place-content: center">
+            <span style="font-family: Outfit, sans-serif; font-size: 32px; font-weight: 700; line-height: 1">${Math.round(pct * 100)}%</span>
+            <span style="font-size: 12px; color: #6B655D">${done} of ${total} days</span>
+          </div>
+        </div>
+        <span style="font-size: 13px; color: #6B655D; margin-top: -6px">${fmt(start(), { day: 'numeric', month: 'short', year: 'numeric' })} – ${fmt(endDate, { day: 'numeric', month: 'short', year: 'numeric' })} · the whole Bible</span>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9; box-sizing: border-box">
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">Milestone: first 90 days</span><span style="color: #6B655D; font-variant-numeric: tabular-nums">${m90} / 90</span></div>
+          <div style="height: 6px; border-radius: 3px; background: #EDE8E1; overflow: hidden"><div style="width: ${Math.round(m90 / 90 * 100)}%; height: 100%; background: #C9650F"></div></div>
+          <span style="font-size: 12px; color: #6B655D">${m90 >= 90 ? 'Reached! On to the rest of the year' : 'Reached on ' + dayMonth(addDays(start(), 89)) + ', then on to the rest of the year'}</span>
+        </div>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left">
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">This week</span><span style="color: #6B655D">${weekDone} ${weekDone === 1 ? 'day' : 'days'} so far</span></div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">${wk}</div>
+          <span style="font-size: 12px; color: #6B655D">${done} ${done === 1 ? 'reading' : 'readings'} done${caught ? ', ' + caught + ' of them caught up later' : ''}. Missed a day? Just pick up where you left off.</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%">
+          <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">${entries}</span><span style="font-size: 12px; color: #6B655D">journal ${entries === 1 ? 'entry' : 'entries'}</span></div>
+          <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">${learned}</span><span style="font-size: 12px; color: #6B655D">${learned === 1 ? 'verse' : 'verses'} learned</span></div>
+        </div>
+      </section>
+
+      <section style="${card(12)}">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <span style="${eyebrow('#A9530C')}">Story milestone</span>
+          <a href="#map" style="font-size: 13px; font-weight: 500">Journey map</a>
+        </div>
+        <h3 style="font-size: 19px; font-weight: 600">${esc(ms)}</h3>
+        <span style="font-size: 13px; color: #6B655D">${esc(MILESTONES[mi][1])}</span>
+        <div style="height: 8px; border-radius: 4px; background: #F1EEE9; overflow: hidden"><div style="width: ${mDays.length ? Math.round(mDone / mDays.length * 100) : 0}%; height: 100%; background: #C9650F"></div></div>
+        <span style="font-size: 13px; color: #6B655D">${toGo ? toGo + (toGo === 1 ? ' day' : ' days') + ' to go' : 'Every reading done'}${nextMs && lastM ? ' · then ' + esc(nextMs[0]) + ', from ' + dayMonth(dateOf(lastM.n + 1)) : ''}</span>
+        ${reached.length ? `<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
+          <span style="font-size: 12px; font-weight: 600; color: #4A453F">Already reached</span>
+          ${reached.map((m) => `<span style="font-size: 14px">✓ ${esc(m[0])} · ${esc(m[1].split(' · ')[0])}</span>`).join('')}
+        </div>` : ''}
+      </section>
+
+      <section style="${card(12)}">
+        <span style="${eyebrow()}">Memory verse · ${weekLabel(wi)}</span>
+        ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 19px; line-height: 1.4; font-weight: 500')}
+        <span style="font-size: 14px; color: #A9530C; font-weight: 600">${esc(pretty(w.verse))}</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <a href="#verse/${wi}" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
+          <a href="#verse/${wi}/list" style="flex: 1 1 100px; min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Review past verses</a>
+        </div>
+      </section>
+
+      ${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit">
+        <span style="${eyebrow('#8A440A')}">Next fast · ${fmt(nf, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <h3 style="font-size: 18px; font-weight: 600">${esc(nfWeek.fast.focus)}</h3>
+        <span style="color: #4A453F; font-size: 14px">Suggested ${fmtTime(S.fasting.start)} – ${fmtTime(S.fasting.end)}. Adjust to your work and health.</span>
+        <div style="display: flex; gap: 6px; align-items: center; margin-top: 4px">${bars}<span style="font-size: 13px; color: #6B4A2C; margin-left: 6px">${fastsKeptCount()} ${fastsKeptCount() === 1 ? 'fast' : 'fasts'} kept</span></div>
+      </a>` : ''}
+    </aside>
+  </div>
+</main>
+</div>`;
+}
+
+/* ---------- Today (phone) ---------- */
+function phoneNav(cur) {
+  const items = [['home', 'Today', '#home'], ['plan', 'Plan', '#plan'], ['journal', 'Journal', '#journal'], ['verse', 'Verses', '#verse'], ['progress', 'Progress', '#progress']];
+  return `<nav aria-label="Main" class="phone-nav" style="flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E8E3DC; padding: 6px 4px 14px">${items.map(([ic, l, h]) => h.slice(1) === cur
+    ? `<a href="${h}" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; color: #8A440A; font-size: 11px; font-weight: 600">${ico(ic, 22)}${l}</a>`
+    : `<a href="${h}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; color: #6B655D; font-size: 11px">${ico(ic, 22)}${l}</a>`).join('')}</nav>`;
+}
+function viewHomePhone() {
+  const n = curN(), d = DAYS[n - 1], w = d.week, wi = d.wi, tn = todayN();
+  const name = S.profile.name ? ', ' + esc(S.profile.name) : '';
+  const ans = answeredCount(n), rec = S.days[n] || {};
+  const f = firstNOfWeek(wi);
+  const base = 'width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;position:relative;';
+  const week = w.days.map((x, i) => {
+    const nn = f + i, dd = dateOf(nn);
+    let st = isDone(nn) ? base + 'background:#E3EFE6;color:#2F5F3E' : nn === tn ? base + 'background:#B85C0E;color:#FFFFFF' : base + 'background:#F1EEE9;color:#6B655D';
+    if (isFastDay(dd)) st += ';box-shadow:0 0 0 2px #F7F5F2, 0 0 0 4px #E9A25C';
+    return `<a href="#day/${nn}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none"><span style="font-size: 11px; color: #6B655D">${fmt(dd, { weekday: 'short' })}</span><span style="${st}">${dd.getDate()}</span></a>`;
+  }).join('');
+  const nf = S.fasting.often !== 'off' ? nextFastFrom(isFastDay(today()) && new Date() > fastTimes().e ? addDays(today(), 1) : today()) : null;
+  const nfWeek = nf ? WEEKS[weekOfDate(nf)] : null, kept = fastsKeptCount();
+  return `<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 14px; line-height: 1.5">
+  <div style="flex: 1; padding: 20px 16px 96px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: #B85C0E; display: grid; place-items: center">${LOGO(26)}</span>
+        <span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span>
+      </div>
+      <a href="#settings/reminders" aria-label="Reminders and settings" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(19)}</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${esc(headerLabel(true))}</span>
+      <h1 style="font-size: 25px; font-weight: 600">${greeting()}${name}</h1>
+    </div>
+
+    <section class="hero" data-wi="${wi}" data-wdot="20" style="position: relative; overflow: hidden; border-radius: 18px; background: #1C232B; color: #F7F5F2; padding: 20px; min-height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+      ${heroLayers(w, 'xMaxYMax')}
+      <div class="layer" aria-hidden="true" style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(18,16,14,.88) 0%, rgba(18,16,14,.45) 50%, rgba(18,16,14,.15) 70%, rgba(18,16,14,.8) 100%)"></div>
+      <span style="font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #E9A25C; font-weight: 600">This week · ${weekLabel(wi)}</span>
+      <h2 style="font-size: 22px; font-weight: 600; line-height: 1.2; max-width: 260px">${esc(w.title)}</h2>
+      <a href="#day/${n}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
+      <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <span data-caption style="font-size: 12px; color: #E8E3DC">${esc(heroFor(w.id)[0].cap)}</span>
+        <div style="display: flex; gap: 2px">${heroDots(w, 20)}</div>
+      </div>
+    </section>
+
+    <a href="#day/${n}" style="${card(10, 16, 16)}; text-decoration: none; color: inherit">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">Today's reading</span>
+      <span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(pretty(d.day.ref))}</span>
+      <span style="color: #4A453F">${esc(d.day.context)}</span>
+      <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden"><div style="width: ${Math.round(ans / 6 * 100)}%; height: 100%; background: #C9650F"></div></div>
+      <span style="font-size: 12px; color: #6B655D">${rec.done ? '✓ Day complete' : ans + ' of 6 questions answered'}</span>
+    </a>
+
+    <section style="${card(12, 16, 16)}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">This week</span>
+        <a href="#plan" style="font-size: 13px; font-weight: 500">Full plan</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">${week}</div>
+      ${S.fasting.often !== 'off' ? `<span style="font-size: 12px; color: #6B655D">Ring = fasting ${WEEKDAYS[S.fasting.day]}</span>` : ''}
+    </section>
+
+    <section style="${card(8, 16, 16)}">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">Memory verse</span>
+      ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 16px; line-height: 1.4; font-weight: 500')}
+      <span style="font-size: 13px; color: #A9530C; font-weight: 600">${esc(pretty(w.verse))}</span>
+      <a href="#verse/${wi}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
+    </section>
+
+    ${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8A440A; font-weight: 600">Next fast · ${fmt(nf, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+      <span style="font-family: Outfit, sans-serif; font-size: 17px; font-weight: 600">${esc(nfWeek.fast.focus)}</span>
+      <span style="font-size: 13px; color: #4A453F">${kept} ${kept === 1 ? 'fast' : 'fasts'} kept so far</span>
+    </a>` : ''}
+  </div>
+  ${phoneNav('home')}
+</div>`;
+}
+
+/* ---------- Welcome back (sheet over Today) ---------- */
+function welcomeSheet() {
+  const tn = todayN();
+  if (tn < 2 || S.welcomed === iso(today())) return '';
+  const missed = DAYS.filter((x) => x.n < tn && x.n >= tn - 7 && !isDone(x.n));
+  if (!missed.length || !Object.values(S.days).some((r) => r.done)) return '';
+  const m = missed[missed.length - 1], md = dateOf(m.n), day = WEEKDAYS[md.getDay()];
+  const f = firstNOfWeek(weekOfN(Math.min(tn, DAYS.length)));
+  const studied = DAYS.filter((x) => x.n >= f && x.n < tn && isDone(x.n)).length;
+  const opt = (v, title, sub, on) => `<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; ${on ? 'border: 2px solid #B85C0E; background: #FFFBF6' : 'border: 1px solid #E1DBD2'}; cursor: pointer">
+        <input type="radio" name="catch" value="${v}" ${on ? 'checked' : ''} data-act="catchpick" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #B85C0E">
+        <span style="display: flex; flex-direction: column"><span style="font-weight: 600">${title}</span><span style="font-size: 13px; color: #6B655D">${sub}</span></span></label>`;
+  return `<div id="welcome" style="position: fixed; inset: 0; z-index: 40; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center">
+  <section role="dialog" aria-modal="true" aria-labelledby="wbTitle" style="width: min(100%, 520px); max-height: 100vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 1.5">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E1DBD2"></span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="${eyebrow('#A9530C')}">${fmt(today())}</span>
+      <h1 id="wbTitle" style="font-size: 28px; font-weight: 600">Welcome back</h1>
+      <p style="margin: 0; color: #3A3530; font-size: 15px">Good to see you. ${day}'s reading is still here for you, and nothing is lost.</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: #FBEEE2">
+      <span style="flex: 0 0 48px; height: 48px; border-radius: 12px; background: #FFFFFF; color: #8A440A; display: grid; place-items: center; font-family: Outfit, sans-serif; font-weight: 700">${day.slice(0, 3)}</span>
+      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(pretty(m.day.ref))}</span><span style="font-size: 13px; color: #6B4A2C">${esc(m.day.context)}</span></div>
+    </div>
+    <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+      <legend style="font-weight: 600; margin-bottom: 8px">How would you like to catch up?</legend>
+      ${opt('both', 'Read both today', `${day}'s and today's readings · about 25 min`, true)}
+      ${opt('spread', 'Spread it over next week', 'A few extra verses each day, Monday to Thursday', false)}
+      ${opt('carry', 'Carry on from today', `${day} stays in your plan to come back to any time`, false)}
+    </fieldset>
+    <button type="button" data-act="welcomego" data-n="${m.n}" style="min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 16px">Continue</button>
+    <span style="text-align: center; font-size: 13px; color: #6B655D">${studied ? `You've studied ${studied} ${studied === 1 ? 'day' : 'days'} this week. That still counts.` : 'Every day you come back counts.'}</span>
+  </section></div>`;
+}
+
+/* ---------- Fasting day ---------- */
+function viewFast() {
+  const t = today(), fastToday = isFastDay(t) && todayN() >= 1;
+  const fd = fastToday ? t : nextFastFrom(t) || t;
+  const wi = weekOfDate(fd), w = WEEKS[wi], key = iso(fd);
+  const n = curN(), d = DAYS[n - 1];
+  const { s, e } = fastTimes(fd), now = new Date();
+  const ended = S.fasts[key] === false;
+  const count = pastFastDates().length + (fastToday ? 0 : 1);
+  const ord = (k) => k + (k % 10 === 1 && k % 100 !== 11 ? 'st' : k % 10 === 2 && k % 100 !== 12 ? 'nd' : k % 10 === 3 && k % 100 !== 13 ? 'rd' : 'th');
+  const totalMs = e - s, left = Math.max(0, e - now), pct = fastToday ? Math.min(1, Math.max(0, (now - s) / totalMs)) : 0;
+  const ringC = 2 * Math.PI * 76;
+  const big = !fastToday ? fmt(fd, { weekday: 'short' }) : ended ? 'Ended' : now < s ? fmtTime(S.fasting.start) : now > e ? 'Done' : Math.floor(left / 36e5) + 'h ' + Math.floor(left % 36e5 / 6e4) + 'm';
+  const small = !fastToday ? 'next fast · ' + dm(fd) : ended ? 'and that’s okay' : now < s ? 'your fast begins' : now > e ? 'fast complete' : 'to go until ' + fmtTime(S.fasting.end);
+  const mins = (h, m) => h * 60 + m, nm = fastToday ? now.getHours() * 60 + now.getMinutes() : -1;
+  const sm = mins(s.getHours(), s.getMinutes()), em = mins(e.getHours(), e.getMinutes());
+  const phases = [
+    [fmtTime(addMin(S.fasting.start, -30)), 'Dedicate the day', 'Pray, read the fasting Scriptures and write your focus', sm - 30, sm],
+    [fmtTime(S.fasting.start), 'Fast begins', S.fasting.type, sm, sm + 1],
+    ['Morning', 'Recall the promise', `Bring ${pretty(w.verse)} to mind between tasks`, sm + 1, 720],
+    ['Lunch break', 'Read and pray', '10–15 quiet minutes with the Scriptures on the right', 720, 840],
+    ['Afternoon', 'Keep going gently', 'Work with patience and self-control', 840, em],
+    [fmtTime(S.fasting.end), 'Close with thanksgiving', 'Break your fast with something light', em, em + 60],
+    ['Evening', 'Journal what you learned', 'Answer the three fasting questions', em + 60, 1440]
+  ];
+  const nowIdx = phases.findIndex((p) => nm >= p[3] && nm < p[4]);
+  const dot = 'width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;box-sizing:border-box;';
+  const steps = phases.map((p, i) => {
+    const st = nowIdx === -1 ? (nm >= 1440 ? 'done' : '') : i < nowIdx ? 'done' : i === nowIdx ? 'now' : '';
+    return `<div style="display: grid; grid-template-columns: 92px 28px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid #F1EEE9">
+          <span style="font-size: 13px; color: #6B655D; font-variant-numeric: tabular-nums; padding-top: 3px">${p[0]}</span>
+          <span style="${dot}${st === 'done' ? 'background:#4F8A63;color:#FFFFFF' : st === 'now' ? 'border:3px solid #B85C0E;background:#FFFFFF' : 'border:2px solid #E1DBD2'}">${st === 'done' ? '✓' : ''}</span>
+          <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight:${st === 'now' ? '700;color:#8A440A' : '600'}">${esc(p[1])}</span><span style="font-size: 13px; color: #6B655D">${esc(p[2])}</span></div></div>`;
+  }).join('');
+  const notes = S.fastNotes[key] || ['', '', ''];
+  const L = (ref) => outsideLinks(ref, S.profile.outside);
+  const phaseName = nowIdx >= 0 ? phases[nowIdx][0] : 'Today';
+  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#today" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #1F1D1A"><span style="flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: #B85C0E; display: grid; place-items: center">${LOGO(26)}</span><span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span></a>
+    <span style="font-size: 14px; color: #6B655D">${fmt(t)}${todayN() >= 1 ? ' · Day ' + todayN() : ''} · ${fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</span>
+  </div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+    <section style="background: #3B2A1E; color: #F7F5F2; border-radius: 20px; padding: 32px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+      <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <span style="${eyebrow('#F0B878')}">${fastToday ? 'Fasting day' : 'Next fasting day'} · ${ord(count)} fast</span>
+        <h1 style="font-size: 34px; font-weight: 600; line-height: 1.15">${esc(w.fast.focus)}</h1>
+        <p style="margin: 0; color: #E3D6C8">${fastToday ? 'Today you set aside food to give God your full attention. Each hunger pang is a reminder to turn back to Him.' : `On ${fmt(fd, { weekday: 'long', day: 'numeric', month: 'long' })} you set aside food to give God your full attention. Here is how the day will go.`}</p>
+        <span style="font-size: 14px; color: #E3D6C8">${esc(S.fasting.type)} · ${fmtTimeLong(S.fasting.start)} to ${fmtTimeLong(S.fasting.end)} · <a href="#settings" style="color: #F0B878">change in Settings</a></span>
+      </div>
+      <div style="position: relative; width: 180px; height: 180px; flex: 0 0 auto">
+        <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="76" fill="none" stroke="#54402F" stroke-width="12"/>${pct > 0 ? `<circle cx="90" cy="90" r="76" fill="none" stroke="#F0B878" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pct * ringC).toFixed(1)} ${ringC.toFixed(1)}" transform="rotate(-90 90 90)"/>` : ''}</svg>
+        <div style="position: absolute; inset: 0; display: grid; place-content: center; text-align: center">
+          <span style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 700; line-height: 1">${esc(big)}</span>
+          <span style="font-size: 12px; color: #E3D6C8">${esc(small)}</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="${card(4)}">
+      <h2 style="font-size: 19px; font-weight: 600; margin-bottom: 10px">Your fasting day</h2>
+      ${steps}
+    </section>
+
+    <section style="${card(12)}">
+      <h2 style="font-size: 19px; font-weight: 600">Fasting questions</h2>
+      ${w.fast.questions.map((q, i) => `<label for="fq${i}" style="font-weight: 600">${i + 1}. ${esc(q)}</label>
+      <textarea id="fq${i}" data-fq="${i}" data-key="${key}" style="min-height: 70px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; font-family: inherit; font-size: 15px; color: #1F1D1A">${esc(notes[i])}</textarea>`).join('')}
+    </section>
+  </div>
+
+  <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <section style="background: #FBEEE2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <span style="${eyebrow('#8A440A')}">${fastToday ? esc(phaseName) + ' · now' : 'During the fast'}</span>
+      <h3 style="font-size: 18px; font-weight: 600">Read and pray for 10–15 minutes</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">${w.fast.refs.split(';').map((r) => r.trim()).filter(Boolean).map((r) => `<a href="${L(r).gateway}" target="_blank" rel="noopener" style="font-size: 14px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; text-decoration: none">${esc(pretty(r))}</a>`).join('')}</div>
+      <p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; color: #3A2A1C; line-height: 1.6">${esc(w.fast.prayer)}</p>
+    </section>
+
+    <section style="${card(10, 22)}">
+      <span style="${eyebrow()}">Today's reading</span>
+      <span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(pretty(d.day.ref))}</span>
+      <span style="color: #4A453F; font-size: 14px">${esc(d.day.context)}</span>
+      <a href="#day/${n}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600; font-size: 14px">Open today's study</a>
+    </section>
+
+    <section style="${card(10, 22)}">
+      <h3 style="font-size: 16px; font-weight: 600">Take care of yourself</h3>
+      <span style="font-size: 14px; color: #4A453F">Drink water through the day. If you feel faint or unwell, it's right to stop. A fast is an offering, not a test.</span>
+      ${fastToday ? `<button type="button" data-act="endfast" data-key="${key}" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${ended ? 'Fast ended early · undo' : 'I need to end my fast early'}</button>` : ''}
+    </section>
+  </aside>
+</main>`);
+}
+function addMin(t, m) { const [h, mm] = t.split(':').map(Number); const x = h * 60 + mm + m; return pad(Math.floor(((x % 1440) + 1440) % 1440 / 60)) + ':' + pad(((x % 60) + 60) % 60); }
+
+/* ---------- Day study ---------- */
+const readerState = { n: 0, all: false, chapter: false };
+function stepStates(n) {
+  const r = dayRec(n), a = r.answers.map((x) => !!(x && x.trim()));
+  return [r.read, a[0] && a[1], a[2], a[3] && a[5], a[4] && (r.prayed || !!(r.prayer || '').trim()), r.done];
+}
+function viewDay(n) {
+  n = Math.min(Math.max(n, 1), DAYS.length);
+  if (readerState.n !== n) { readerState.n = n; readerState.all = false; readerState.chapter = false; }
+  const d = DAYS[n - 1], w = d.week, wi = d.wi, r = dayRec(n), date = dateOf(n);
+  const answered = answeredCount(n), unlocked = answered === 6;
+  const L = outsideLinks(d.day.ref, S.profile.outside);
+  const st = stepStates(n), nowIdx = st.indexOf(false);
+  const targets = ['read', 'questions', 'questions', 'questions', 'pray', 'finish'];
+  const steps = STEPS.map(([l, word], i) => {
+    const circle = st[i] ? 'background:#4F8A63; color:#FFFFFF' : i === nowIdx ? 'background:#B85C0E; color:#FFFFFF' : 'background:#F1EEE9; color:#8A8178';
+    const lab = st[i] ? 'color:#2F5F3E; font-weight:600' : i === nowIdx ? 'color:#8A440A; font-weight:700' : 'color:#6B655D';
+    return `<a href="#day/${n}/${targets[i]}" data-act="jump" data-to="${targets[i]}" style="display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 999px; text-decoration: none; background: #FFFFFF; border: 1px solid #E8E3DC"><span style="width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-family: Outfit, sans-serif; font-weight: 700; font-size: 14px; ${circle}">${l}</span><span style="font-size: 13px; ${lab}">${word}</span></a>`;
+  }).join('');
+  const prevD = n > 1 ? dateOf(n - 1) : null, nextD = n < DAYS.length ? dateOf(n + 1) : null;
+  const navBtn = (href, label) => `<a href="${href}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #E8E3DC; text-decoration: none; color: #1F1D1A">${label}</a>`;
+  const f = firstNOfWeek(wi);
+  const dDone = 'width:12px;height:12px;border-radius:50%;background:#4F8A63;margin-top:5px', dNow = 'width:14px;height:14px;border-radius:50%;background:#B85C0E;box-shadow:0 0 0 4px #FBEEE2;margin-top:4px', dNext = 'width:12px;height:12px;border-radius:50%;border:2px solid #D9D2C8;box-sizing:border-box;margin-top:5px';
+  const flow = w.days.map((x, i) => {
+    const nn = f + i, now = nn === n;
+    return `<a href="#day/${nn}" style="display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; text-decoration: none; color: inherit">
+            <div style="display: flex; flex-direction: column; align-items: center; height: 100%"><span style="${now ? dNow : isDone(nn) ? dDone : dNext}"></span>${i < w.days.length - 1 ? '<span style="flex: 1; width: 2px; background: #EDE8E1; min-height: 22px"></span>' : ''}</div>
+            <div style="display: flex; flex-direction: column; padding-bottom: 12px"><span style="${now ? 'font-weight:700;font-size:14px;color:#8A440A' : 'font-weight:600;font-size:14px'}">${esc(pretty(x.ref))}</span><span style="font-size: 13px; color: #6B655D">${now ? 'Today: ' : x.kind === 'linked' ? 'Linked: ' : ''}${esc(x.context)}</span></div></a>`;
+  }).join('');
+  const sh = (k, l) => `<label style="display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; font-size: 14px"><input type="checkbox" data-share="${k}" checked style="width: 18px; height: 18px; accent-color: #B85C0E">${l}</label>`;
+  const q = QUESTIONS.map((qq, i) => `<div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="a${i}" style="display: flex; gap: 12px; align-items: baseline; font-weight: 600"><span style="flex: 0 0 26px; height: 26px; border-radius: 8px; background: #FBEEE2; color: #8A440A; display: grid; place-items: center; font-size: 13px">${i + 1}</span>${qq}</label>
+          <textarea id="a${i}" data-ans="${i}" placeholder="Write your answer…" style="min-height: 76px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; font-size: 15px; line-height: 1.5; color: #1F1D1A">${esc(r.answers[i])}</textarea></div>`).join('');
+  const fastNote = isFastDay(date) ? ' · Fast day' : '';
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.55">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    <a href="#week/${wi}" style="font-size: 14px; color: #6B655D; text-decoration: none">${weekLabel(wi)} · ${esc(w.title)}</a>
+    <div style="display: flex; gap: 8px">
+      ${prevD ? navBtn('#day/' + (n - 1), '← ' + fmt(prevD, { weekday: 'short' })) : ''}
+      ${nextD ? navBtn('#day/' + (n + 1), fmt(nextD, { weekday: 'short' }) + ' →') : ''}
+      <a href="#day/${n}/share" data-act="jump" data-to="share" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Share</a>
+    </div>
+  </div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 32px clamp(16px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+  <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+    <nav aria-label="Study steps" style="display: flex; flex-wrap: wrap; gap: 6px">${steps}</nav>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">Day ${n} · ${fmt(date)} · ${d.day.kind === 'linked' ? 'Linked passage' : 'Main story'}${fastNote}</span>
+      <h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">${esc(pretty(d.day.ref))}</h1>
+      <p style="margin: 0; font-size: 17px; color: #4A453F; max-width: 640px">${esc(d.day.context)}</p>
+    </section>
+
+    <section id="read" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #F1EEE9; background: #FBFAF8">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <label for="version" style="font-size: 13px; color: #6B655D; font-weight: 500">Read in</label>
+          <select id="version" data-act="translation" style="min-height: 40px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([k, l]) => `<option value="${k}" ${S.profile.translation === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px">
+          <button type="button" data-act="size-" aria-label="Smaller text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button>
+          <button type="button" data-act="size+" aria-label="Larger text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button>
+          <button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: ${readerState.chapter ? '2px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button>
+        </div>
+      </div>
+      <div id="passage" style="padding: 24px 28px 8px; display: flex; flex-direction: column; gap: 12px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; color: #2A2622; max-width: 680px">Loading the passage…</div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px 20px">
+        <span id="showall"></span>
+        <label style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500"><input type="checkbox" data-act="read" ${r.read ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">I've read it</label>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-top: 1px solid #F1EEE9; background: #FBFAF8">
+        <span style="font-size: 14px; color: #4A453F; flex: 1 1 200px">Prefer another version? Opens ${esc(pretty(d.day.ref))} directly.</span>
+        <label for="outside" style="${SR}">Other version</label>
+        <select id="outside" data-act="outside" style="min-height: 44px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP'].map((v) => `<option ${S.profile.outside === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <a href="${L.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a>
+        <a href="${L.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a>
+      </div>
+    </section>
+
+    <section id="questions" style="${card(22)}; scroll-margin-top: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="font-size: 20px; font-weight: 600"><span style="color: #B85C0E">E</span> · Encounter: questions on today's reading</h2><span style="font-size: 14px; color: #6B655D">Answer from ${esc(pretty(d.day.ref))}, the passage above</span></div>
+        <span id="saved" style="font-size: 13px; color: #6B655D">${answered} of 6 answered · saves as you type</span>
+      </div>
+      ${q}
+    </section>
+
+    <section id="connection" style="${unlocked ? 'border: 1px solid #CFE2D4; background: #F2F7F3' : 'border: 1px dashed #D9D2C8'}; border-radius: 18px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; min-width: 0">
+        <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px${unlocked ? '; color: #2F5F3E' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${unlocked ? '#2F5F3E' : '#6B655D'}" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="${unlocked ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'}"/></svg>See the connection</span>
+        <span style="font-size: ${unlocked ? '15px; color: #2A3A2E; line-height: 1.6' : '14px; color: #6B655D'}">${unlocked ? esc(d.day.connection) : 'How today’s reading links to the rest of the week and the wider Bible. Unlocks when you’ve answered all six questions.'}</span>
+      </div>
+      ${unlocked ? '' : `<button type="button" disabled style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #E1DBD2; background: #F1EEE9; color: #6B655D; font-size: 14px">${6 - answered} more to go</button>`}
+    </section>
+
+    <button type="button" id="finish" data-act="done" style="align-self: flex-start; min-height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: ${r.done ? '#4F8A63' : '#B85C0E'}; color: #FFFFFF; font-weight: 600; font-size: 15px">${r.done ? '✓ Day ' + n + ' complete' : 'Mark day ' + n + ' complete'}</button>
+  </div>
+
+  <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+      <span style="${eyebrow('#E9A25C')}">Memory verse · ${weekLabel(wi)}</span>
+      ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 18px; line-height: 1.4')}
+      <span style="font-size: 14px; color: #E9A25C; font-weight: 600">${esc(pretty(w.verse))}${inPassage(w.verse, d.day.ref) ? ' · in today’s reading' : ''}</span>
+    </section>
+
+    <section style="${card(12, 22)}">
+      <h3 style="font-size: 16px; font-weight: 600">Where this fits</h3>
+      <div style="display: flex; flex-direction: column; gap: 0">${flow}</div>
+    </section>
+
+    <section style="${card(8, 22)}">
+      <h3 style="font-size: 16px; font-weight: 600">During the day</h3>
+      <span style="font-size: 14px; color: #4A453F">Midday check-in at ${fmtTimeLong(S.reminders.midday)}: recall the verse without looking, and ask whether you've practised today's answer to question 6.</span>
+    </section>
+
+    <section id="pray" style="${card(12, 22)}; scroll-margin-top: 16px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B85C0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I.prayer}</svg>
+        <h3 style="font-size: 16px; font-weight: 600">Pray</h3>
+      </div>
+      <div style="background: #FBEEE2; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #8A440A; font-weight: 600">A prayer to start with</span>
+        <p style="margin: 0; font-style: italic; color: #3A2A1C; font-size: 15px; line-height: 1.6">${esc(d.day.prayer)}</p>
+      </div>
+      <label for="myprayer" style="font-weight: 600; font-size: 14px">My prayer</label>
+      <textarea id="myprayer" data-act="myprayer" placeholder="Write your own prayer in response to today's reading…" style="min-height: 130px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; font-size: 15px; line-height: 1.5; color: #1F1D1A">${esc(r.prayer)}</textarea>
+      <label style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; font-size: 14px"><input type="checkbox" data-act="prayed" ${r.prayed ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">I've prayed</label>
+    </section>
+
+    <section id="share" style="${card(14, 22)}; scroll-margin-top: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h3 style="font-size: 16px; font-weight: 600">Share this study</h3>
+        <span style="font-size: 13px; color: #6B655D">Send today's study to a friend or your group. You choose what goes in.</span>
+      </div>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+        <legend style="${SR}">Include in share</legend>
+        ${sh('passage', 'Passage and context')}${sh('answers', 'My answers')}${sh('prayer', 'My prayer')}${sh('verse', 'Memory verse')}
+      </fieldset>
+      <a href="#" data-act="wa" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; border: 0; background: #1F7A4D; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.3A9 9 0 1 1 21 12Z"/></svg>Share on WhatsApp</a>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button type="button" data-act="copy" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; font-weight: 500; font-size: 13px">Copy text</button>
+        <button type="button" data-act="image" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; font-weight: 500; font-size: 13px">Image</button>
+        <button type="button" data-act="share" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; font-weight: 500; font-size: 13px">More…</button>
+      </div>
+    </section>
+  </aside>
+</main>
+</div>`;
+}
+function inPassage(vref, pref) {
+  const v = parseRef(vref)[0]; if (!v) return false;
+  return parseRef(pref).some((s) => s.b === v.b && (s.c1 < v.c1 || (s.c1 === v.c1 && (s.v1 == null || s.v1 <= v.v1))) && (s.c2 > v.c1 || (s.c2 === v.c1 && (s.v2 == null || s.v2 >= (v.v2 || v.v1)))));
+}
+function isMemoryVerse(vref, b, c, v) {
+  const m = parseRef(vref)[0]; if (!m || m.b !== b) return false;
+  if (c < m.c1 || c > m.c2) return false;
+  if (c === m.c1 && m.v1 != null && v < m.v1) return false;
+  if (c === m.c2 && m.v2 != null && v > m.v2) return false;
+  return true;
+}
+async function fillPassage(n) {
+  const el = $('#passage'); if (!el) return;
+  const d = DAYS[n - 1];
+  let ref = d.day.ref;
+  if (readerState.chapter) ref = parseRef(ref).map((s) => BOOKS[s.b][0] + ' ' + s.c1 + (s.c2 > s.c1 ? '-' + s.c2 : '')).join('; ');
+  try {
+    const segs = await getPassage(S.profile.translation, ref);
+    if (!$('#passage') || readerState.n !== n) return;
+    const sup = (v) => `<sup style="font-family: Inter, sans-serif; font-size: 11px; color: #A9530C; font-weight: 600; margin-right: 3px">${v}</sup>`;
+    const total = segs.reduce((a, s) => a + s.verses.length, 0);
+    const collapse = !readerState.all && !readerState.chapter && total > 8;
+    const segsB = parseRef(ref);
+    let html = '', shown = 0;
+    segs.forEach((s, si) => {
+      const b = segsB[si] ? segsB[si].b : null;
+      let lastC = null, para = [];
+      const flush = (mv) => { if (para.length) { html += mv ? `<p style="margin: 0; background: #FBEEE2; border-radius: 8px; padding: 6px 10px">${para.join(' ')} <span style="font-family: Inter, sans-serif; font-size: 12px; color: #8A440A; font-weight: 600">Memory verse</span></p>` : `<p style="margin: 0">${para.join(' ')}</p>`; para = []; } };
+      let gap = false;
+      s.verses.forEach((v, i) => {
+        if (v.c !== lastC) { flush(); html += `<h3 style="font-family: Outfit, sans-serif; font-size: 15px; font-weight: 600; color: #6B655D">${esc(BOOKS[b] ? (b === 18 ? "Psalm" : BOOKS[b][0]) : s.label)} ${v.c}</h3>`; lastC = v.c; }
+        const mv = b != null && isMemoryVerse(d.week.verse, b, v.c, v.v);
+        const idx = shown++;
+        if (collapse && idx >= 5 && !mv) { if (!gap) { flush(); html += '<p style="margin: 0; color: #9A938A">…</p>'; gap = true; } return; }
+        gap = false;
+        if (mv) { flush(); para.push(sup(v.v) + esc(v.text)); flush(true); return; }
+        para.push(sup(v.v) + esc(v.text));
+        if (para.length >= 3) flush();
+      });
+      flush();
+    });
+    el.innerHTML = html;
+    const sa = $('#showall');
+    if (sa) sa.innerHTML = (!readerState.chapter && total > 8) ? `<button type="button" data-act="showall" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1F1D1A">${readerState.all ? 'Show fewer verses' : 'Show all ' + total + ' verses'}</button>` : '';
+  } catch (e) { el.innerHTML = '<p style="margin: 0">This passage couldn’t be loaded. Check your connection, or open it in another version below.</p>'; }
+}
+function shareText(n) {
+  const d = DAYS[n - 1], r = dayRec(n), on = (k) => { const el = $(`[data-share="${k}"]`); return !el || el.checked; };
+  let t = `Remain · Day ${n}: ${pretty(d.day.ref)}\n`;
+  if (on('passage')) t += d.day.context + '\n';
+  if (on('answers')) QUESTIONS.forEach((q, i) => { if (r.answers[i].trim()) t += `\n${i + 1}. ${q}\n${r.answers[i].trim()}\n`; });
+  if (on('prayer') && r.prayer.trim()) t += `\nMy prayer:\n${r.prayer.trim()}\n`;
+  if (on('verse')) { const vt = verseCache[S.profile.translation + d.week.verse]; t += `\nMemory verse: ${pretty(d.week.verse)}${vt ? '\n“' + vt + '”' : ''}`; }
+  return t;
+}
+
+/* ---------- Week intro ---------- */
+function viewWeek(wi) {
+  wi = Math.min(Math.max(wi, 0), WEEKS.length - 1);
+  const w = WEEKS[wi], f = firstNOfWeek(wi), prev = WEEKS[wi - 1], next = WEEKS[wi + 1];
+  const fd = (() => { for (let i = 0; i < w.days.length; i++) { const x = dateOf(f + i); if (isFastDay(x)) return x; } return null; })();
+  const h = heroFor(w.id)[2] || heroFor(w.id)[0];
+  const box = (lab, ww, cur) => ww ? (cur
+    ? `<div style="background: #FBEEE2; border: 2px solid #E0B88E; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #8A440A; font-weight: 600">${lab}</span><span style="font-weight: 600">${esc(shortTitle(ww))}</span><span style="font-size: 14px; color: #3A2A1C">${esc(ww.summary ? ww.summary.text : ww.question)}</span></div>`
+    : `<a href="#week/${WEEKS.indexOf(ww)}" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit"><span style="font-size: 12px; color: #6B655D; font-weight: 600">${lab}</span><span style="font-weight: 600">${esc(shortTitle(ww))}</span><span style="font-size: 14px; color: #4A453F">${esc(ww.summary ? ww.summary.text : ww.question)}</span></a>`) : '';
+  const t = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;';
+  const rows = w.days.map((x, i) => {
+    const nn = f + i, dd = dateOf(nn), fast = isFastDay(dd), last = i === w.days.length - 1;
+    const tag = (x.kind === 'linked' ? 'Linked passage' : 'Main story') + (fast ? ' · Fast day' : '') + (last && dd.getDay() === 0 ? ' · Review' : '');
+    const style = fast ? t + 'background:#FBEEE2;color:#8A440A' : x.kind === 'linked' ? t + 'background:#E4ECF4;color:#2C4A66' : t + 'background:#F1EEE9;color:#4A453F';
+    return `<a href="#day/${nn}" class="rowlink" style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid #F1EEE9">
+          <span style="font-size: 13px; color: #6B655D; padding-top: 2px">${dShort(dd)}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline"><span style="font-weight: 600">${esc(pretty(x.ref))}</span><span style="${style}">${tag}</span></span><span style="font-size: 14px; color: #4A453F">${esc(x.context)}</span></div></a>`;
+  }).join('');
+  const lastD = dateOf(f + w.days.length - 1);
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.55">
+${topbar(1100, `<span style="font-size: 14px; color: #6B655D">${weekLabel(wi)} · ${dm(dateOf(f))}–${dm(lastD)}</span>`)}
+<section style="position: relative; overflow: hidden; background: #24405A; color: #F7F5F2">
+  <svg class="layer" viewBox="0 0 900 340" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="${esc(h.alt)}" style="position: absolute; inset: 0; width: 100%; height: 100%">${h.svg('wi' + wi)}</svg>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,22,28,.88) 0%, rgba(18,22,28,.55) 50%, rgba(18,22,28,0) 80%)"></div>
+  <div style="position: relative; max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 56px clamp(16px, 3vw, 40px) 64px; display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0C27A; font-weight: 600">This week's story</span>
+    <h1 style="font-size: clamp(30px, 5vw, 44px); font-weight: 600; line-height: 1.1; max-width: 620px">${esc(w.title)}</h1>
+    <p style="margin: 0; max-width: 560px; font-size: 18px; color: #E6E2DC">The big question: ${esc(w.question.charAt(0).toLowerCase() + w.question.slice(1))}</p>
+  </div>
+</section>
+
+<main style="max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 32px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 28px">
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="font-size: 20px; font-weight: 600">Where we are in the story</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px">${box('LAST WEEK', prev)}${box('THIS WEEK', w, true)}${box('NEXT WEEK', next)}</div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 2 1 520px; min-width: 0; ${card(4)}">
+      <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 10px">How the week flows</h2>
+      ${rows}
+    </section>
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+        <span style="${eyebrow('#E9A25C')}">Memory verse</span>
+        ${verseSpan(w.verse, 'margin: 0; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 1.55')}
+        <span style="font-size: 14px; color: #E9A25C; font-weight: 600">${esc(pretty(w.verse))}</span>
+      </section>
+      ${S.fasting.often !== 'off' ? `<section style="background: #FBEEE2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px">
+        <span style="${eyebrow('#8A440A')}">Fast${fd ? ' · ' + fmt(fd, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}</span>
+        <span style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600">${esc(w.fast.focus)}</span>
+        <span style="font-size: 14px; color: #3A2A1C">${esc(pretty(w.fast.refs))}. ${esc(w.fast.questions[0])}</span>
+      </section>` : ''}
+      <section style="${card(6, 22)}">
+        <h3 style="font-size: 16px; font-weight: 600">Look out for this</h3>
+        <span style="font-size: 14px; color: #4A453F">${esc(w.look)}</span>
+      </section>
+    </aside>
+  </div>
+
+  <a href="#day/${f}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">Start ${WEEKDAYS[dateOf(f).getDay()]}'s reading</a>
+</main>
+</div>`;
+}
+
+/* ---------- Reading plan ---------- */
+const planState = { month: null, open: null, q: '' };
+function viewPlan() {
+  const tn = todayN(), cw = weekOfN(curN());
+  const end = addDays(start(), TOTAL() - 1);
+  const months = []; for (let d = new Date(start().getFullYear(), start().getMonth(), 1); d <= end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d);
+  const curMonth = planState.month != null ? planState.month : Math.max(0, months.findIndex((m) => m.getMonth() === today().getMonth() && m.getFullYear() === today().getFullYear()));
+  if (planState.open == null) planState.open = cw;
+  const mStart = months[curMonth] || months[0], mEnd = new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0);
+  const q = planState.q.toLowerCase();
+  const chip = (s) => 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;' + (s === 'Done' ? 'background:#E3EFE6;color:#2F5F3E' : s === 'This week' ? 'background:#B85C0E;color:#FFFFFF' : 'background:#F1EEE9;color:#6B655D');
+  const dayStyle = (s) => 'display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:10px;text-decoration:none;' + (s === 'done' ? 'background:#F2F7F3;border:1px solid #D7E7DB' : s === 'today' ? 'background:#FBEEE2;border:2px solid #B85C0E' : 'background:#FBFAF8;border:1px solid #EDE8E1');
+  const weeks = WEEKS.map((w, wi) => ({ w, wi, f: firstNOfWeek(wi) })).filter(({ w, wi, f }) => {
+    if (q) return (w.title + ' ' + refsSummary(w) + ' ' + w.verse + ' ' + w.days.map((x) => x.ref + ' ' + x.context).join(' ')).toLowerCase().includes(q);
+    const a = dateOf(f), b = dateOf(f + w.days.length - 1);
+    return b >= mStart && a <= mEnd;
+  });
+  const monthLabel = (m, i) => (i === 0 || m.getMonth() === 0 || i === months.length - 1 ? fmt(m, { month: 'short', year: 'numeric' }) : fmt(m, { month: 'short' }));
+  const lastContent = dateOf(DAYS.length);
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
+${topbar(1100, `<label for="find" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; flex: 0 1 320px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B655D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="${SR}">Find a passage or theme</span><input id="find" type="search" value="${esc(planState.q)}" placeholder="Find a passage or theme" style="border: 0; background: transparent; outline-offset: 4px; font-size: 14px; width: 100%; color: #1F1D1A"></label>`)}
+<main style="max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${fmt(start(), { day: 'numeric', month: 'short', year: 'numeric' })} – ${fmt(end, { day: 'numeric', month: 'short', year: 'numeric' })} · ${TOTAL()} days</span>
+      <h1 style="font-size: 36px; font-weight: 600">Reading plan</h1>
+    </div>
+    <a href="#map" style="font-size: 14px; font-weight: 500">See it on the journey map</a>
+  </div>
+
+  <nav aria-label="Months" style="overflow-x: auto">
+    <div style="display: flex; gap: 6px; width: max-content">${months.map((m, i) => {
+      const past = new Date(m.getFullYear(), m.getMonth() + 1, 0) < today(), on = i === curMonth && !q;
+      return `<button type="button" data-act="month" data-i="${i}" aria-current="${on ? 'page' : 'false'}" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;cursor:pointer;${on ? 'border:0;background:#24211D;color:#F7F5F2;font-weight:600' : past ? 'border:0;background:#E3EFE6;color:#2F5F3E' : 'background:#FFFFFF;color:#4A453F;border:1px solid #E8E3DC'}">${monthLabel(m, i)}</button>`;
+    }).join('')}</div>
+  </nav>
+
+  <section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 8px ${isPhone() ? 16 : 24}px; display: flex; flex-direction: column">
+    ${weeks.length ? weeks.map(({ w, wi, f }) => {
+      const dn = w.days.filter((x, i) => isDone(f + i)).length;
+      const status = dn === w.days.length ? 'Done' : wi === cw ? 'This week' : 'Coming up';
+      const open = planState.open === wi || !!q;
+      const a = dateOf(f), b = dateOf(f + w.days.length - 1);
+      const dates = a.getMonth() === b.getMonth() ? a.getDate() + '–' + dm(b) : dm(a) + ' – ' + dm(b);
+      return `<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-bottom: 1px solid #F1EEE9">
+        ${isPhone() ? `<button type="button" data-act="openweek" data-wi="${wi}" aria-expanded="${open}" style="display: flex; flex-direction: column; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit; width: 100%">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%"><span style="font-size: 12px; color: #6B655D"><span style="font-weight: 600">${weekLabel(wi).toUpperCase()}</span> · ${dates}</span><span style="${chip(status)}">${status}</span></div>
+          <span style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.25">${esc(w.title)}</span>
+          <span style="font-size: 13px; color: #6B655D">${esc(refsSummary(w))} · Memory verse ${esc(pretty(w.verse))}</span>
+        </button>` : `<button type="button" data-act="openweek" data-wi="${wi}" aria-expanded="${open}" style="display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit">
+          <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D; font-weight: 600">${weekLabel(wi).toUpperCase()}</span><span style="font-size: 13px; color: #6B655D">${dates}</span></div>
+          <div style="display: flex; flex-direction: column; min-width: 0">
+            <span style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600">${esc(w.title)}</span>
+            <span style="font-size: 13px; color: #6B655D">${esc(refsSummary(w))} · Memory verse ${esc(pretty(w.verse))}</span>
+          </div>
+          <span style="${chip(status)}">${status}</span>
+        </button>`}
+        ${open ? `<div style="display: grid; grid-template-columns: ${isPhone() ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))'}; gap: 8px; padding-left: ${isPhone() ? 0 : 104}px">${w.days.map((x, i) => {
+          const nn = f + i, dd = dateOf(nn), s = isDone(nn) ? 'done' : nn === tn ? 'today' : '';
+          return `<a href="#day/${nn}" style="${dayStyle(s)}"><span style="font-size: 12px; color: #6B655D">${dShort(dd)}${isFastDay(dd) ? ' · Fast' : ''}${nn === tn ? ' · Today' : ''}</span><span style="font-weight: 600; color: #1F1D1A">${esc(pretty(x.ref))}</span><span style="font-size: 12px; color: #6B655D">${x.kind === 'linked' ? 'Linked passage' : 'Main story'}</span></a>`;
+        }).join('')}</div>
+        <a href="#week/${wi}" style="font-size: 13px; font-weight: 500; padding-left: ${isPhone() ? 0 : 104}px">Read the week intro</a>` : ''}
+      </div>`;
+    }).join('') : `<div style="padding: 22px 0; color: #6B655D">${q ? 'Nothing in the plan matches that yet.' : `The readings for this month are being written. So far the plan runs to ${fmt(lastContent, { day: 'numeric', month: 'long' })}.`}</div>`}
+  </section>
+  <span style="font-size: 13px; color: #6B655D">Later months are added in batches as the year goes on.</span>
+</main>
+</div>`;
+}
+
+/* ---------- Journal ---------- */
+const journalState = { filter: 'all', q: '', sel: null };
+function journalItems() {
+  const items = [];
+  journalEntries().forEach((n) => { const r = S.days[n], d = DAYS[n - 1]; items.push({ kind: 'Study', key: 'd' + n, n, date: dateOf(n), ref: pretty(d.day.ref), text: r.answers.join(' ') + ' ' + (r.prayer || ''), excerpt: (r.answers.find((a) => a.trim()) || r.prayer || '').trim(), prayerOnly: !r.answers.some((a) => a.trim()) }); });
+  Object.keys(S.fastNotes).forEach((k) => { const a = S.fastNotes[k]; if (!a.some((x) => x.trim())) return; const dd = parseIso(k), w = WEEKS[weekOfDate(dd)]; items.push({ kind: 'Fast', key: 'f' + k, fk: k, date: dd, ref: (w ? w.fast.focus : 'Fasting day'), text: a.join(' '), excerpt: a.find((x) => x.trim()).trim() }); });
+  return items.sort((a, b) => b.date - a.date);
+}
+function viewJournal() {
+  const q = journalState.q.toLowerCase();
+  const all = journalItems();
+  const items = all.filter((it) => (journalState.filter === 'all' || (journalState.filter === 'study' && it.kind === 'Study') || (journalState.filter === 'prayers' && it.kind === 'Study' && (S.days[it.n].prayer || '').trim()) || (journalState.filter === 'fast' && it.kind === 'Fast')) && (!q || (it.ref + ' ' + it.text).toLowerCase().includes(q)));
+  const sel = items.find((it) => it.key === journalState.sel) || items[0];
+  const it = (on) => 'display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;text-decoration:none;border:0;text-align:left;font:inherit;cursor:pointer;' + (on ? 'background:#FBEEE2' : 'background:transparent');
+  const fbtn = (k, l) => journalState.filter === k
+    ? `<button type="button" data-act="jfilter" data-k="${k}" aria-pressed="true" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #24211D; color: #F7F5F2; font-size: 14px; font-weight: 600">${l}</button>`
+    : `<button type="button" data-act="jfilter" data-k="${k}" aria-pressed="false" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${l}</button>`;
+  let detail = '';
+  if (sel && sel.kind === 'Study') {
+    const r = S.days[sel.n], d = DAYS[sel.n - 1];
+    detail = `<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; color: #6B655D">Day ${sel.n} · ${fmt(sel.date)} · ${d.day.kind === 'linked' ? 'Linked passage' : 'Main story'}</span>
+          <h2 style="font-size: 28px; font-weight: 600">${esc(sel.ref)}</h2>
+          <span style="font-size: 14px; color: #4A453F">${weekLabel(d.wi)} · ${esc(d.week.title)}</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="#day/${sel.n}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; text-decoration: none">Edit</a>
+          <button type="button" data-act="jshare" data-n="${sel.n}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Share</button>
+        </div>
+      </div>
+      ${QUESTIONS.map((qq, i) => r.answers[i].trim() ? `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #8A440A">${i + 1}. ${qq}</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.6; color: #2A2622; white-space: pre-wrap">${esc(r.answers[i].trim())}</p></div>` : '').join('')}
+      ${(r.prayer || '').trim() ? `<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: #FBEEE2"><span style="font-size: 13px; font-weight: 600; color: #8A440A">My prayer</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 1.6; color: #3A2A1C; white-space: pre-wrap">${esc(r.prayer.trim())}</p></div>` : ''}`;
+  } else if (sel) {
+    const w = WEEKS[weekOfDate(sel.date)], a = S.fastNotes[sel.fk];
+    detail = `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B655D">Fasting day · ${fmt(sel.date)}</span><h2 style="font-size: 28px; font-weight: 600">${esc(sel.ref)}</h2><span style="font-size: 14px; color: #4A453F">${esc(pretty(w.fast.refs))}</span></div>
+      ${w.fast.questions.map((qq, i) => (a[i] || '').trim() ? `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #8A440A">${i + 1}. ${esc(qq)}</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.6; color: #2A2622; white-space: pre-wrap">${esc(a[i].trim())}</p></div>` : '').join('')}`;
+  }
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
+${topbar(1240, `<button type="button" data-act="backup" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Back up journal</button>`)}
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${all.length} ${all.length === 1 ? 'entry' : 'entries'} · since ${dayMonth(start())}</span>
+      <h1 style="font-size: 36px; font-weight: 600">Journal</h1>
+    </div>
+    <label for="jsearch" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; flex: 0 1 360px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B655D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="${SR}">Search your journal</span><input id="jsearch" type="search" value="${esc(journalState.q)}" placeholder="Search your words, e.g. worry" style="border: 0; background: transparent; font-size: 14px; width: 100%; color: #1F1D1A"></label>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 8px">${fbtn('all', 'All')}${fbtn('study', 'Study answers')}${fbtn('prayers', 'Prayers')}${fbtn('reviews', 'Sunday reviews')}${fbtn('fast', 'Fasting days')}</div>
+
+  ${items.length ? `<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 8px; display: flex; flex-direction: column">
+      ${items.map((e) => `<button type="button" data-act="jsel" data-k="${e.key}" style="${it(sel && e.key === sel.key)}">
+          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #6B655D"><span>${fmt(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${e.kind}</span></span>
+          <span style="font-weight: 600; color: #1F1D1A">${esc(e.ref)}</span>
+          <span style="font-size: 14px; color: #4A453F">${esc(e.excerpt.slice(0, 110))}${e.excerpt.length > 110 ? '…' : ''}</span>
+        </button>`).join('')}
+    </section>
+    <article style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px">${detail}</article>
+  </div>` : `<section style="${card(10)}"><span style="font-weight: 600">${q ? 'Nothing matches that search.' : journalState.filter === 'reviews' ? 'No Sunday reviews yet.' : journalState.filter === 'fast' ? 'No fasting-day notes yet.' : 'Your journal is empty for now.'}</span><span style="color: #6B655D">${q ? 'Try another word.' : journalState.filter === 'reviews' ? 'Your weekly reviews will appear here.' : 'Answers and prayers you write appear here.'}</span>${q ? '' : `<a href="#day/${curN()}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none">Open today's study</a>`}</section>`}
+</main>
+</div>`;
+}
+
+/* ---------- Prayer list ---------- */
+let answering = null;
+function viewPrayers(tab) {
+  const open = S.prayers.filter((p) => !p.answered), answered = S.prayers.filter((p) => p.answered);
+  const t = iso(today()), ans = tab === 'answered';
+  const done = 'min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#B85C0E;color:#FFFFFF;font-size:13px;font-weight:600';
+  const todo = 'min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #D9D2C8;background:#FFFFFF;color:#1F1D1A;font-size:13px';
+  const meta = (p) => { const c = (p.prayed || []).length; return 'Since ' + dm(parseIso(p.created)) + ' · prayed ' + (c === 0 ? 'not yet' : c === 1 ? 'once' : c + ' times') + (p.verse ? ' · ' + pretty(p.verse) : ''); };
+  const tabA = (href, label, on, green) => on
+    ? `<a href="${href}" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600">${label}</a>`
+    : `<a href="${href}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; ${green ? 'color: #2F5F3E; border: 1px solid #CFE2D4; background: #F2F7F3' : 'color: #1F1D1A; border: 1px solid #E8E3DC; background: #FFFFFF'}; text-decoration: none; font-weight: 600">${label}</a>`;
+  const list = ans ? answered : open;
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
+${topbar(1100, `<div style="display: flex; gap: 6px">${tabA('#prayers', 'Open · ' + open.length, !ans)}${tabA('#prayers/answered', 'Answered · ' + answered.length, ans, true)}</div>`)}
+<main style="max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 22px">
+  <h1 style="font-size: 36px; font-weight: 600">${ans ? 'Answered prayers' : 'Prayer list'}</h1>
+
+  ${ans ? '' : `<form id="addprayer" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="font-size: 18px; font-weight: 600">Add a request</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px">
+      <label for="pr" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; grid-column: 1 / -1">What would you like to pray for?<input id="pr" type="text" required placeholder="e.g. Strength for my sister's exams" style="min-height: 48px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>
+      <label for="pfor" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">For<select id="pfor" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A">${['Me', 'Family', 'Friends', 'Church', 'Work', 'The world'].map((x) => `<option>${x}</option>`).join('')}</select></label>
+      <label for="pverse" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">A verse to pray with (optional)<input id="pverse" type="text" placeholder="e.g. Philippians 4:6–7" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>
+    </div>
+    <button type="submit" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Add to my list</button>
+  </form>`}
+
+  ${list.length ? `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 8px 22px; display: flex; flex-direction: column">
+    ${list.map((p) => { const pt = (p.prayed || []).includes(t);
+      return `<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid #F1EEE9">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline"><span style="font-weight: 600">${esc(p.text)}</span><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #F1EEE9; color: #4A453F">${esc(p.for)}</span></span>
+          <span style="font-size: 13px; color: #6B655D">${esc(meta(p))}</span>
+          ${p.answered ? `<span style="font-size: 14px; color: #2F5F3E; margin-top: 4px"><b>Answered ${dm(parseIso(p.answered.date))}:</b> ${esc(p.answered.note)}</span>` : ''}
+        </div>
+        ${p.answered ? `<button type="button" data-act="unanswer" data-id="${p.id}" style="${todo}">Move back to open</button>`
+          : `<button type="button" data-act="prayedfor" data-id="${p.id}" style="${pt ? done : todo}">${pt ? '✓ Prayed today' : 'Prayed today'}</button>
+        <button type="button" data-act="answerform" data-id="${p.id}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #CFE2D4; background: #F2F7F3; color: #2F5F3E; font-size: 13px; font-weight: 600">Mark answered</button>`}
+        ${answering === p.id ? `<div style="flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px; background: #F2F7F3; border: 1px solid #CFE2D4">
+          <label for="an" style="font-weight: 600; color: #2F5F3E">What happened?</label>
+          <textarea id="an" placeholder="Write how God answered…" style="min-height: 76px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #CFE2D4; border-radius: 12px; background: #FFFFFF; font-size: 15px; color: #1F1D1A"></textarea>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" data-act="answer" data-id="${p.id}" style="min-height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #4F8A63; color: #FFFFFF; font-size: 13px; font-weight: 600">Save as answered</button><button type="button" data-act="answercancel" style="${todo}">Cancel</button><button type="button" data-act="delprayer" data-id="${p.id}" style="${todo}; margin-left: auto">Remove request</button></div>
+        </div>` : ''}
+      </div>`; }).join('')}
+  </section>` : `<section style="${card(6, 22)}"><span style="font-weight: 600">${ans ? 'No answered prayers yet.' : 'No open requests yet.'}</span><span style="font-size: 14px; color: #6B655D">${ans ? 'When God answers, mark the request answered and write what happened. This list becomes a record of His faithfulness.' : 'Add the people and situations you want to pray for.'}</span></section>`}
+
+  ${ans ? '' : `<section style="background: #F2F7F3; border: 1px solid #CFE2D4; border-radius: 18px; padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 300px; min-width: 0">
+      <span style="font-weight: 600; color: #2F5F3E">When God answers, write it down</span>
+      <span style="font-size: 14px; color: #3A4A3E">Marking a prayer answered asks what happened, then moves it to your Answered list.</span>
+    </div>
+    <a href="#prayers/answered" style="font-size: 14px; font-weight: 600; color: #2F5F3E">See answered prayers</a>
+  </section>`}
+</main>
+</div>`;
+}
+
+/* ---------- Memory verse practice ---------- */
+const vp = { wi: null, mode: 0, level: 0, typed: 0, slips: 0, built: [], list: false, wrong: null };
+const verseCache = {};
+async function verseText(ref) { const k = S.profile.translation + ref; if (!verseCache[k]) verseCache[k] = (await getVerseText(S.profile.translation, ref).catch(() => '')).replace(/^[“"‘']+|[”"’']+$/g, ''); return verseCache[k]; }
+function viewVerse(wi, sub) {
+  const reachedMax = weekOfN(curN());
+  if (wi == null || isNaN(wi)) wi = reachedMax;
+  wi = Math.min(Math.max(wi, 0), WEEKS.length - 1);
+  if (vp.wi !== wi) { Object.assign(vp, { wi, level: 0, typed: 0, slips: 0, built: [], wrong: null }); }
+  vp.list = sub === 'list';
+  const w = WEEKS[wi];
+  const tab = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
+  const coll = WEEKS.slice(0, reachedMax + 1).map((x, i) => i).filter((i) => i !== wi);
+  const nextUp = coll.length ? WEEKS[coll[coll.length - 1]] : null;
+  return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center">
+<div style="width: min(100%, 520px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="#home" aria-label="Close practice" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <span style="font-size: 13px; color: #6B655D">${weekLabel(wi)} verse · 3 min</span>
+    <span style="width: 44px"></span>
+  </div>
+
+  ${vp.list ? '' : `<div role="tablist" aria-label="Practice type" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #EDE8E1">${['Fade words', 'First letters', 'Put in order'].map((l, i) => `<button type="button" role="tab" aria-selected="${vp.mode === i}" data-act="vmode" data-i="${i}" style="${tab(vp.mode === i)}">${l}</button>`).join('')}</div>`}
+
+  <section id="practice" style="flex: 1; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+    ${vp.list ? `<span style="font-size: 13px; font-weight: 600; color: #A9530C">Your collection · ${reachedMax + 1} of ${WEEKS.length}</span>
+      <div style="display: flex; flex-direction: column; gap: 8px">${WEEKS.slice(0, reachedMax + 1).map((x, i) => `<a href="#verse/${i}" style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid ${i === wi ? '#E0B88E' : '#EDE8E1'}; background: ${i === wi ? '#FBEEE2' : '#FBFAF8'}; text-decoration: none; color: #1F1D1A"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">${esc(pretty(x.verse))}</span><span style="font-size: 12px; color: #6B655D">${weekLabel(i)} · ${esc(shortTitle(x))}</span></span>${S.learned[x.id] ? '<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E">Learned</span>' : ''}</a>`).join('')}</div>`
+    : `<span style="font-size: 13px; font-weight: 600; color: #A9530C">${esc(pretty(w.verse))}</span><div id="vbody" style="display: flex; flex-direction: column; gap: 16px; flex: 1">Loading…</div>`}
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #FBEEE2">
+    <span style="font-size: 13px; color: #3A2A1C"><strong style="color: #8A440A">Practise as often as you like.</strong> ${nextUp ? `Next up: ${esc(pretty(nextUp.verse))} from your collection.` : 'Each week adds a new verse to your collection.'}</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <a href="${vp.list ? '#verse/' + wi : nextUp ? '#verse/' + WEEKS.indexOf(nextUp) : '#verse/' + wi}" data-act="${vp.list || !nextUp ? 'vagain' : ''}" style="min-height: 44px; border-radius: 10px; border: 1px solid #E0C3A6; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">${vp.list ? 'Back to practice' : nextUp ? 'Practise ' + esc(pretty(nextUp.verse)) : 'Practise again'}</a>
+      <a href="#verse/${wi}/list" style="min-height: 44px; border-radius: 10px; border: 1px solid #E0C3A6; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Choose any verse</a>
+    </div>
+  </div>
+</div></div>`;
+}
+async function fillPractice() {
+  const el = $('#vbody'); if (!el) return;
+  const w = WEEKS[vp.wi], text = await verseText(w.verse);
+  if (!$('#vbody')) return;
+  if (!text) { el.textContent = 'This verse couldn’t be loaded.'; return; }
+  const words = text.split(/\s+/);
+  if (vp.mode === 0) {
+    const order = words.map((_, i) => i).sort((a, b) => ((a * 37) % 11) - ((b * 37) % 11) || a - b);
+    const hidden = new Set(order.slice(0, Math.round(words.length * [0, .25, .5, .75, 1][vp.level])));
+    const hints = ['Read it aloud two or three times.', 'A few words are hidden. Say the whole verse.', 'Half the words are gone. Keep going.', 'Only a few words left to lean on.', 'Say it all from memory, then tap Show all to check.'];
+    el.innerHTML = `<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px 6px; font-family: Literata, Georgia, serif; font-size: 21px; line-height: 1.5">${words.map((x, i) => hidden.has(i) ? `<span style="display:inline-block;min-width:${(x.length * 0.55).toFixed(2)}em;border-bottom:2px solid #D9A066;color:transparent;background:#FBF3E8;border-radius:4px 4px 0 0">${esc(x.replace(/[a-z]/gi, ' '))}</span>` : `<span>${esc(x)}</span>`).join('')}</p>
+        <span style="font-size: 13px; color: #6B655D">${hints[vp.level]}</span>
+        <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden; margin-top: auto"><div style="height:100%;background:#C9650F;width:${vp.level * 25}%"></div></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button type="button" data-act="vshow" style="min-height: 48px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 15px; color: #1F1D1A">Show all</button>
+          <button type="button" data-act="vhide" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">${vp.level === 4 ? 'I said it' : 'Hide more words'}</button>
+        </div>`;
+  } else if (vp.mode === 1) {
+    const doneAll = vp.typed >= words.length;
+    el.innerHTML = `<span style="font-size: 14px; color: #3A3530">Type the first letter of each word.</span>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-family: Literata, Georgia, serif; font-size: 20px; line-height: 1.5">${words.map((x, i) => i < vp.typed ? `<span style="color:#2F5F3E">${esc(x)}</span>` : `<span style="color:#B8B1A7">${esc(firstLetter(x))}…</span>`).join('')}</p>
+        ${doneAll ? `<span style="font-weight: 600; color: #2F5F3E; margin-top: auto">✓ Well done. You typed the whole verse${vp.slips ? ' with ' + vp.slips + (vp.slips === 1 ? ' slip' : ' slips') : ' without a slip'}.</span><button type="button" data-act="vreset" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Practise again</button>`
+        : `<label for="firstLetters" style="font-weight: 600; margin-top: auto">Next letter</label>
+        <input id="firstLetters" type="text" inputmode="text" autocomplete="off" autocapitalize="none" maxlength="1" placeholder="${esc(firstLetter(words[vp.typed]).toLowerCase())}" style="min-height: 52px; padding: 0 16px; border: 2px solid ${vp.wrong ? '#C2410C' : '#B85C0E'}; border-radius: 12px; font-size: 22px; text-align: center; color: #1F1D1A">
+        <span style="font-size: 13px; color: #6B655D">${vp.typed} of ${words.length} words${vp.slips ? ' · ' + vp.slips + (vp.slips === 1 ? ' slip, corrected' : ' slips, corrected') : ''}</span>`}`;
+    const inp = $('#firstLetters'); if (inp && !isPhone()) inp.focus();
+  } else {
+    const parts = phrases(text);
+    const left = parts.map((p, i) => i).filter((i) => !vp.built.includes(i)).sort((a, b) => ((a * 7) % 5) - ((b * 7) % 5) || b - a);
+    el.innerHTML = `<span style="font-size: 14px; color: #3A3530">Tap the phrases in the right order.</span>
+        <div style="min-height: 120px; border: 2px dashed #E1DBD2; border-radius: 14px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start">${vp.built.map((i) => `<span style="font-family: Literata, Georgia, serif; font-size: 16px; padding: 8px 12px; border-radius: 10px; background: #E3EFE6; color: #2F5F3E">${esc(parts[i])}</span>`).join('')}</div>
+        ${left.length ? `<div style="display: flex; flex-wrap: wrap; gap: 8px">${left.map((i) => `<button type="button" data-act="piece" data-i="${i}" class="${vp.wrong === i ? 'shake' : ''}" style="font-family: Literata, Georgia, serif; font-size: 16px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid ${vp.wrong === i ? '#C2410C' : '#D9D2C8'}; background: #FFFFFF; color: #1F1D1A">${esc(parts[i])}</button>`).join('')}</div>`
+        : `<span style="font-weight: 600; color: #2F5F3E">✓ That's the verse. Well done.</span><button type="button" data-act="vreset" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Practise again</button>`}`;
+  }
+}
+const firstLetter = (w) => (w.match(/[A-Za-z0-9]/) || [w[0]])[0];
+function phrases(text) {
+  const p = text.split(/(?<=[,;:.!?”])\s+/).filter(Boolean);
+  if (p.length >= 3) return p;
+  const w = text.split(/\s+/), out = [];
+  for (let i = 0; i < w.length; i += 4) out.push(w.slice(i, i + 4).join(' '));
+  return out;
+}
+
+/* ---------- Settings ---------- */
+function viewSettings() {
+  const f = S.fasting, p = S.profile, r = S.reminders;
+  const chip = (on) => 'min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;cursor:pointer;' + (on ? 'border:2px solid #B85C0E;background:#B85C0E;color:#FFFFFF;font-weight:600' : 'border:1px solid #E0C3A6;background:#FFFFFF;color:#3A2A1C');
+  const often = [['weekly', 'Every week'], ['monthly', 'First of each month'], ['biweekly', 'Every two weeks'], ['off', 'No fasting for now']];
+  const nf = nextFastFrom(today());
+  const summary = f.often === 'off' ? 'Fasting is off. Your plan still shows each week’s focus prayer, and you can turn fasting back on any time.'
+    : `You’ll fast ${f.often === 'weekly' ? 'every ' + WEEKDAYS[f.day] : f.often === 'monthly' ? 'on the first ' + WEEKDAYS[f.day] + ' of each month' : 'every other ' + WEEKDAYS[f.day]}, ${fmtTime(f.start)} to ${fmtTime(f.end)}.${nf ? ' The next one is ' + fmt(nf, { weekday: 'long', day: 'numeric', month: 'long' }) + '.' : ''}`;
+  const inp = 'min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A; font-weight: 400';
+  const lab = 'display: flex; flex-direction: column; gap: 6px; font-weight: 600';
+  const outsideVal = (p.outsideSite || 'gw') + ':' + p.outside;
+  const outsideOpts = [['gw:NIV', 'NIV on Bible Gateway'], ['gw:ESV', 'ESV on Bible Gateway'], ['yv:NIV', 'NIV on YouVersion']];
+  if (!outsideOpts.some((o) => o[0] === outsideVal)) outsideOpts.push([outsideVal, p.outside + ' on ' + (p.outsideSite === 'yv' ? 'YouVersion' : 'Bible Gateway')]);
+  const theme = (k, l) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-act="theme" data-v="${k}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; ${p.theme === k ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 14px">${l}</button>`;
+  return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1000px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    <span style="font-size: 13px; color: #6B655D">Changes save automatically</span>
+  </div>
+</header>
+<main style="max-width: 1000px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 22px">
+  <h1 style="font-size: 36px; font-weight: 600">Settings</h1>
+
+  <section style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="font-size: 20px; font-weight: 600">Fasting</h2>
+      <span style="font-size: 14px; color: #6B4A2C">Choose the day and pattern that suit your work and health. Your plan, reminders and home page follow it.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span id="dayLabel" style="font-weight: 600">Fasting day</span>
+      <div role="radiogroup" aria-labelledby="dayLabel" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.day === d}" data-act="fday" data-v="${d}" style="${chip(f.day === d)};padding:0 4px">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span id="oftenLabel" style="font-weight: 600">How often</span>
+      <div role="radiogroup" aria-labelledby="oftenLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${often.map(([k, l]) => `<button type="button" role="radio" aria-checked="${f.often === k}" data-act="foften" data-v="${k}" style="${chip(f.often === k)}">${l}</button>`).join('')}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px">
+      <label for="fStart" style="${lab}">Start<input id="fStart" type="time" data-set="fasting.start" value="${f.start}" style="min-height: 44px; padding: 0 12px; border: 1px solid #E0C3A6; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A"></label>
+      <label for="fEnd" style="${lab}">End<input id="fEnd" type="time" data-set="fasting.end" value="${f.end}" style="min-height: 44px; padding: 0 12px; border: 1px solid #E0C3A6; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A"></label>
+      <label for="fType" style="${lab}">Type of fast<select id="fType" data-set="fasting.type" style="min-height: 44px; padding: 0 12px; border: 1px solid #E0C3A6; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A">${['Water only', 'One simple meal', 'Non-food fast (social media, TV)'].map((x) => `<option ${f.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+    </div>
+    <div style="padding: 14px 16px; border-radius: 12px; background: #FFFFFF; font-size: 14px; color: #3A2A1C">${summary}</div>
+    <span style="font-size: 13px; color: #6B4A2C">If you have a medical condition, take medication with food or are pregnant, speak to a health professional first, or choose a non-food fast.</span>
+  </section>
+
+  <section id="reminders" style="${card(16)}; scroll-margin-top: 16px">
+    <h2 style="font-size: 20px; font-weight: 600">Reminders</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
+      <label for="rMorning" style="${lab}">Morning reading<input id="rMorning" type="time" data-set="reminders.morning" value="${r.morning}" style="${inp}"></label>
+      <label for="rMidday" style="${lab}">Midday check-in<input id="rMidday" type="time" data-set="reminders.midday" value="${r.midday}" style="${inp}"></label>
+      <label for="rEvening" style="${lab}">Evening reflection<input id="rEvening" type="time" data-set="reminders.evening" value="${r.evening}" style="${inp}"></label>
+    </div>
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
+  </section>
+
+  <section style="${card(16)}">
+    <h2 style="font-size: 20px; font-weight: 600">Reading</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
+      <label for="sVersion" style="${lab}">Bible in the app<select id="sVersion" data-set="profile.translation" style="${inp}; background: #FFFFFF">${VERSIONS.map(([k, l]) => `<option value="${k}" ${p.translation === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label for="sOutside" style="${lab}">Version to open outside<select id="sOutside" data-act="outsidepick" style="${inp}; background: #FFFFFF">${outsideOpts.map(([k, l]) => `<option value="${k}" ${outsideVal === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label for="sSize" style="${lab}">Text size<input id="sSize" type="range" min="14" max="24" value="${p.textSize}" data-act="textsize" style="min-height: 44px; accent-color: #B85C0E"></label>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span id="themeLabel" style="font-weight: 600">Appearance</span>
+      <div role="radiogroup" aria-labelledby="themeLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${theme('light', 'Light')}${theme('dark', 'Dark')}${theme('night', 'Dark before 6 AM')}</div>
+    </div>
+  </section>
+
+  <section style="${card(16)}">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="font-size: 20px; font-weight: 600">Your journal backup</h2>
+      <span style="font-size: 14px; color: #6B655D">Your answers and prayers are saved on this device. Keep a copy so nothing is lost.</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <button type="button" data-act="backup" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Download backup now</button>
+      <label for="restore" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; cursor: pointer">Restore from a backup<input type="file" id="restore" accept="application/json,.json" style="${SR}"></label>
+      <span style="font-size: 13px; color: #6B655D">${S.lastBackup ? 'Last backup: ' + fmt(parseIso(S.lastBackup)) : 'No backup yet'}</span>
+    </div>
+    <label for="bEvery" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600">Remind me to back up<select id="bEvery" data-set="backupEvery" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A">${['Every Sunday', 'Every month', 'Never'].map((x) => `<option ${S.backupEvery === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
+      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">Sign in to keep one journal on all your devices.</span></span>
+      <button type="button" data-act="sync" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Turn on sync</button>
+    </div>
+  </section>
+
+  <section style="${card(14)}">
+    <h2 style="font-size: 20px; font-weight: 600">Profile and plan</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
+      <label for="pName" style="${lab}">Your name<input id="pName" type="text" data-set="profile.name" value="${esc(p.name)}" style="${inp}"></label>
+      <label for="pStart" style="${lab}">Plan started<input id="pStart" type="date" data-set="profile.startDate" value="${p.startDate}" style="${inp}"></label>
+    </div>
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="together" ${p.together ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Show "Studying together" with friends</label>
+  </section>
+</main>
+</div>`;
+}
+
+/* ---------- First-time setup ---------- */
+let setupStep = 1;
+function viewSetup() {
+  const p = S.profile, f = S.fasting, r = S.reminders, t = today();
+  const total = 5;
+  const bars = Array.from({ length: total }, (_, i) => `<span style="width: 22px; height: 6px; border-radius: 3px; background: ${i + 1 < setupStep ? '#4F8A63' : i + 1 === setupStep ? '#B85C0E' : '#E1DBD2'}"></span>`).join('');
+  const names = ['Welcome', 'Start date', 'Fasting', 'Reminder times', 'Your goal'];
+  const coming = names.map((nm, i) => [i + 1, nm]).filter(([i]) => i > setupStep);
+  const already = [];
+  if (setupStep > 1 && p.name) already.push('your name (' + esc(p.name) + ')');
+  if (setupStep > 2) already.push('start date (' + fmt(start(), { weekday: 'long', day: 'numeric', month: 'long' }) + ')');
+  if (setupStep > 3) already.push(f.often === 'off' ? 'no fasting for now' : 'fasting on ' + WEEKDAYS[f.day] + 's');
+  if (setupStep > 4) already.push('reminder times');
+  const pick = (on) => `min-height: 52px; border-radius: 12px; ${on ? 'border: 2px solid #B85C0E; background: #B85C0E; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 15px`;
+  const opt = (act, v, title, sub, on) => `<button type="button" data-act="${act}" data-v="${v}" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; ${on ? 'border: 2px solid #B85C0E; background: #FFFBF6' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; cursor: pointer; text-align: left; font: inherit; color: #1F1D1A">
+        <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; margin-top: 2px; border-radius: 50%; box-sizing: border-box; ${on ? 'border: 6px solid #B85C0E' : 'border: 2px solid #B8B1A7'}"></span>
+        <span style="display: flex; flex-direction: column"><span style="font-weight: 600">${title}</span><span style="font-size: 13px; color: #6B655D">${sub}</span></span></button>`;
+  let head = '', body = '';
+  if (setupStep === 1) {
+    head = ['Welcome to Remain', 'A year-long walk through the whole Bible as one connected story, with daily questions, prayer and memory verses.'];
+    body = `<label for="oname" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">What should we call you?<input id="oname" type="text" data-set="profile.name" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name" style="min-height: 52px; padding: 0 16px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 400; color: #1F1D1A"></label>`;
+  } else if (setupStep === 2) {
+    const nextMon = addDays(t, ((8 - t.getDay()) % 7) || 7), jan1 = new Date(t.getFullYear() + (t.getMonth() === 0 && t.getDate() === 1 ? 0 : 1), 0, 1);
+    const opts = [[iso(t), 'Today', fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })], [iso(nextMon), 'Next Monday', fmt(nextMon, { day: 'numeric', month: 'long' })], [iso(jan1), '1 January', 'Start the year with it · ' + jan1.getFullYear()]];
+    const custom = !opts.some((o) => o[0] === p.startDate);
+    head = ['When would you like to start?', 'Day 1 is the day you choose. You can change it any time in Settings.'];
+    body = `<div style="display: flex; flex-direction: column; gap: 10px">${opts.map(([v, l, s]) => opt('pickstart', v, l, s, p.startDate === v)).join('')}
+      <label for="ostart" style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; ${custom ? 'border: 2px solid #B85C0E; background: #FFFBF6' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; font-weight: 600">Pick a date<input id="ostart" type="date" data-set="profile.startDate" value="${p.startDate}" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label></div>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500"><input type="checkbox" data-act="warmup" ${p.warmup ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Begin with a 3-week warm-up in the Gospel of John</label>`;
+  } else if (setupStep === 3) {
+    head = ['Would you like a weekly fasting day?', 'Pick a day that fits your work. You can change it any time in Settings.'];
+    body = `<div role="radiogroup" aria-label="Fasting day" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.often !== 'off' && f.day === d}" data-act="fday" data-v="${d}" style="${pick(f.often !== 'off' && f.day === d)}">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}<button type="button" role="radio" aria-checked="${f.often === 'off'}" data-act="foften" data-v="off" style="${pick(f.often === 'off')}; font-size: 13px">Not now</button></div>
+      ${f.often === 'off' ? '' : `<label for="oOften" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">How often
+        <select id="oOften" data-set="fasting.often" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 400; color: #1F1D1A">${[['weekly', 'Every week'], ['monthly', 'First of each month'], ['biweekly', 'Every two weeks']].map(([k, l]) => `<option value="${k}" ${f.often === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}`;
+  } else if (setupStep === 4) {
+    head = ['When should we remind you?', 'A gentle nudge to read, check in at midday and reflect in the evening.'];
+    const ti = (id, key, l) => `<label for="${id}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">${l}<input id="${id}" type="time" data-set="reminders.${key}" value="${r[key]}" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>`;
+    body = `<div style="display: flex; flex-direction: column; gap: 12px">${ti('oMorning', 'morning', 'Morning reading')}${ti('oMidday', 'midday', 'Midday check-in')}${ti('oEvening', 'evening', 'Evening reflection')}</div>`;
+  } else {
+    head = ['A goal for your first 90 days', 'Something to aim for. Missing a day never breaks it: you just pick up where you left off.'];
+    const goals = [['daily', 'Read every day', 'One reading a day for 90 days'], ['five', 'Five days a week', 'Room for busy days, still steady'], ['verses', 'Learn every memory verse', 'One new verse a week, all kept fresh']];
+    body = `<div style="display: flex; flex-direction: column; gap: 10px">${goals.map(([k, l, s]) => opt('pickgoal', k, l, s, S.goal === k)).join('')}</div>`;
+  }
+  return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center">
+<div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 22px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    ${setupStep > 1 ? `<button type="button" aria-label="Back" data-act="setupback" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1D1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>` : `<span style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: #B85C0E; display: grid; place-items: center">${LOGO(27)}</span>`}
+    <div aria-label="Step ${setupStep} of ${total}" style="display: flex; gap: 6px">${bars}</div>
+    ${setupStep > 1 ? '<button type="button" data-act="setupnext" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #6B655D; font-size: 14px">Skip</button>' : '<span style="width: 44px"></span>'}
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="${eyebrow('#A9530C')}">Step ${setupStep} of ${total} · ${names[setupStep - 1]}</span>
+    <h1 style="font-size: 28px; font-weight: 600; line-height: 1.2">${head[0]}</h1>
+    <p style="margin: 0; color: #3A3530; font-size: 15px">${head[1]}</p>
+  </div>
+  ${body}
+  ${coming.length ? `<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E8E3DC">
+    <span style="font-weight: 600">Coming next</span>
+    <span style="font-size: 13px; color: #6B655D">${coming.map(([i, nm]) => i + '. ' + nm).join(' · ')}</span>
+  </div>` : ''}
+  ${already.length ? `<span style="font-size: 12px; color: #6B655D">Already done: ${already.join(', ')}.</span>` : ''}
+  <button type="button" data-act="setupnext" style="margin-top: auto; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 16px">${setupStep === total ? 'Open Remain' : 'Continue'}</button>
+</div></div>`;
+}
+
+/* ---------- screens for later stages ---------- */
+function viewSoon(title, text, icon) {
+  return page(`${topbar(1000)}
+<main style="max-width: 1000px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 22px">
+  <h1 style="font-size: 36px; font-weight: 600">${title}</h1>
+  <section style="${card(10)}"><span style="width: 48px; height: 48px; border-radius: 12px; background: #FBEEE2; color: #8A440A; display: grid; place-items: center">${ico(icon, 24)}</span><span style="font-weight: 600">${text}</span><span style="font-size: 14px; color: #6B655D">This screen is designed and is being built next.</span><a href="#home" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none">Back to today</a></section>
+</main>`);
+}
+
+/* ---------- celebration ---------- */
+function celebrate(n) {
+  const d = DAYS[n - 1], w = d.week, f = firstNOfWeek(d.wi);
+  const weekDone = w.days.every((x, i) => isDone(f + i));
+  if (!weekDone || S.celebrated[w.id]) return;
+  S.celebrated[w.id] = iso(today()); save(true);
+  const next = WEEKS[d.wi + 1];
+  const lastOfMs = !next || next.milestone !== w.milestone;
+  const mi = milestoneIndex(w.milestone);
+  const daysIn = lastOfMs ? milestoneDays(w.milestone) : DAYS.filter((x) => x.wi === d.wi);
+  const chapters = new Set(); daysIn.forEach((x) => parseRef(x.day.ref).forEach((s) => { for (let c = s.c1; c <= s.c2; c++) chapters.add(s.b + ':' + c); }));
+  const colors = ['#F0B878', '#E07B5F', '#8FB59A', '#7FA3C9', '#D8C46A', '#F7F5F2'];
+  const pieces = Array.from({ length: 40 }, (_, i) => { const wd = 6 + (i % 3) * 3, ht = i % 2 ? wd : wd * 1.8; return `<span class="confetti-piece" style="position:absolute;top:0;left:${(i * 37 + 11) % 100}%;width:${wd}px;height:${ht}px;border-radius:${i % 4 === 0 ? '50%' : '2px'};background:${colors[i % 6]};animation:fall ${2.6 + ((i * 29) % 18) / 10}s ${((i * 53) % 25) / 10}s ease-in 2 both"></span>`; }).join('');
+  const o = document.createElement('div');
+  o.id = 'celebrate';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 50; background: #24211D; overflow: auto');
+  const nextMs = MILESTONES[mi + 1];
+  o.innerHTML = `<div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden">${pieces}</div>
+  <div role="dialog" aria-modal="true" aria-labelledby="celebTitle" style="position: relative; z-index: 2; min-height: 100%; max-width: 440px; margin: 0 auto; box-sizing: border-box; padding: 56px 24px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #F7F5F2; font-size: 14px; line-height: 1.5">
+    <div class="pop" style="width: 112px; height: 112px; border-radius: 50%; background: #F0B878; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(240,184,120,.18), 0 0 0 22px rgba(240,184,120,.08)">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3B2A1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+    </div>
+    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #F0B878; font-weight: 600">${lastOfMs ? 'Milestone ' + (mi + 1) + ' of ' + MILESTONES.length + ' reached' : weekLabel(d.wi) + ' complete'}</span>
+    <h1 id="celebTitle" style="font-size: 34px; font-weight: 700; line-height: 1.1">${esc(lastOfMs ? w.milestone : shortTitle(w))}</h1>
+    <p style="margin: 0; font-size: 16px; color: #E6DED3; max-width: 320px">Well done${S.profile.name ? ', ' + esc(S.profile.name) : ''}. You've read ${esc(lastOfMs ? MILESTONES[mi][1].split(' · ').pop() : refsSummary(w))}${lastOfMs ? '' : ' this week'}.</p>
+    <div style="width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; padding: 12px 6px; border-radius: 12px; background: #322E29"><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 700">${chapters.size}</span><span style="font-size: 11px; color: #CFC8BE">${chapters.size === 1 ? 'chapter' : 'chapters'}</span></div>
+      <div style="display: flex; flex-direction: column; padding: 12px 6px; border-radius: 12px; background: #322E29"><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 700">${verseLearnedCount()}</span><span style="font-size: 11px; color: #CFC8BE">verses learned</span></div>
+      <div style="display: flex; flex-direction: column; padding: 12px 6px; border-radius: 12px; background: #322E29"><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 700">${fastsKeptCount()}</span><span style="font-size: 11px; color: #CFC8BE">fasts kept</span></div>
+    </div>
+    <div style="width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: #3B2A1E; text-align: left; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: #F0B878">What it showed you about God</span>
+      <span style="font-size: 14px; color: #F3E9DC">${esc(w.summary ? w.summary.text : w.question)}</span>
+    </div>
+    <p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 15px; color: #E6DED3">“He who began a good work in you will carry it on to completion.” <span style="font-style: normal; font-family: Inter, sans-serif; font-size: 12px; color: #CFC8BE">Philippians 1:6</span></p>
+    <div style="margin-top: auto; width: 100%; display: flex; flex-direction: column; gap: 10px">
+      ${next ? `<a href="#week/${d.wi + 1}" data-act="closecelebrate" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; background: #F0B878; color: #2A1E14; text-decoration: none; font-weight: 700; font-size: 16px">Next: ${esc(lastOfMs && nextMs ? nextMs[0] : shortTitle(next))} →</a>` : ''}
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" data-act="celebshare" data-title="${esc(lastOfMs ? w.milestone : shortTitle(w))}" style="min-height: 44px; border-radius: 12px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Share</button>
+        <button type="button" data-act="closecelebrate" style="min-height: 44px; border-radius: 12px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Close</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+}
+
+/* ---------- router ---------- */
+function route() {
+  const h = location.hash.slice(1) || 'home';
+  const [r, a, b] = h.split('/');
+  applyTheme();
+  clearInterval(heroTimer);
+  if (!S.onboarded) { app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
+  buildPlan();
+  let html, after = null;
+  const fastHome = (r === 'home' || r === '') && isFastDay(today()) && todayN() >= 1;
+  if (r === 'day') { const n = Math.min(Math.max(+a || curN(), 1), DAYS.length); html = viewDay(n); after = () => { fillPassage(n); updateWa(); if (b) setTimeout(() => { const t = $('#' + b); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }; }
+  else if (r === 'week') html = viewWeek(+a || 0);
+  else if (r === 'plan') html = viewPlan();
+  else if (r === 'journal') html = viewJournal();
+  else if (r === 'prayers') html = viewPrayers(a);
+  else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : +a, b); after = fillPractice; }
+  else if (r === 'settings') { html = viewSettings(); if (a) after = () => { const t = $('#' + a); if (t) t.scrollIntoView({ block: 'start' }); }; }
+  else if (r === 'fast' || fastHome) html = viewFast();
+  else if (r === 'map') html = viewSoon('Journey map', 'Follow the story across ancient maps, milestone by milestone.', 'map');
+  else if (r === 'progress') html = viewSoon('Progress', 'Your readings, streaks, answered prayers and verses learned, all in one place.', 'progress');
+  else if (r === 'goals') html = viewSoon('Goals', 'Set goals for your reading, memory verses and fasting, and celebrate when you reach them.', 'goals');
+  else if (r === 'games') html = viewSoon('Games', 'Quizzes and challenges on what you’ve read, alone or with friends.', 'games');
+  else { html = (isPhone() ? viewHomePhone() : viewHome()) + welcomeSheet(); after = startHero; }
+  app().innerHTML = html;
+  if (!b || r !== 'day') window.scrollTo(0, 0);
+  if (after) after();
+  fillVerses(); fillMins();
+}
+let lastPhone = null;
+window.addEventListener('resize', () => { const p = isPhone(); if (lastPhone !== null && p !== lastPhone && S && S.onboarded && /^#?(home|plan)?$/.test(location.hash)) route(); lastPhone = p; });
+async function fillVerses() {
+  for (const el of document.querySelectorAll('[data-verse]')) {
+    const t = await verseText(el.dataset.verse);
+    el.textContent = t ? '“' + t + '”' : pretty(el.dataset.verse);
+  }
+}
+async function fillMins() {
+  const el = $('[data-mins]'); if (!el) return;
+  try { const p = await getPassage(S.profile.translation, el.dataset.mins); const words = p.reduce((a, s) => a + s.verses.reduce((x, v) => x + v.text.split(/\s+/).length, 0), 0); el.textContent = 'About ' + Math.max(5, Math.round((words / 180 + 8) / 5) * 5) + ' min'; } catch (e) { el.textContent = ''; }
+}
+function applyTheme() {
+  const t = S.profile.theme, dark = t === 'dark' || (t === 'night' && new Date().getHours() < 6);
+  document.documentElement.classList.toggle('dark', !!dark);
+}
+function toast(msg) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const curDayFromHash = () => +location.hash.split('/')[1];
+function updateWa() { const a = $('[data-act="wa"]'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(shareText(curDayFromHash())); }
+const rerender = () => { const keep = window.scrollY; route(); window.scrollTo(0, keep); };
+
+function downloadBackup() {
+  const data = JSON.stringify(S, null, 1);
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = 'remain-backup-' + iso(today()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    S.lastBackup = iso(today()); save(true); toast('Backup downloaded');
+  } catch (e) { toast('Download isn’t available here.'); }
+}
+function restoreFrom(text) {
+  try { const d = JSON.parse(text); if (!d || !d.profile || !d.days) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); load(); save(true); toast('Backup restored'); route(); } catch (e) { toast('That doesn’t look like a Remain backup.'); }
+}
+async function shareImage(n) {
+  const d = DAYS[n - 1], vt = await verseText(d.week.verse);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const x = c.getContext('2d');
+  x.fillStyle = '#24211D'; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#B85C0E'; x.fillRect(0, 0, 1080, 14);
+  x.fillStyle = '#E9A25C'; x.font = '600 34px Inter, sans-serif'; x.fillText('REMAIN · DAY ' + n, 90, 150);
+  x.fillStyle = '#F7F5F2'; x.font = '600 72px Outfit, Inter, sans-serif'; x.fillText(pretty(d.day.ref), 90, 250);
+  const wrap = (text, y, size, color, font, lh, max) => { x.fillStyle = color; x.font = font; const words = text.split(' '); let line = ''; let lines = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > 900) { x.fillText(line, 90, y); y += lh; line = w; if (++lines >= max) return y; } else line = t; } if (line) { x.fillText(line, 90, y); y += lh; } return y; };
+  let y = wrap(d.day.context, 330, 36, '#D6D0C7', '400 36px Inter, sans-serif', 52, 4);
+  y = wrap('“' + vt + '”', y + 70, 44, '#F7F5F2', 'italic 400 44px Literata, Georgia, serif', 64, 7);
+  x.fillStyle = '#E9A25C'; x.font = '600 32px Inter, sans-serif'; x.fillText(pretty(d.week.verse), 90, y + 20);
+  x.fillStyle = '#CFC8BE'; x.font = '400 30px Inter, sans-serif'; x.fillText('Remain · Rooted in the Word.', 90, 1000);
+  c.toBlob(async (blob) => {
+    const file = new File([blob], 'remain-day-' + n + '.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Remain · Day ' + n }); return; } catch (e) { return; } }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved'); } catch (e) { toast('Images can’t be saved here.'); }
+  }, 'image/png');
+}
+async function shareTextOut(title, text) {
+  if (navigator.share) { try { await navigator.share({ title, text }); return; } catch (e) { return; } }
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into any app.'); } catch (e) { toast('Sharing isn’t available here.'); }
+}
+
+/* ---------- events ---------- */
+function setPath(path, value) { const parts = path.split('.'); if (parts.length === 1) S[parts[0]] = value; else S[parts[0]][parts[1]] = value; save(); }
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.ans != null) {
+    const n = curDayFromHash(), before = answeredCount(n); dayRec(n).answers[+t.dataset.ans] = t.value; save();
+    const c = answeredCount(n), s = $('#saved'); if (s) s.textContent = c + ' of 6 answered · saved';
+    if ((c === 6) !== (before === 6) || stepChanged(n)) { const id = t.id, pos = t.selectionStart; rerender(); const el = $('#' + id); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+    updateWa();
+  } else if (t.dataset.act === 'myprayer') { dayRec(curDayFromHash()).prayer = t.value; save(); updateWa(); }
+  else if (t.dataset.fq != null) { const k = t.dataset.key; S.fastNotes[k] = S.fastNotes[k] || ['', '', '']; S.fastNotes[k][+t.dataset.fq] = t.value; save(); }
+  else if (t.id === 'jsearch') { journalState.q = t.value; const v = t.value; app().innerHTML = viewJournal(); const el = $('#jsearch'); el.focus(); el.setSelectionRange(v.length, v.length); }
+  else if (t.id === 'find') { planState.q = t.value; const v = t.value; app().innerHTML = viewPlan(); const el = $('#find'); el.focus(); el.setSelectionRange(v.length, v.length); }
+  else if (t.id === 'firstLetters') {
+    const ch = t.value.slice(-1); t.value = ''; if (!ch) return;
+    verseText(WEEKS[vp.wi].verse).then((text) => { const words = text.split(/\s+/); if (firstLetter(words[vp.typed]).toLowerCase() === ch.toLowerCase()) { vp.typed++; vp.wrong = false; } else { vp.slips++; vp.wrong = true; } fillPractice().then(() => { if (vp.typed >= words.length) markLearned(); }); });
+  }
+  else if (t.dataset.act === 'textsize') { S.profile.textSize = +t.value; save(); }
+  else if (t.dataset.set && t.type !== 'date' && t.type !== 'time' && t.tagName !== 'SELECT') setPath(t.dataset.set, t.value);
+});
+let lastSteps = '';
+function stepChanged(n) { const s = stepStates(n).join(); const ch = s !== lastSteps; lastSteps = s; return ch; }
+function markLearned() { const w = WEEKS[vp.wi]; if (!S.learned[w.id]) { S.learned[w.id] = iso(today()); save(true); toast('Well done! ' + pretty(w.verse) + ' is in your collection as learned.'); } }
+document.addEventListener('change', (e) => {
+  const t = e.target, act = t.dataset.act, n = curDayFromHash();
+  if (t.dataset.share) { updateWa(); return; }
+  if (act === 'read') { dayRec(n).read = t.checked; save(); rerender(); }
+  else if (act === 'prayed') { dayRec(n).prayed = t.checked; save(); rerender(); }
+  else if (act === 'myprayer') { rerender(); }
+  else if (act === 'translation') { S.profile.translation = t.value; save(); fillPassage(n); fillVerses(); }
+  else if (act === 'outside') { S.profile.outside = t.value; save(); rerender(); }
+  else if (act === 'outsidepick') { const [site, ver] = t.value.split(':'); S.profile.outsideSite = site; S.profile.outside = ver; save(); }
+  else if (act === 'warmup') { S.profile.warmup = t.checked; save(); }
+  else if (act === 'fasteve') { S.reminders.fastEve = t.checked; save(); }
+  else if (act === 'together') { S.profile.together = t.checked; save(); }
+  else if (act === 'catchpick') { document.querySelectorAll('#welcome label').forEach((l) => { const on = l.querySelector('input').checked; l.style.border = on ? '2px solid #B85C0E' : '1px solid #E1DBD2'; l.style.background = on ? '#FFFBF6' : ''; }); }
+  else if (t.id === 'restore' && t.files[0]) { const rd = new FileReader(); rd.onload = () => restoreFrom(rd.result); rd.readAsText(t.files[0]); }
+  else if (t.dataset.set) {
+    setPath(t.dataset.set, t.value);
+    if (t.dataset.set === 'profile.translation') { Object.keys(verseCache).forEach((k) => delete verseCache[k]); }
+    const structural = t.tagName === 'SELECT' || t.type === 'date' || t.type === 'time';
+    if (!structural) return;
+    if (!S.onboarded) app().innerHTML = viewSetup(); else rerender();
+  }
+});
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, n = curDayFromHash();
+  if (act === 'slide') { clearInterval(heroTimer); showSlide(+t.dataset.i); }
+  else if (act === 'jump') { e.preventDefault(); const el = $('#' + t.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (act === 'done') { const r = dayRec(n); r.done = !r.done; if (r.done) { r.doneAt = iso(today()); r.read = true; } save(true); rerender(); if (r.done) { toast('Day ' + n + ' complete'); celebrate(n); } }
+  else if (act === 'size+' || act === 'size-') { S.profile.textSize = Math.min(26, Math.max(14, S.profile.textSize + (act === 'size+' ? 1 : -1))); save(); const p = $('#passage'); if (p) p.style.fontSize = S.profile.textSize + 'px'; }
+  else if (act === 'chapter') { readerState.chapter = !readerState.chapter; rerender(); }
+  else if (act === 'showall') { readerState.all = !readerState.all; fillPassage(n); }
+  else if (act === 'wa') { updateWa(); }
+  else if (act === 'copy') { try { await navigator.clipboard.writeText(shareText(n)); toast('Copied. Paste it anywhere.'); } catch (err) { toast('Copy isn’t available here.'); } }
+  else if (act === 'share') { shareTextOut('Remain · Day ' + n, shareText(n)); }
+  else if (act === 'image') { shareImage(n); }
+  else if (act === 'fday') { S.fasting.day = +t.dataset.v; if (S.fasting.often === 'off') S.fasting.often = 'weekly'; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'foften') { S.fasting.often = t.dataset.v; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
+  else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }
+  else if (act === 'pickgoal') { S.goal = t.dataset.v; save(); app().innerHTML = viewSetup(); }
+  else if (act === 'setupnext') { if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); save(true); location.hash = '#home'; route(); } }
+  else if (act === 'setupback') { setupStep = Math.max(1, setupStep - 1); app().innerHTML = viewSetup(); }
+  else if (act === 'prayedfor') { const p = S.prayers.find((x) => x.id === t.dataset.id); const d = iso(today()); p.prayed = p.prayed || []; if (p.prayed.includes(d)) p.prayed = p.prayed.filter((x) => x !== d); else p.prayed.push(d); save(); rerender(); }
+  else if (act === 'answerform') { answering = answering === t.dataset.id ? null : t.dataset.id; rerender(); const a = $('#an'); if (a) a.focus(); }
+  else if (act === 'answercancel') { answering = null; rerender(); }
+  else if (act === 'answer') { const p = S.prayers.find((x) => x.id === t.dataset.id); p.answered = { date: iso(today()), note: ($('#an').value || '').trim() || 'Answered' }; answering = null; save(true); toast('Moved to your Answered list. Praise God!'); rerender(); }
+  else if (act === 'unanswer') { const p = S.prayers.find((x) => x.id === t.dataset.id); p.answered = null; save(); rerender(); }
+  else if (act === 'delprayer') { S.prayers = S.prayers.filter((x) => x.id !== t.dataset.id); answering = null; save(); rerender(); }
+  else if (act === 'vmode') { vp.mode = +t.dataset.i; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; rerender(); }
+  else if (act === 'vhide') { if (vp.level === 4) { markLearned(); vp.level = 0; } else vp.level++; fillPractice(); }
+  else if (act === 'vshow') { vp.level = 0; fillPractice(); }
+  else if (act === 'vreset' || act === 'vagain') { if (act === 'vagain' && !vp.list) e.preventDefault(); vp.level = 0; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; if (!vp.list) fillPractice(); }
+  else if (act === 'piece') {
+    const text = await verseText(WEEKS[vp.wi].verse), parts = phrases(text), i = +t.dataset.i;
+    if (i === vp.built.length) { vp.built.push(i); vp.wrong = null; } else vp.wrong = i;
+    await fillPractice(); if (vp.built.length === parts.length) markLearned();
+  }
+  else if (act === 'month') { planState.month = +t.dataset.i; planState.q = ''; rerender(); }
+  else if (act === 'openweek') { const wi = +t.dataset.wi; planState.open = planState.open === wi ? -1 : wi; rerender(); }
+  else if (act === 'jfilter') { journalState.filter = t.dataset.k; journalState.sel = null; rerender(); }
+  else if (act === 'jsel') { journalState.sel = t.dataset.k; rerender(); if (isPhone()) { const a = $('article'); if (a) a.scrollIntoView({ behavior: 'smooth' }); } }
+  else if (act === 'jshare') { const nn = +t.dataset.n; shareTextOut('Remain · Day ' + nn, shareText(nn)); }
+  else if (act === 'endfast') { const k = t.dataset.key; if (S.fasts[k] === false) delete S.fasts[k]; else { S.fasts[k] = false; toast('That’s okay. Thank God for today and eat something light.'); } save(true); rerender(); }
+  else if (act === 'welcomego') { const choice = ($('#welcome input:checked') || {}).value; S.welcomed = iso(today()); save(true); const w = $('#welcome'); if (w) w.remove(); if (choice === 'both') location.hash = '#day/' + t.dataset.n; else toast(choice === 'spread' ? 'Your missed reading stays in this week’s list. Read it a little at a time.' : 'Carry on. Your missed reading stays in the plan.'); }
+  else if (act === 'backup') downloadBackup();
+  else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
+  else if (act === 'closecelebrate') { const o = $('#celebrate'); if (o) o.remove(); }
+  else if (act === 'celebshare') { shareTextOut('Remain', 'I just finished ' + t.dataset.title + ' in Remain, reading the whole Bible as one story. Rooted in the Word.'); }
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'addprayer') return;
+  e.preventDefault();
+  const text = $('#pr').value.trim(); if (!text) return;
+  S.prayers.unshift({ id: Date.now().toString(36), text, for: $('#pfor').value, verse: $('#pverse').value.trim(), created: iso(today()), prayed: [], answered: null });
+  save(true); toast('Added to your prayer list'); route();
+});
+window.addEventListener('hashchange', route);
+
+/* ---------- opening screen ---------- */
+function splash() {
+  return new Promise((resolve) => {
+    const desk = window.innerWidth >= 700;
+    const el = document.createElement('div');
+    el.setAttribute('style', `position: fixed; inset: 0; z-index: 100; overflow: auto; transition: opacity .35s ease; background: #F7F5F2; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; display: flex; flex-direction: column; align-items: center; ${desk ? 'justify-content: center; gap: 56px; padding: 96px clamp(16px, 4vw, 64px) 48px' : 'gap: 40px; padding: 120px 20px 36px'}; box-sizing: border-box`);
+    const tileStyle = (on) => desk
+      ? 'width:100%;aspect-ratio:1;max-width:120px;border-radius:24px;display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:700;font-size:48px;transition:background .35s ease,color .35s ease,transform .35s ease,box-shadow .35s ease;' + (on ? 'background:#B85C0E;color:#FFFFFF;transform:translateY(-4px);box-shadow:0 10px 24px rgba(184,92,14,.25)' : 'background:#EDE8E1;color:#B3AAA0')
+      : 'width:100%;aspect-ratio:1;max-width:100%;box-sizing:border-box;border-radius:14px;display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:700;font-size:26px;transition:background .35s ease,color .35s ease,transform .35s ease,box-shadow .35s ease;' + (on ? 'background:#B85C0E;color:#FFFFFF;transform:translateY(-2px);box-shadow:0 6px 14px rgba(184,92,14,.25)' : 'background:#EDE8E1;color:#B3AAA0');
+    const wordStyle = (on) => desk ? 'font-family:Outfit,sans-serif;font-size:17px;font-weight:600;transition:color .35s ease;color:' + (on ? '#1F1D1A' : '#B3AAA0') : 'font-family:Outfit,sans-serif;font-size:11px;font-weight:600;line-height:1.2;text-align:center;transition:color .35s ease;color:' + (on ? '#1F1D1A' : '#B3AAA0');
+    const logo = desk
+      ? `<div style="display: flex; align-items: center; gap: 24px"><span style="width: 120px; height: 120px; border-radius: 30px; background: #B85C0E; display: grid; place-items: center; flex: 0 0 auto">${LOGO(72)}</span><div style="display: flex; flex-direction: column; gap: 4px"><h1 style="font-size: 64px; font-weight: 700; letter-spacing: -.02em; line-height: 1">Remain</h1><span style="font-size: 20px; line-height: 1.3; color: #6B655D">Rooted in the Word.</span></div></div>`
+      : `<div style="display: flex; flex-direction: column; align-items: center; gap: 16px"><span style="width: 92px; height: 92px; border-radius: 23px; background: #B85C0E; display: grid; place-items: center">${LOGO(56)}</span><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center"><h1 style="font-size: 36px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05">Remain</h1><span style="font-size: 15px; line-height: 1.3; color: #6B655D">Rooted in the Word.</span></div></div>`;
+    el.innerHTML = `${logo}
+    <div style="width: 100%; ${desk ? 'max-width: 900px; gap: 32px' : 'gap: 22px'}; display: flex; flex-direction: column; align-items: center">
+      <div role="progressbar" aria-label="Opening Remain" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" style="width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: ${desk ? 16 : 6}px">
+        ${STEPS.map(([l, w]) => `<div style="display: flex; flex-direction: column; align-items: center; gap: ${desk ? 12 : 8}px; min-width: 0"><span data-tile style="${tileStyle(false)}">${l}</span><span data-word style="${wordStyle(false)}">${w}</span></div>`).join('')}
+      </div>
+      <div style="min-height: ${desk ? 40 : 28}px; display: flex; align-items: center; justify-content: center; text-align: center"><span data-desc style="font-family: Outfit, sans-serif; font-size: ${desk ? 24 : 18}px; font-weight: 500; color: #4A453F">&nbsp;</span></div>
+    </div>`;
+    document.body.appendChild(el);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tiles = el.querySelectorAll('[data-tile]'), words = el.querySelectorAll('[data-word]'), desc = el.querySelector('[data-desc]'), bar = el.querySelector('[role=progressbar]');
+    let i = 0;
+    const step = () => {
+      if (i < 6) { tiles[i].setAttribute('style', tileStyle(true)); words[i].setAttribute('style', wordStyle(true)); desc.textContent = STEP_TEXT[i]; i++; bar.setAttribute('aria-valuenow', String(i)); setTimeout(step, reduce ? 0 : 650); }
+      else { desc.textContent = 'Opening today’s study…'; setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { el.remove(); resolve(); }, 350); }, reduce ? 200 : 650); }
+    };
+    setTimeout(step, 250);
+  });
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  load(); applyTheme(); lastPhone = isPhone();
+  const planP = fetch('data/plan.json').then((r) => r.json());
+  await Promise.all([planP.then((p) => { PLAN = p; }), splash()]);
+  route();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
+    try { navigator.serviceWorker.register('sw.js'); } catch (e) { /* offline support unavailable */ }
+  }
+})();
