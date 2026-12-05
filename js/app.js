@@ -1976,7 +1976,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 17;
+const APPV = 18;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2032,14 +2032,20 @@ function mergeState(a, b) {
   return out;
 }
 async function onUserChange(u) {
+  if (net.authKnown) { net.authKnown(u); net.authKnown = null; }
+  try { await onUserChange2(u); } finally { if (u && net.gateResolve) { net.gateResolve('user'); net.gateResolve = null; } }
+}
+async function onUserChange2(u) {
+  if (net.planReady) await net.planReady;
+  if (PLAN) buildPlan();
   net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = []; stopSync();
   net.user = u; net.friends = []; net.games = [];
-  const first = !net.authSeen; net.authSeen = true;
-  if (!u) { refreshSocial(); if (first) setTimeout(autoSignIn, 400); return; }
+  if (!u) { if (!net.booting) refreshSocial(); return; }
   if (net.pendingDelete) { net.pendingDelete = false; await runDelete(net.pendingDeleteLocal); return; }
   try {
     if (!S.profile.name && u.name) S.profile.name = u.name.split(' ')[0];
     if (syncOn()) await startSync(); else save(true);
+    buildPlan();
     if (!S.friendCode) { S.friendCode = await makeCode(); save(true); }
     await pushProfile();
     pushReminderInfo();
@@ -2048,6 +2054,7 @@ async function onUserChange(u) {
     net.unsub.push(C.watchMyGames((gs2) => { net.games = gs2; announceInvites(); refreshSocial(); }));
     const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
   } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); }
+  if (net.booting) return;
   if (!S.onboarded) { app().innerHTML = viewSetup(); return; }
   refreshSocial(true);
 }
@@ -2160,13 +2167,18 @@ function signInSheet(msg, mode) {
 }
 const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
 const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
-function autoSignIn() {
-  if (net.user || $('#signin') || $('#welcome') || net.pendingDelete) return;
+async function signInGate() {
+  const known = new Promise((res) => { net.authKnown = res; });
+  startCloud();
+  if (!navigator.onLine) return;
   let later = 0; try { later = +localStorage.getItem('remain.siLater') || 0; } catch (e) { /* ignore */ }
-  if (Date.now() - later < 7 * 864e5) return;
+  const u = await Promise.race([known, new Promise((res) => setTimeout(() => res('timeout'), 3000))]);
+  if (u === 'timeout' || u || !C || Date.now() - later < 7 * 864e5) return;
+  const done = new Promise((res) => { net.gateResolve = res; });
   signInSheet(); const o = $('#signin'); if (o) o.dataset.auto = '1';
+  await done;
 }
-function closeSignIn() { const o = $('#signin'); if (!o) return; if (o.dataset.auto) { try { localStorage.setItem('remain.siLater', String(Date.now())); } catch (e) { /* ignore */ } } o.remove(); }
+function closeSignIn() { const o = $('#signin'); if (!o) return; if (o.dataset.auto) { try { localStorage.setItem('remain.siLater', String(Date.now())); } catch (e) { /* ignore */ } } o.remove(); if (net.gateResolve) { net.gateResolve('closed'); net.gateResolve = null; } }
 async function needSignIn(msg, mode) { if (net.user) return true; signInSheet(msg, mode); if (!C) startCloud(); return false; }
 function openFriends() {
   if ($('#friendsheet')) return;
@@ -2773,10 +2785,13 @@ function splash() {
 /* ---------- start ---------- */
 (async function init() {
   load(); applyTheme(); lastPhone = isPhone();
-  const planP = fetch('data/plan.json').then((r) => r.json());
-  await Promise.all([planP.then((p) => { PLAN = p; }), splash()]);
+  net.booting = true;
+  const planP = fetch('data/plan.json').then((r) => r.json()).then((p) => { PLAN = p; return p; });
+  net.planReady = planP;
+  await signInGate();
+  await Promise.all([planP, splash()]);
+  net.booting = false;
   route();
-  startCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
     try {
       const had = !!navigator.serviceWorker.controller; let reloaded = false;
