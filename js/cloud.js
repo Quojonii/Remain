@@ -112,6 +112,12 @@ export async function enablePush(onMsg) {
   M.onMessage(messaging, (m) => { const x = m.data || {}, n = m.notification || {}; onMsg && onMsg(n.title || x.title, n.body || x.body); });
   return token;
 }
+export async function disablePush() {
+  if (!uid() || Notification.permission !== 'granted' || !(await pushSupported())) return;
+  const app = (await import(CDN('app'))).getApp(); const messaging = M.getMessaging(app); const reg = await navigator.serviceWorker.ready;
+  try { const token = await M.getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg }); if (token) await F.setDoc(d('users', uid()), { tokens: F.arrayRemove(token) }, { merge: true }); } catch (e) { /* ignore */ }
+  try { await M.deleteToken(messaging); } catch (e) { /* ignore */ }
+}
 export async function listenPush(onMsg) {
   if (Notification.permission !== 'granted' || !(await pushSupported())) return false;
   try { const app = (await import(CDN('app'))).getApp(); const messaging = M.getMessaging(app); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg }); if (token) await F.setDoc(d('users', uid()), { tokens: F.arrayUnion(token) }, { merge: true }); M.onMessage(messaging, (m) => { const x = m.data || {}, n = m.notification || {}; onMsg && onMsg(n.title || x.title, n.body || x.body); }); return true; } catch (e) { return false; }

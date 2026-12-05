@@ -436,8 +436,8 @@ function viewHomePhone() {
         <span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span>
       </div>
       <div style="display: flex; gap: 8px">
-        <a href="#settings/reminders" aria-label="Reminders" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(19)}</a>
-        <a href="#settings" aria-label="Profile and settings" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${PERSON(20)}</a>
+        <button type="button" data-act="notifs" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; padding: 0; position: relative">${BELL(19)}${net.user && net.games.some((g) => isInvitePending(g)) ? '<span aria-hidden="true" style="position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #C2410C; border: 2px solid #FFFFFF"></span>' : ''}</button>
+        <button type="button" data-act="profmenu" aria-label="Profile and menu" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; padding: 0; font-family: inherit; font-size: 15px; font-weight: 600">${esc((S.profile.name || 'R').trim().charAt(0).toUpperCase())}</button>
       </div>
     </div>
 
@@ -1236,7 +1236,7 @@ function viewSettings() {
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
       <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">${net.push ? 'Notifications are on for this device. Reminders, invites and game results arrive even when Remain is closed.' : net.user ? 'Turn on notifications to get reminders, invites and game results even when Remain is closed. On iPhone, add Remain to your Home Screen first.' : 'Sign in to turn on notifications, or add the reminders to your phone\u2019s calendar.'}</span></span>
-      <span style="display: flex; flex-wrap: wrap; gap: 8px">${net.push ? '<span style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:#E3EFE6;color:#2F5F3E">Notifications on</span>' : `<button type="button" data-act="pushon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Turn on notifications</button>`}<button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Add to my calendar</button></span>
+      <span style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600">${PUSHSW('pushSet')}<span>${net.push ? 'On' : 'Off'}</span></span><button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Add to my calendar</button></span>
     </div>
   </section>
 
@@ -1271,7 +1271,7 @@ function viewSettings() {
     </div>
   </section>
 
-  <section style="${card(14)}">
+  <section id="profileinfo" style="${card(14)}; scroll-margin-top: 16px">
     <h2 style="font-size: 20px; font-weight: 600">Profile and plan</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
       <label for="pName" style="${lab}">Your name<input id="pName" type="text" data-set="profile.name" value="${esc(p.name)}" style="${inp}"></label>
@@ -2004,6 +2004,55 @@ const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applyi
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
 const SWITCH = (id, on, label) => `<span class="swwrap"><input type="checkbox" role="switch" id="${id}" data-act="syncsw" ${on ? 'checked' : ''} aria-label="${label}"><span class="sw" aria-hidden="true"></span></span>`;
+const PUSHSW = (id) => `<span class="swwrap"><input type="checkbox" role="switch" id="${id}" data-act="pushsw" ${net.push ? 'checked' : ''} aria-label="Phone notifications"><span class="sw" aria-hidden="true"></span></span>`;
+async function setPush(on, box) {
+  const reset = () => document.querySelectorAll('[data-act="pushsw"]').forEach((x) => { x.checked = !!net.push; });
+  if (on) {
+    if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) { reset(); return; }
+    try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; try { localStorage.setItem('remain.push', 'on'); } catch (e) { /* ignore */ } pushReminderInfo(); toast('Notifications are on for this device.'); }
+    catch (er) { net.push = false; toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your device settings.' : er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later. Use Add to my calendar instead.' : 'This browser can\u2019t show notifications. Try Safari or Chrome, or use Add to my calendar.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
+  } else {
+    try { localStorage.setItem('remain.push', 'off'); } catch (e) { /* ignore */ }
+    net.push = false; try { if (C) await C.disablePush(); } catch (e) { /* ignore */ }
+    toast('Notifications are off for this device.');
+  }
+  reset(); if (!document.querySelector('#notifsheet,#profsheet')) rerender();
+}
+function sheetShell(id, label, inner) {
+  document.querySelectorAll('#notifsheet,#profsheet').forEach((x) => x.remove());
+  const o = document.createElement('div'); o.id = id;
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-label="${label}" style="width: min(100%, 520px); max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; animation: sheetUp .28s ease-out">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E1DBD2; margin-bottom: 8px"></span>${inner}</section>`;
+  o.addEventListener('click', (e) => { if (e.target === o) o.remove(); });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
+  document.body.appendChild(o);
+  const f = o.querySelector('button, a'); if (f) f.focus({ preventScroll: true });
+}
+const MROW = (icon, title, sub, attrs, right) => `<button type="button" ${attrs} style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 4px; border: 0; border-bottom: 1px solid #F1EEE9; background: transparent; text-align: left; font-family: inherit; color: #1F1D1A"><span style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #F7F5F2; display: grid; place-items: center; color: #4A453F">${icon}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">${title}</span>${sub ? `<span style="font-size: 13px; color: #6B655D">${sub}</span>` : ''}</span>${right || ''}</button>`;
+const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8178" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function openNotifs() {
+  const inv = net.user ? net.games.filter((g) => isInvitePending(g)) : [];
+  const r = S.reminders, tm = (x) => fmtTime(x);
+  const invHtml = inv.length ? inv.map((g) => MROW(ico('games', 20), esc((g.names && g.names[g.host]) || 'A friend') + ' invited you', esc(g.title || 'A game'), 'data-act="goto" data-to="#games"', CHEV)).join('')
+    : `<p style="margin: 6px 4px 10px; color: #6B655D; font-size: 14px">${net.user ? 'You’re all caught up. Invites and game results from friends show here.' : 'Sign in to get invites and game results from friends.'}</p>`;
+  sheetShell('notifsheet', 'Notifications', `<h2 style="font-size: 22px; font-weight: 600; padding: 0 4px 4px">Notifications</h2>${invHtml}
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 4px 6px"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">Phone notifications</span><span style="font-size: 13px; color: #6B655D">${net.push ? 'On for this device. Reminders and invites arrive even when Remain is closed.' : 'Turn on to get reminders and invites even when Remain is closed.'}</span></span>${PUSHSW('pushSheet')}</div>
+    <div style="margin-top: 8px; padding: 14px 16px; border-radius: 14px; background: #FBFAF8; border: 1px solid #F1EEE9; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #4A453F; text-transform: uppercase; letter-spacing: .08em">Your reminders</span><span>Morning reading · ${tm(r.morning)}</span><span>Midday check-in · ${tm(r.midday)}</span><span>Evening reflection · ${tm(r.evening)}</span></div>
+    <button type="button" data-act="goto" data-to="#settings/reminders" style="margin-top: 10px; min-height: 48px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #1F1D1A">Change reminder times</button>`);
+}
+function openProfile() {
+  const nm = S.profile.name || (net.user && net.user.name) || 'Your profile';
+  const sub = net.user ? esc(net.user.email || 'Signed in') : 'Not signed in';
+  const out = net.user ? MROW(ico('back', 20), 'Log out', 'Your journal stays on this device', 'data-act="signout"', '') : MROW(ico('home', 20), 'Log in or create account', 'Keep one journal on all your devices', 'data-act="signin" data-mode="login"', CHEV);
+  sheetShell('profsheet', 'Profile and settings', `<div style="display: flex; align-items: center; gap: 14px; padding: 4px 4px 12px"><span style="flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600; font-size: 22px">${initial(nm)}</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(nm)}</span><span style="font-size: 13px; color: #6B655D; overflow-wrap: anywhere">${sub}</span></span></div>
+    ${MROW(PERSON(20), 'Profile info', 'Your name, plan start and reading', 'data-act="goto" data-to="#settings/profileinfo"', CHEV)}
+    ${MROW(ico('settings', 20), 'Settings', 'Fasting, reminders, appearance', 'data-act="goto" data-to="#settings"', CHEV)}
+    ${MROW(ico('games', 20), 'Friends', 'Add friends and invite them', 'data-act="friends"', CHEV)}
+    ${net.user ? `<div style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 4px; border-bottom: 1px solid #F1EEE9"><span style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #F7F5F2; display: grid; place-items: center; color: #4A453F">${ico('progress', 20)}</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Sync my journal</span><span style="font-size: 13px; color: #6B655D">${syncOn() ? 'On for this device' : 'Off for this device'}</span></span>${SWITCH('syncMenu', syncOn(), 'Sync my journal')}</div>` : ''}
+    ${MROW(ico('journal', 20), 'Back up journal', S.lastBackup ? 'Last backup ' + agoText(parseIso(S.lastBackup)) : 'Not backed up yet', 'data-act="backup"', '')}
+    ${out}`);
+}
 async function startSync() {
   const remote = await C.getState();
   if (remote && remote.json) { const r = JSON.parse(remote.json); S = mergeState(S, r); net.lastRemote = remote.updatedAt; }
@@ -2017,6 +2066,7 @@ async function startSync() {
     refreshSocial(true);
   });
 }
+function closeSheets() { document.querySelectorAll('#notifsheet,#profsheet').forEach((x) => x.remove()); }
 function stopSync() { if (net.stateUnsub) { try { net.stateUnsub(); } catch (e) { /* ignore */ } net.stateUnsub = null; } clearTimeout(net.pushT); }
 async function setSync(on) {
   try { localStorage.setItem('remain.sync', on ? 'on' : 'off'); } catch (e) { /* ignore */ }
@@ -2072,7 +2122,7 @@ async function onUserChange2(u) {
     if (!S.friendCode) { S.friendCode = await makeCode(); save(true); }
     await pushProfile();
     pushReminderInfo();
-    C.listenPush((t, b) => toast((t || '') + (b ? ': ' + b : ''))).then((on) => { net.push = on; });
+    if (localStorage.getItem('remain.push') !== 'off') C.listenPush((t, b) => toast((t || '') + (b ? ': ' + b : ''))).then((on) => { net.push = on; });
     net.unsub.push(C.watchFriends((fr) => { net.friends = fr; refreshSocial(); }));
     net.unsub.push(C.watchMyGames((gs2) => { net.games = gs2; announceInvites(); refreshSocial(); }));
     const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
@@ -2523,7 +2573,9 @@ function route() {
   else if (r === 'winners') html = viewWinners(a);
   else if (r === 'mpresults') html = viewMpResults(a);
   else { html = (isPhone() ? viewHomePhone() : viewHome()) + welcomeSheet(); after = startHero; }
-  app().innerHTML = html;
+  const NAVCUR = { '': 'home', home: 'home', today: 'home', plan: 'plan', journal: 'journal', verse: 'verse', progress: 'progress', prayers: 'prayers', fast: 'fast', goals: 'goals', games: 'games', map: 'map', settings: 'settings', week: 'plan' };
+  const showNav = isPhone() && r in NAVCUR && !(r === 'verse' && a != null && a !== '') && !html.includes('class="phone-nav"');
+  app().innerHTML = html + (showNav ? phoneNav(NAVCUR[r]) + '<div aria-hidden="true" style="height: 92px"></div>' : '');
   if (!b || r !== 'day') window.scrollTo(0, 0);
   if (after) after();
   fillVerses(); fillMins();
@@ -2644,6 +2696,7 @@ document.addEventListener('change', (e) => {
   else if (act === 'fasteve') { S.reminders.fastEve = t.checked; save(); }
   else if (act === 'together') { S.profile.together = t.checked; save(); }
   else if (act === 'syncsw') { setSync(t.checked); }
+  else if (act === 'pushsw') { setPush(t.checked); }
   else if (act === 'catchpick') { document.querySelectorAll('#welcome label').forEach((l) => { const on = l.querySelector('input').checked; l.style.border = on ? '2px solid #B85C0E' : '1px solid #E1DBD2'; l.style.background = on ? '#FFFBF6' : ''; }); }
   else if (t.id === 'restore' && t.files[0]) { const rd = new FileReader(); rd.onload = () => restoreFrom(rd.result); rd.readAsText(t.files[0]); }
   else if (t.dataset.set) {
@@ -2711,12 +2764,12 @@ document.addEventListener('click', async (e) => {
   }
   else if (act === 'gquit') { endGame(); }
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
-  else if (act === 'friendsoon' || act === 'friends') { if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
+  else if (act === 'friendsoon' || act === 'friends') { closeSheets(); if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
-  else if (act === 'signin' || act === 'sync') { if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
+  else if (act === 'signin' || act === 'sync') { closeSheets(); if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'navmore') { setNavMore(true); }
   else if (act === 'navback') { setNavMore(false); }
-  else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
+  else if (act === 'signout') { closeSheets(); await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
   else if (act === 'siclose') { closeSignIn(); }
   else if (act === 'sigoogle') { if (!(await cloudReady())) return; try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'siemail' || act === 'sicreate') {
@@ -2749,12 +2802,15 @@ document.addEventListener('click', async (e) => {
   else if (act === 'delcancel') { delOpen = false; rerender(); }
   else if (act === 'delconfirm') { const loc = !!($('#delLocal') && $('#delLocal').checked); t.disabled = true; t.textContent = 'Deleting…'; await runDelete(loc); }
   else if (act === 'ics') addToCalendar();
+  else if (act === 'notifs') { openNotifs(); }
+  else if (act === 'profmenu') { openProfile(); }
+  else if (act === 'goto') { closeSheets(); location.hash = t.dataset.to; }
   else if (act === 'pushon') {
     if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) return;
     try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; pushReminderInfo(); toast('Notifications are on.'); rerender(); }
     catch (er) { toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your phone\u2019s settings.' : er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later, so use Add to my calendar for your reminders.' : /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
   }
-  else if (act === 'backup') downloadBackup();
+  else if (act === 'backup') { closeSheets(); downloadBackup(); }
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
   else if (act === 'closecelebrate') { const o = $('#celebrate'); if (o) o.remove(); }
   else if (act === 'celebshare') { shareTextOut('Remain', 'I just finished ' + t.dataset.title + ' in Remain, reading the whole Bible as one story. Rooted in the Word.'); }

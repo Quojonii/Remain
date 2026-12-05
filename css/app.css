@@ -52,3 +52,5 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 .swwrap input:checked + .sw::after { transform: translateX(20px) }
 .swwrap input:focus-visible + .sw { outline: 2px solid #B85C0E; outline-offset: 2px }
 #signin input::placeholder { color: #8A8580 }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { #notifsheet section, #profsheet section { animation: none !important } }
