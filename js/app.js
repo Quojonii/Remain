@@ -1254,13 +1254,19 @@ function viewSettings() {
       <label for="pStart" style="${lab}">Plan started<input id="pStart" type="date" data-set="profile.startDate" value="${p.startDate}" style="${inp}"></label>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="together" ${p.together ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Show "Studying together" with friends</label>
+    ${net.user ? (delOpen ? `<div id="delbox" role="alertdialog" aria-labelledby="delTitle" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: #FDF0EA; border: 1px solid #F0C9B4">
+      <span id="delTitle" style="font-weight: 600; color: #9A3412">Delete your Remain account?</span>
+      <span style="font-size: 14px; color: #3A3530">This removes your sign-in, your synced journal, prayers and progress, your profile, your friends list and notifications for ${esc(net.user.email || 'this account')}. Games you played stay in your friends' results. This can't be undone.</span>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px"><input type="checkbox" id="delLocal" style="width: 18px; height: 18px; accent-color: #9A3412">Also clear Remain from this device</label>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" data-act="delconfirm" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #9A3412; color: #FFFFFF; font-weight: 600; font-size: 14px">Delete my account</button><button type="button" data-act="delcancel" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Cancel</button></div>
+    </div>` : '<button type="button" data-act="delopen" style="align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0; font-size: 14px; color: #9A3412; text-decoration: underline">Delete my account</button>') : ''}
   </section>
 </main>
 </div>`;
 }
 
 /* ---------- First-time setup ---------- */
-let setupStep = 1;
+let setupStep = 1, delOpen = false;
 function viewSetup() {
   const p = S.profile, f = S.fasting, r = S.reminders, t = today();
   const total = 5;
@@ -1991,6 +1997,7 @@ async function onUserChange(u) {
   net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = [];
   net.user = u; net.friends = []; net.games = [];
   if (!u) { refreshSocial(); return; }
+  if (net.pendingDelete) { net.pendingDelete = false; await runDelete(net.pendingDeleteLocal); return; }
   try {
     const remote = await C.getState();
     if (remote && remote.json) { const r = JSON.parse(remote.json); S = mergeState(S, r); net.lastRemote = remote.updatedAt; }
@@ -2037,6 +2044,18 @@ function pushReminderInfo() {
   if (!net.user) return;
   const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
   C.saveReminderSettings({ reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
+}
+async function runDelete(clearLocal) {
+  try {
+    if (!C.signedInRecently()) { net.pendingDelete = true; net.pendingDeleteLocal = clearLocal; await C.signOutNow(); signInSheet('For your safety, sign in once more to confirm deleting your account.'); return; }
+    net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = [];
+    clearTimeout(net.pushT); net.applying = true;
+    await C.deleteAccount();
+    net.applying = false; net.user = null; net.friends = []; net.games = []; net.push = false; delOpen = false;
+    delete S.friendCode; save(true);
+    if (clearLocal) { try { localStorage.removeItem(KEY); localStorage.removeItem('remain.pendingFriend'); } catch (e) { /* ignore */ } toast('Your account has been deleted.'); setTimeout(() => { location.hash = ''; location.reload(); }, 1200); return; }
+    toast('Your account has been deleted. Your journal is still on this device.'); rerender();
+  } catch (e) { net.applying = false; toast('Couldn\u2019t delete your account: ' + (e.code || e.message)); }
 }
 function pendingFriend() { try { const u = new URL(location.href); const c = u.searchParams.get('friend') || localStorage.getItem('remain.pendingFriend'); if (u.searchParams.get('friend')) { localStorage.setItem('remain.pendingFriend', c); history.replaceState(null, '', location.pathname + location.hash); } return c; } catch (e) { return null; } }
 async function addFriendByCode(code, fromLink) {
@@ -2620,6 +2639,9 @@ document.addEventListener('click', async (e) => {
   else if (act === 'rematch') { const g = gameById(t.dataset.id); Object.assign(gs, { gid: g.gid, lvl: g.lvl, who: g.mode === 'live' ? 1 : 2, scope: 1 }); inv.sel = {}; [g.host, ...g.invited].filter((u) => u !== myId()).forEach((u) => { inv.sel[u] = true; }); location.hash = '#invite'; }
   else if (act === 'celebagain') { winRun++; rerender(); }
   else if (act === 'mpshare') { const g = gameById(t.dataset.id), rk = ranking(g); shareTextOut('Remain', g.title + ' on Remain: ' + rk.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.right + '/' + g.qs.length).join(', ') + '. ' + appUrl()); }
+  else if (act === 'delopen') { delOpen = true; rerender(); const b = $('#delbox'); if (b) b.scrollIntoView({ block: 'center' }); }
+  else if (act === 'delcancel') { delOpen = false; rerender(); }
+  else if (act === 'delconfirm') { const loc = !!($('#delLocal') && $('#delLocal').checked); t.disabled = true; t.textContent = 'Deleting…'; await runDelete(loc); }
   else if (act === 'ics') addToCalendar();
   else if (act === 'pushon') {
     if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) return;

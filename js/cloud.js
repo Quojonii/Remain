@@ -116,3 +116,18 @@ export async function listenPush(onMsg) {
   if (Notification.permission !== 'granted' || !(await pushSupported())) return false;
   try { const app = (await import(CDN('app'))).getApp(); const messaging = M.getMessaging(app); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg }); if (token) await F.setDoc(d('users', uid()), { tokens: F.arrayUnion(token) }, { merge: true }); M.onMessage(messaging, (m) => { const x = m.data || {}, n = m.notification || {}; onMsg && onMsg(n.title || x.title, n.body || x.body); }); return true; } catch (e) { return false; }
 }
+
+/* delete account: removes everything stored online for this person, then the sign-in itself */
+export function signedInRecently() { const u = auth && auth.currentUser; if (!u) return false; return Date.now() - Date.parse(u.metadata.lastSignInTime) < 4 * 60 * 1000; }
+export async function deleteAccount() {
+  const u = auth.currentUser; if (!u) throw { code: 'not-signed-in' };
+  const id = u.uid, del = (ref) => F.deleteDoc(ref).catch(() => {});
+  const fr = await F.getDocs(F.query(F.collection(db, 'friendships'), F.where('members', 'array-contains', id)));
+  await Promise.all(fr.docs.map((x) => del(x.ref)));
+  const nt = await F.getDocs(F.query(F.collection(db, 'notifications'), F.where('to', '==', id))).catch(() => ({ docs: [] }));
+  await Promise.all(nt.docs.map((x) => del(x.ref)));
+  await del(d('users', id, 'private', 'state'));
+  await del(d('users', id));
+  await del(d('profiles', id));
+  await A.deleteUser(u);
+}
