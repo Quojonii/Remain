@@ -9,7 +9,7 @@ export const CONFIG = {
   messagingSenderId: '398472529915',
   appId: '1:398472529915:web:44ef7d5f832f1abd43ad5e'
 };
-export const VAPID = '';
+export const VAPID = 'BFx72XGqlnGhwi0lfqbyZ0StcMlkE0I3vRmtPI46H8bplsEgpavZuxgAUSuOn3tPUkUPdhAjgH1vMb5312vgc3g';
 
 let A, F, auth, db, ready = null;
 export const cloud = { user: null, ok: false, error: '' };
@@ -91,4 +91,28 @@ export function watchMyGames(cb) {
 
 /* notifications queue (read by the reminder service, and shown in the app) */
 export async function notify(to, n) { if (!uid()) return; await F.addDoc(F.collection(db, 'notifications'), { ...n, to, from: uid(), createdAt: Date.now() }); }
-export async function saveReminderSettings(r) { if (!uid()) return; await F.setDoc(d('users', uid()), { reminders: r, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, offset: new Date().getTimezoneOffset() }, { merge: true }); }
+export async function saveReminderSettings(info) { if (!uid()) return; await F.setDoc(d('users', uid()), { ...info, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, offset: new Date().getTimezoneOffset() }, { merge: true }); }
+
+/* phone notifications (Firebase Cloud Messaging) */
+let M = null;
+export async function pushSupported() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  try { await load(); M = M || await import(CDN('messaging')); return await M.isSupported(); } catch (e) { return false; }
+}
+export async function enablePush(onMsg) {
+  if (!(await pushSupported())) throw { code: 'unsupported' };
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw { code: 'denied' };
+  const reg = await navigator.serviceWorker.ready;
+  const app = (await import(CDN('app'))).getApp();
+  const messaging = M.getMessaging(app);
+  const token = await M.getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg });
+  if (!token) throw { code: 'no-token' };
+  await F.setDoc(d('users', uid()), { tokens: F.arrayUnion(token) }, { merge: true });
+  M.onMessage(messaging, (m) => { const x = m.data || {}, n = m.notification || {}; onMsg && onMsg(n.title || x.title, n.body || x.body); });
+  return token;
+}
+export async function listenPush(onMsg) {
+  if (Notification.permission !== 'granted' || !(await pushSupported())) return false;
+  try { const app = (await import(CDN('app'))).getApp(); const messaging = M.getMessaging(app); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg }); if (token) await F.setDoc(d('users', uid()), { tokens: F.arrayUnion(token) }, { merge: true }); M.onMessage(messaging, (m) => { const x = m.data || {}, n = m.notification || {}; onMsg && onMsg(n.title || x.title, n.body || x.body); }); return true; } catch (e) { return false; }
+}

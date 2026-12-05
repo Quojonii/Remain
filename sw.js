@@ -1,5 +1,5 @@
 // Remain offline support: cache the app shell, then cache Bible books as they are read.
-const CACHE = 'remain-v6';
+const CACHE = 'remain-v7';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/bible.js', 'js/heroes.js', 'js/map.js', 'js/questions.js', 'js/cloud.js', 'data/plan.json', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -14,4 +14,20 @@ self.addEventListener('fetch', (e) => {
   } else if (url.hostname.includes('fonts.g') || url.pathname.startsWith('/firebasejs/')) {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })));
   }
+});
+
+// Phone notifications: reminders and invites sent by the Remain scheduler through Firebase Cloud Messaging.
+self.addEventListener('push', (e) => {
+  let p = {}; try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { title: 'Remain', body: e.data ? e.data.text() : '' } }; }
+  const d = p.data || {}, n = p.notification || {};
+  const title = n.title || d.title || 'Remain';
+  e.waitUntil(self.registration.showNotification(title, { body: n.body || d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || undefined, data: { url: d.url || './#home' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './#home', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if (c.url.startsWith(self.registration.scope)) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

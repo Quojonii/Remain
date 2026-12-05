@@ -1212,8 +1212,8 @@ function viewSettings() {
     </div>
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
-      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">Adds them to your phone's calendar at the times above, each opening Remain. Add them again if you change the times.</span></span>
-      <button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Add to my calendar</button>
+      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">${net.push ? 'Notifications are on for this device. Reminders, invites and game results arrive even when Remain is closed.' : net.user ? 'Turn on notifications to get reminders, invites and game results even when Remain is closed. On iPhone, add Remain to your Home Screen first.' : 'Sign in to turn on notifications, or add the reminders to your phone\u2019s calendar.'}</span></span>
+      <span style="display: flex; flex-wrap: wrap; gap: 8px">${net.push ? '<span style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:#E3EFE6;color:#2F5F3E">Notifications on</span>' : `<button type="button" data-act="pushon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Turn on notifications</button>`}<button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Add to my calendar</button></span>
     </div>
   </section>
 
@@ -1999,7 +1999,8 @@ async function onUserChange(u) {
     save(true); await pushCloud(true);
     if (!S.friendCode) { S.friendCode = await makeCode(); save(true); }
     await pushProfile();
-    C.saveReminderSettings(S.reminders).catch(() => {});
+    pushReminderInfo();
+    C.listenPush((t, b) => toast((t || '') + (b ? ': ' + b : ''))).then((on) => { net.push = on; });
     net.unsub.push(C.watchState((rs) => {
       if (rs.device === deviceId || rs.updatedAt <= net.lastRemote) return;
       net.lastRemote = rs.updatedAt; net.applying = true;
@@ -2028,8 +2029,13 @@ function pushCloud(now) {
   clearTimeout(net.pushT);
   const go = () => { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } return C.putState(JSON.stringify(S), deviceId).then(() => { net.lastRemote = Date.now(); net.lastSync = Date.now(); }).catch(() => {}); };
   if (now) return go();
-  net.pushT = setTimeout(() => { go(); pushProfile(); }, 2500);
+  net.pushT = setTimeout(() => { go(); pushProfile(); pushReminderInfo(); }, 2500);
   return Promise.resolve();
+}
+function pushReminderInfo() {
+  if (!net.user) return;
+  const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
+  C.saveReminderSettings({ reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
 }
 function pendingFriend() { try { const u = new URL(location.href); const c = u.searchParams.get('friend') || localStorage.getItem('remain.pendingFriend'); if (u.searchParams.get('friend')) { localStorage.setItem('remain.pendingFriend', c); history.replaceState(null, '', location.pathname + location.hash); } return c; } catch (e) { return null; } }
 async function addFriendByCode(code, fromLink) {
@@ -2182,7 +2188,7 @@ function viewWait(id) {
   const me = g.players[myId()] || {};
   const waitingOn = activePlayers(g).filter((u) => !g.players[u].done && u !== myId()).map((u) => g.names[u]);
   const done = allDone(g);
-  if (done && g.status !== 'done') C.updateGame(g.id, { status: 'done' }).catch(() => {});
+  if (done && g.status !== 'done') { C.updateGame(g.id, { status: 'done' }).catch(() => {}); activePlayers(g).filter((u) => u !== myId()).forEach((u) => C.notify(u, { type: 'game', game: g.id, title: 'Results are in', body: g.title + ': everyone has finished. See who won.' }).catch(() => {})); }
   return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600">Game over</span><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E4ECF4; color: #2C4A66; font-weight: 600">${g.mode === 'live' ? 'Live' : 'Own time'} · ${LEVELS[g.lvl]}</span><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 17px">${mmss(me.used || 0)}</span></div>
   <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
     <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
@@ -2614,6 +2620,11 @@ document.addEventListener('click', async (e) => {
   else if (act === 'celebagain') { winRun++; rerender(); }
   else if (act === 'mpshare') { const g = gameById(t.dataset.id), rk = ranking(g); shareTextOut('Remain', g.title + ' on Remain: ' + rk.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.right + '/' + g.qs.length).join(', ') + '. ' + appUrl()); }
   else if (act === 'ics') addToCalendar();
+  else if (act === 'pushon') {
+    if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) return;
+    try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; pushReminderInfo(); toast('Notifications are on.'); rerender(); }
+    catch (er) { toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your phone\u2019s settings.' : er.code === 'unsupported' ? (/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
+  }
   else if (act === 'backup') downloadBackup();
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
   else if (act === 'closecelebrate') { const o = $('#celebrate'); if (o) o.remove(); }
