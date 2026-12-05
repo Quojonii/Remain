@@ -1,5 +1,7 @@
 import { getPassage, getVerseText, outsideLinks, parseRef, BOOKS } from './bible.js';
 import { heroFor } from './heroes.js';
+import { MAP_E, MAP_SVG } from './map.js';
+import { GAMES, MATURE, QUESTIONS as GQ } from './questions.js';
 
 /* ---------- helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -50,7 +52,7 @@ const blank = () => ({
   profile: { name: '', startDate: iso(today()), warmup: true, translation: 'BSB', outside: 'NIV', outsideSite: 'gw', textSize: 18, theme: 'light', together: true },
   fasting: { day: 1, often: 'weekly', start: '06:00', end: '17:00', type: 'Water only' },
   reminders: { morning: '04:45', midday: '11:45', evening: '21:00', fastEve: true },
-  backupEvery: 'Every Sunday', goal: '', days: {}, prayers: [], fasts: {}, fastNotes: {}, learned: {}, lastBackup: null, celebrated: {}, welcomed: ''
+  backupEvery: 'Every Sunday', goal: '', days: {}, prayers: [], fasts: {}, fastNotes: {}, learned: {}, lastBackup: null, celebrated: {}, welcomed: '', goals: [], reviews: {}
 });
 let S;
 function load() {
@@ -949,12 +951,13 @@ function journalItems() {
   const items = [];
   journalEntries().forEach((n) => { const r = S.days[n], d = DAYS[n - 1]; items.push({ kind: 'Study', key: 'd' + n, n, date: dateOf(n), ref: pretty(d.day.ref), text: r.answers.join(' ') + ' ' + (r.prayer || ''), excerpt: (r.answers.find((a) => a.trim()) || r.prayer || '').trim(), prayerOnly: !r.answers.some((a) => a.trim()) }); });
   Object.keys(S.fastNotes).forEach((k) => { const a = S.fastNotes[k]; if (!a.some((x) => x.trim())) return; const dd = parseIso(k), w = WEEKS[weekOfDate(dd)]; items.push({ kind: 'Fast', key: 'f' + k, fk: k, date: dd, ref: (w ? w.fast.focus : 'Fasting day'), text: a.join(' '), excerpt: a.find((x) => x.trim()).trim() }); });
+  Object.keys(S.reviews || {}).forEach((id) => { const txt = (S.reviews[id] || '').trim(); const wi = WEEKS.findIndex((w) => w.id === id); if (!txt || wi < 0) return; const f = firstNOfWeek(wi); items.push({ kind: 'Review', key: 'r' + id, wi, date: dateOf(f + WEEKS[wi].days.length - 1), ref: 'Sunday review · ' + weekLabel(wi), text: txt, excerpt: txt }); });
   return items.sort((a, b) => b.date - a.date);
 }
 function viewJournal() {
   const q = journalState.q.toLowerCase();
   const all = journalItems();
-  const items = all.filter((it) => (journalState.filter === 'all' || (journalState.filter === 'study' && it.kind === 'Study') || (journalState.filter === 'prayers' && it.kind === 'Study' && (S.days[it.n].prayer || '').trim()) || (journalState.filter === 'fast' && it.kind === 'Fast')) && (!q || (it.ref + ' ' + it.text).toLowerCase().includes(q)));
+  const items = all.filter((it) => (journalState.filter === 'all' || (journalState.filter === 'study' && it.kind === 'Study') || (journalState.filter === 'prayers' && it.kind === 'Study' && (S.days[it.n].prayer || '').trim()) || (journalState.filter === 'fast' && it.kind === 'Fast') || (journalState.filter === 'reviews' && it.kind === 'Review')) && (!q || (it.ref + ' ' + it.text).toLowerCase().includes(q)));
   const sel = items.find((it) => it.key === journalState.sel) || items[0];
   const it = (on) => 'display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;text-decoration:none;border:0;text-align:left;font:inherit;cursor:pointer;' + (on ? 'background:#FBEEE2' : 'background:transparent');
   const fbtn = (k, l) => journalState.filter === k
@@ -976,6 +979,11 @@ function viewJournal() {
       </div>
       ${QUESTIONS.map((qq, i) => r.answers[i].trim() ? `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #8A440A">${i + 1}. ${qq}</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.6; color: #2A2622; white-space: pre-wrap">${esc(r.answers[i].trim())}</p></div>` : '').join('')}
       ${(r.prayer || '').trim() ? `<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: #FBEEE2"><span style="font-size: 13px; font-weight: 600; color: #8A440A">My prayer</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 1.6; color: #3A2A1C; white-space: pre-wrap">${esc(r.prayer.trim())}</p></div>` : ''}`;
+  } else if (sel && sel.kind === 'Review') {
+    const w = WEEKS[sel.wi];
+    detail = `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B655D">${esc(sel.ref)} · ${fmt(sel.date)}</span><h2 style="font-size: 28px; font-weight: 600">${esc(w.title)}</h2><span style="font-size: 14px; color: #4A453F">Memory verse ${esc(pretty(w.verse))}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #8A440A">Where did you see God at work this week?</span><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.6; color: #2A2622; white-space: pre-wrap">${esc(sel.text)}</p></div>
+      <a href="#progress" style="font-size: 14px; font-weight: 500">Edit in Progress</a>`;
   } else if (sel) {
     const w = WEEKS[weekOfDate(sel.date)], a = S.fastNotes[sel.fk];
     detail = `<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B655D">Fasting day · ${fmt(sel.date)}</span><h2 style="font-size: 28px; font-weight: 600">${esc(sel.ref)}</h2><span style="font-size: 14px; color: #4A453F">${esc(pretty(w.fast.refs))}</span></div>
@@ -1202,6 +1210,10 @@ function viewSettings() {
       <label for="rEvening" style="${lab}">Evening reflection<input id="rEvening" type="time" data-set="reminders.evening" value="${r.evening}" style="${inp}"></label>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
+      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">Adds them to your phone's calendar at the times above, each opening Remain. Add them again if you change the times.</span></span>
+      <button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Add to my calendar</button>
+    </div>
   </section>
 
   <section style="${card(16)}">
@@ -1266,7 +1278,8 @@ function viewSetup() {
   let head = '', body = '';
   if (setupStep === 1) {
     head = ['Welcome to Remain', 'A year-long walk through the whole Bible as one connected story, with daily questions, prayer and memory verses.'];
-    body = `<label for="oname" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">What should we call you?<input id="oname" type="text" data-set="profile.name" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name" style="min-height: 52px; padding: 0 16px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 400; color: #1F1D1A"></label>`;
+    body = `<label for="oname" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">What should we call you?<input id="oname" type="text" data-set="profile.name" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name" required aria-required="true" aria-describedby="nameErr" style="min-height: 52px; padding: 0 16px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 400; color: #1F1D1A"></label>
+    <span id="nameErr" role="alert" style="display: none; margin-top: -12px; font-size: 13px; color: #C2410C; font-weight: 500">Please enter your name to continue.</span>`;
   } else if (setupStep === 2) {
     const nextMon = addDays(t, ((8 - t.getDay()) % 7) || 7), jan1 = new Date(t.getFullYear() + (t.getMonth() === 0 && t.getDate() === 1 ? 0 : 1), 0, 1);
     const opts = [[iso(t), 'Today', fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })], [iso(nextMon), 'Next Monday', fmt(nextMon, { day: 'numeric', month: 'long' })], [iso(jan1), '1 January', 'Start the year with it · ' + jan1.getFullYear()]];
@@ -1278,8 +1291,7 @@ function viewSetup() {
   } else if (setupStep === 3) {
     head = ['Would you like a weekly fasting day?', 'Pick a day that fits your work. You can change it any time in Settings.'];
     body = `<div role="radiogroup" aria-label="Fasting day" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.often !== 'off' && f.day === d}" data-act="fday" data-v="${d}" style="${pick(f.often !== 'off' && f.day === d)}">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}<button type="button" role="radio" aria-checked="${f.often === 'off'}" data-act="foften" data-v="off" style="${pick(f.often === 'off')}; font-size: 13px">Not now</button></div>
-      ${f.often === 'off' ? '' : `<label for="oOften" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">How often
-        <select id="oOften" data-set="fasting.often" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 400; color: #1F1D1A">${[['weekly', 'Every week'], ['monthly', 'First of each month'], ['biweekly', 'Every two weeks']].map(([k, l]) => `<option value="${k}" ${f.often === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}`;
+      ${f.often === 'off' ? '' : `<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">How often</span>${[['weekly', 'Every week', 'Every ' + WEEKDAYS[f.day]], ['biweekly', 'Every two weeks', 'Every other ' + WEEKDAYS[f.day]], ['monthly', 'Once a month', 'The first ' + WEEKDAYS[f.day] + ' of each month']].map(([k, l, sub]) => opt('foften', k, l, sub, f.often === k)).join('')}</div>`}`;
   } else if (setupStep === 4) {
     head = ['When should we remind you?', 'A gentle nudge to read, check in at midday and reflect in the evening.'];
     const ti = (id, key, l) => `<label for="${id}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">${l}<input id="${id}" type="time" data-set="reminders.${key}" value="${r[key]}" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>`;
@@ -1309,6 +1321,638 @@ function viewSetup() {
   ${already.length ? `<span style="font-size: 12px; color: #6B655D">Already done: ${already.join(', ')}.</span>` : ''}
   <button type="button" data-act="setupnext" style="margin-top: auto; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 16px">${setupStep === total ? 'Open Remain' : 'Continue'}</button>
 </div></div>`;
+}
+
+/* ---------- Progress ---------- */
+const CHAPTERS = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
+function booksFinished() {
+  const read = {};
+  DAYS.filter((d) => isDone(d.n)).forEach((d) => parseRef(d.day.ref).forEach((s) => { for (let c = s.c1; c <= s.c2; c++) (read[s.b] = read[s.b] || new Set()).add(c); }));
+  return Object.keys(read).filter((b) => read[b].size >= CHAPTERS[b]).length;
+}
+const PLANNED_WEEKS = () => warmCount() + 52;
+function progressTabs(cur) {
+  const t = (href, l, on) => on ? `<a href="${href}" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600">${l}</a>` : `<a href="${href}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; color: #1F1D1A; text-decoration: none; border: 1px solid #E8E3DC">${l}</a>`;
+  return `<nav aria-label="Progress sections" style="display: flex; gap: 6px">${t('#map', 'Journey map', cur === 'map')}${t('#progress', 'Progress', cur === 'progress')}</nav>`;
+}
+function reviewWeek() {
+  const wi = weekOfN(curN()), f = firstNOfWeek(wi);
+  const any = WEEKS[wi].days.some((x, i) => isDone(f + i));
+  return any || wi === 0 ? wi : wi - 1;
+}
+function viewProgress() {
+  const t = today(), tn = todayN();
+  // calendar: up to five weeks, Monday first
+  let from = addDays(t, -34); if (from < start()) from = start();
+  from = addDays(from, -((from.getDay() + 6) % 7));
+  const to = addDays(t, 6 - ((t.getDay() + 6) % 7));
+  const base = 'display:grid;place-items:center;aspect-ratio:1;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums;box-sizing:border-box;';
+  const cal = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const n = diffDays(start(), d) + 1, k = iso(d), r = S.days[n];
+    let st;
+    if (n < 1 || n > DAYS.length) st = 'color:#B8B1A7';
+    else if (k === iso(t)) st = r && r.done ? 'background:#4F8A63;color:#FFFFFF;border:2px solid #B85C0E;font-weight:700' : 'border:2px solid #B85C0E;color:#8A440A;font-weight:700';
+    else if (r && r.done) st = r.doneAt && r.doneAt > k ? 'background:#F6E3CC;border:2px solid #D9A066;color:#6B4A2C' : 'background:#4F8A63;color:#FFFFFF';
+    else if (d > t) st = 'background:#F7F5F2;color:#8A8178';
+    else st = 'color:#6B655D;border:1px solid #EDE8E1';
+    const label = d.getDate() === 1 ? dm(d) : d.getDate();
+    cal.push(`<span style="${base}${st}${d.getDate() === 1 ? ';font-size:10px' : ''}">${label}</span>`);
+  }
+  const done = doneCount(), caught = DAYS.filter((x) => isDone(x.n) && S.days[x.n].doneAt && parseIso(S.days[x.n].doneAt) > dateOf(x.n)).length;
+  const cw = weekOfN(curN()), cf = firstNOfWeek(cw), weekDone = WEEKS[cw].days.filter((x, i) => isDone(cf + i)).length;
+  // review
+  const rw = reviewWeek(), w = WEEKS[rw], rf = firstNOfWeek(rw);
+  const applied = w.days.map((x, i) => ({ n: rf + i })).filter((x) => S.days[x.n] && (S.days[x.n].answers[5] || '').trim()).slice(-3);
+  const review = (S.reviews || {})[w.id] || '';
+  // prayers
+  const ans = S.prayers.filter((p) => p.answered).sort((a, b) => (b.answered.date > a.answered.date ? 1 : -1));
+  const openCount = S.prayers.filter((p) => !p.answered).length;
+  // verses
+  const reached = WEEKS.slice(0, cw + 1);
+  const vDone = 'font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;background:#E3EFE6;color:#2F5F3E;text-decoration:none';
+  const vNow = 'font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;background:#FBEEE2;color:#8A440A;border:1px dashed #D9A066;text-decoration:none';
+  const vOld = 'font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;background:#F1EEE9;color:#4A453F;text-decoration:none';
+  const learned = verseLearnedCount(), planned = PLANNED_WEEKS();
+  const reviewIdx = (() => { const pool = reached.map((x, i) => i); return pool[(tn * 7) % pool.length] || 0; })();
+  // fasts
+  const pf = pastFastDates().filter((k) => k !== iso(t) || new Date() > fastTimes().e || S.fasts[k] === false).slice(-4);
+  const nf = S.fasting.often !== 'off' ? nextFastFrom(isFastDay(t) && new Date() > fastTimes().e ? addDays(t, 1) : t) : null;
+  const fChipBase = 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;';
+  const fastRow = (k, status) => { const dd = parseIso(k), fw = WEEKS[weekOfDate(dd)]; const chip = status === 'Kept' ? fChipBase + 'background:#4F8A63;color:#FFFFFF' : status === 'Next' ? fChipBase + 'background:#FFFFFF;color:#8A440A;border:1px solid #E0C3A6' : fChipBase + 'background:#FFFFFF;color:#6B4A2C';
+    return `<a href="${status === 'Next' ? '#fast' : '#journal'}" ${status === 'Next' ? '' : `data-act="jfast" data-k="f${k}"`} style="display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #EBD3BD; text-decoration: none; color: inherit">
+          <span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 15px; color: #5A3410">${dm(dd)}</span>
+          <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(fw.fast.focus)}</span><span style="font-size: 13px; color: #6B4A2C">${esc(pretty(fw.fast.refs.split(';')[0].trim()))}</span></div>
+          <span style="${chip}">${status}</span></a>`; };
+  const entries = journalEntries().length;
+  const endDate = addDays(start(), TOTAL() - 1);
+  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    ${progressTabs('progress')}
+  </div>
+</header>
+<main style="max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) ${isPhone() ? 96 : 56}px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${tn < 1 ? 'Starts ' + dayMonth(start()) : 'Day ' + tn + ' of ' + TOTAL()}</span>
+      <h1 style="font-size: 36px; font-weight: 600">How far you've come</h1>
+    </div>
+    <a href="#goals" style="font-size: 14px; font-weight: 500">My goals</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; align-items: start">
+    <section style="${card(14)}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="font-size: 19px; font-weight: 600">Days you've studied</h2>
+        <span style="font-size: 13px; color: #6B655D">${dm(from < start() ? start() : from)} – today</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">
+        ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((x) => `<span style="font-size: 11px; color: #6B655D">${x}</span>`).join('')}
+        ${cal.join('')}
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #4A453F">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; background: #4F8A63"></span>Studied</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; background: #F6E3CC; border: 2px solid #D9A066; box-sizing: border-box"></span>Caught up later</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; border: 2px solid #B85C0E; box-sizing: border-box"></span>Today</span>
+      </div>
+      <p style="margin: 0; color: #3A3530">${done} ${done === 1 ? 'reading' : 'readings'} done${caught ? ', including ' + caught + ' you caught up on' : ''}. This week: ${weekDone} ${weekDone === 1 ? 'day' : 'days'} so far.</p>
+    </section>
+
+    <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <span style="${eyebrow('#E9A25C')}">Sunday review · ${weekLabel(rw)}</span>
+        <span style="font-size: 13px; color: #CFC8BE">${fmt(dateOf(rf + w.days.length - 1), { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+      </div>
+      <h2 style="font-size: 21px; font-weight: 600">${esc(w.title)}</h2>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #322E29">
+        <span style="font-size: 12px; color: #E9A25C; font-weight: 600">Memory verse · ${esc(pretty(w.verse))}</span>
+        ${verseSpan(w.verse, 'margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.5')}
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #CFC8BE; font-weight: 600">What you said you'd apply</span>
+        ${applied.length ? applied.map((x) => `<span style="font-size: 14px">${fmt(dateOf(x.n), { weekday: 'short' })} · ${esc(S.days[x.n].answers[5].trim())}</span>`).join('') : '<span style="font-size: 14px; color: #CFC8BE">Your answers to “How will I apply it today?” will gather here through the week.</span>'}
+      </div>
+      <label for="godatwork" style="font-weight: 600; font-size: 14px">Where did you see God at work this week?</label>
+      <textarea id="godatwork" data-review="${w.id}" placeholder="Write a sentence or two…" style="min-height: 76px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #4A443D; border-radius: 12px; background: #2B2723; color: #F7F5F2; font-size: 15px; line-height: 1.5">${esc(review)}</textarea>
+    </section>
+
+    <section style="${card(14)}">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <h2 style="font-size: 19px; font-weight: 600">Answered prayers</h2>
+        <span style="font-family: Outfit, sans-serif; font-size: 28px; font-weight: 700; color: #2F5F3E">${ans.length}</span>
+      </div>
+      ${ans.length ? ans.slice(0, 4).map((p) => `<div style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1px solid #F1EEE9">
+          <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: #E3EFE6; color: #2F5F3E; display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(p.text)}</span><span style="font-size: 14px; color: #3A3530">${esc(p.answered.note)}</span><span style="font-size: 12px; color: #6B655D">Prayed from ${dm(parseIso(p.created))} · answered ${dm(parseIso(p.answered.date))}</span></div></div>`).join('')
+        : '<span style="font-size: 14px; color: #6B655D; padding-top: 12px; border-top: 1px solid #F1EEE9">When God answers a prayer, mark it answered and it will be remembered here.</span>'}
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 4px">
+        <span style="font-size: 14px; color: #6B655D">${openCount} ${openCount === 1 ? 'request' : 'requests'} still open</span>
+        <a href="#prayers" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1F1D1A; display: inline-flex; align-items: center; text-decoration: none">Mark a prayer answered</a>
+      </div>
+    </section>
+
+    <section style="${card(14)}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="font-size: 19px; font-weight: 600">Memory verse collection</h2>
+        <span style="font-size: 13px; color: #6B655D; font-variant-numeric: tabular-nums">${learned} of ${planned}</span>
+      </div>
+      <div style="height: 8px; border-radius: 4px; background: #F1EEE9; overflow: hidden"><div style="width: ${Math.round(learned / planned * 100)}%; height: 100%; background: #C9650F"></div></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">${reached.map((x, i) => `<a href="#verse/${i}" style="${S.learned[x.id] ? vDone : i === cw ? vNow : vOld}">${esc(pretty(x.verse))}${!S.learned[x.id] && i === cw ? ' · learning' : ''}</a>`).join('')}</div>
+      <p style="margin: 0; font-size: 14px; color: #3A3530">Quick review mixes this week's verse with older ones so you keep them. One new verse each week, ${planned} by ${fmt(endDate, { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+      <a href="#verse/${reviewIdx}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none">Start a 3-minute review</a>
+    </section>
+
+    <section style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="font-size: 19px; font-weight: 600">${S.fasting.often === 'off' ? 'Fasting' : WEEKDAYS[S.fasting.day] + ' fasts'}</h2>
+        <span style="font-size: 13px; color: #6B4A2C">${fastsKeptCount()} kept</span>
+      </div>
+      ${pf.map((k) => fastRow(k, fastKept(k) ? 'Kept' : 'Ended early')).join('')}${nf ? fastRow(iso(nf), 'Next') : ''}
+      ${!pf.length && !nf ? '<span style="font-size: 14px; color: #6B4A2C">Fasting is off. Turn it on any time in Settings.</span>' : '<span style="font-size: 13px; color: #6B4A2C">Tap a fast to read the prayer and what you wrote that day.</span>'}
+    </section>
+
+    <section style="${card(14)}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="font-size: 19px; font-weight: 600">Studying together</h2>
+        <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #F1EEE9; color: #4A453F">Optional</span>
+      </div>
+      <span style="font-size: 14px; color: #3A3530">Friends see that you've finished today's reading. They never see your answers or prayers.</span>
+      <span style="font-size: 14px; color: #6B655D">Friends you invite will appear here once accounts are switched on.</span>
+      <button type="button" data-act="invite" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1F1D1A">Invite a friend</button>
+    </section>
+  </div>
+
+  <section style="border: 1px dashed #CDBB98; background: #FBF7EF; border-radius: 18px; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px; min-width: 0">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #8A6A44; font-weight: 600">Ready on ${fmt(endDate, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      <h2 style="font-size: 22px; font-weight: 600">Your year in the Word</h2>
+      <span style="color: #4A453F">A page to keep or share: the books you read, the verses you learned, your answered prayers and some of your best journal entries.</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; flex: 1 1 420px; min-width: 0; text-align: center">
+      <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 700">${booksFinished()}</span><span style="font-size: 12px; color: #6B655D">of 66 books finished</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 700">${learned}</span><span style="font-size: 12px; color: #6B655D">verses learned</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 700">${ans.length}</span><span style="font-size: 12px; color: #6B655D">answered prayers</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 700">${entries}</span><span style="font-size: 12px; color: #6B655D">journal entries</span></div>
+    </div>
+  </section>
+</main>${isPhone() ? phoneNav('progress') : ''}`);
+}
+
+/* ---------- Goals ---------- */
+const GOAL_KINDS = { 'Reading days': ['#2C4A66', '#E4ECF4'], 'Memory verses': ['#8A440A', '#FBEEE2'], 'Prayer': ['#5A3A6B', '#F0E6F4'], 'Fasting': ['#6B4A2C', '#F6E3CC'], 'Milestone': ['#2F5F3E', '#E3EFE6'], 'My own goal': ['#4A453F', '#F1EEE9'] };
+function goalCount(g) {
+  const from = g.created, to = g.by || '9999';
+  if (g.kind === 'Reading days') return DAYS.filter((d) => isDone(d.n) && S.days[d.n].doneAt >= from && S.days[d.n].doneAt <= to).length;
+  if (g.kind === 'Memory verses') return Object.values(S.learned).filter((d) => d >= from && d <= to).length + (g.carry || 0);
+  if (g.kind === 'Prayer') { const days = new Set(); S.prayers.forEach((p) => (p.prayed || []).forEach((d) => { if (d >= from && d <= to) days.add(d); })); DAYS.forEach((d) => { const r = S.days[d.n]; if (r && r.prayed && r.doneAt && r.doneAt >= from) days.add(r.doneAt); }); return days.size; }
+  if (g.kind === 'Fasting') return pastFastDates().filter((k) => k >= from && k <= to && fastKept(k)).length;
+  if (g.kind === 'Milestone') return Math.min(doneCount(), g.target);
+  return g.manual || 0;
+}
+function goalNote(g, n) {
+  if (n >= g.target) return 'Reached!';
+  const left = g.target - n;
+  if (g.kind === 'Fasting' && S.fasting.often !== 'off') { const nf = nextFastFrom(addDays(today(), isFastDay(today()) ? 1 : 0)); if (nf) return 'Next fast ' + fmt(nf, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  if (n / g.target >= .3 && n / g.target < .4) return 'A third of the way';
+  if (n / g.target >= .5 && n / g.target < .6) return 'Halfway there';
+  return left === 1 ? 'One more to go' : left + ' more to go';
+}
+function checkGoals() {
+  let hit = null;
+  (S.goals || []).forEach((g) => { if (!g.reached && goalCount(g) >= g.target) { g.reached = iso(today()); hit = g; } });
+  if (hit) { save(true); celebrateGoal(hit); }
+}
+function viewGoals() {
+  S.goals = S.goals || [];
+  const active = S.goals.filter((g) => !g.reached), reached = S.goals.filter((g) => g.reached);
+  const byText = (g) => { if (!g.by) return 'No end date'; const d = parseIso(g.by); return diffDays(today(), d) <= 6 && diffDays(today(), d) >= 0 ? 'This week' : 'By ' + dm(d); };
+  const ideas = [['Reading days', 'Study 5 days every week', 5, 6], ['Memory verses', 'Learn 12 memory verses in three months', 12, 90], ['Prayer', 'Pray through my list on 20 days this month', 20, 30], ['Fasting', 'Keep every fast this month', 4, 30], ['Milestone', 'Reach the first 90 days', 90, 0]];
+  const inp = 'min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A';
+  const def = addDays(today(), 90);
+  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    <a href="#progress" style="font-size: 14px; font-weight: 500">See all progress</a>
+  </div>
+</header>
+<main style="max-width: 1100px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${active.length} active · ${reached.length} reached</span>
+    <h1 style="font-size: 36px; font-weight: 600">My goals</h1>
+    <span style="color: #4A453F; max-width: 640px">Goals are there to encourage you, not to judge you. Change, pause or remove them any time. When you reach one, you'll get a celebration.</span>
+  </div>
+
+  ${active.length ? `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px">${active.map((g) => { const n = Math.min(goalCount(g), g.target), [c, b] = GOAL_KINDS[g.kind] || GOAL_KINDS['My own goal'];
+    return `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:${b};color:${c}">${esc(g.kind)}</span><span style="font-size: 13px; color: #6B655D">${byText(g)}</span></div>
+        <h2 style="font-size: 18px; font-weight: 600; line-height: 1.3">${esc(g.title)}</h2>
+        ${g.why ? `<span style="font-size: 13px; color: #6B655D; margin-top: -4px">${esc(g.why)}</span>` : ''}
+        <div style="height: 8px; border-radius: 4px; background: #F1EEE9; overflow: hidden"><div style="height:100%;background:#C9650F;width:${Math.round(n / g.target * 100)}%"></div></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600; font-variant-numeric: tabular-nums">${n} of ${g.target}</span><span style="color: #6B655D">${goalNote(g, n)}</span></div>
+        <div style="display: flex; gap: 14px; justify-content: flex-end">${g.kind === 'My own goal' ? `<button type="button" data-act="goalplus" data-id="${g.id}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 13px; color: #1F1D1A; margin-right: auto">+1 done</button>` : ''}<button type="button" data-act="goaldel" data-id="${g.id}" style="min-height: 36px; border: 0; background: transparent; padding: 0; font-size: 13px; color: #6B655D; text-decoration: underline">Remove</button></div>
+      </section>`; }).join('')}</div>` : `<section style="${card(6, 20)}"><span style="font-weight: 600">No goals yet.</span><span style="font-size: 14px; color: #6B655D">Pick an idea below or set your own.</span></section>`}
+
+  <form id="addgoal" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="font-size: 20px; font-weight: 600">Set a new goal</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 600">Ideas to start from</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">${ideas.map(([k, t, n, d]) => `<button type="button" data-act="goalidea" data-k="${k}" data-t="${esc(t)}" data-n="${n}" data-d="${d}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #E0C3A6; background: #FBEEE2; color: #5A3410; font-size: 14px">${esc(t)}</button>`).join('')}</div>
+    </div>
+    <label for="gTitle" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">My goal<input id="gTitle" type="text" required placeholder="e.g. Learn 12 memory verses by the end of March" style="${inp}"></label>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px">
+      <label for="gType" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Kind of goal<select id="gType" style="${inp}">${Object.keys(GOAL_KINDS).map((k) => `<option>${k}</option>`).join('')}</select></label>
+      <label for="gTarget" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Target<input id="gTarget" type="number" value="12" min="1" style="${inp}"></label>
+      <label for="gBy" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">By<input id="gBy" type="date" value="${iso(def)}" style="${inp}"></label>
+    </div>
+    <label for="gWhy" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Why this matters to me (optional)<input id="gWhy" type="text" placeholder="e.g. I want God's Word ready in my mind at work" style="${inp}"></label>
+    <button type="submit" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Add goal</button>
+  </form>
+
+  ${reached.length ? `<section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="font-size: 18px; font-weight: 600">Goals reached</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px">${reached.map((g) => `<span style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #E3EFE6; color: #2F5F3E; font-weight: 600; font-size: 14px">✓ ${esc(g.title)} · ${dm(parseIso(g.reached))}</span>`).join('')}</div>
+  </section>` : ''}
+</main>`);
+}
+function celebrateGoal(g) {
+  const colors = ['#F0B878', '#E07B5F', '#8FB59A', '#7FA3C9', '#D8C46A', '#F7F5F2'];
+  const pieces = Array.from({ length: 40 }, (_, i) => { const wd = 6 + (i % 3) * 3, ht = i % 2 ? wd : wd * 1.8; return `<span class="confetti-piece" style="position:absolute;top:0;left:${(i * 37 + 11) % 100}%;width:${wd}px;height:${ht}px;border-radius:${i % 4 === 0 ? '50%' : '2px'};background:${colors[i % 6]};animation:fall ${2.6 + ((i * 29) % 18) / 10}s ${((i * 53) % 25) / 10}s ease-in 2 both"></span>`; }).join('');
+  const o = document.createElement('div'); o.id = 'celebrate';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 50; background: #24211D; overflow: auto');
+  o.innerHTML = `<div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden">${pieces}</div>
+  <div role="dialog" aria-modal="true" aria-labelledby="goalTitle" style="position: relative; z-index: 2; min-height: 100%; max-width: 440px; margin: 0 auto; box-sizing: border-box; padding: 72px 24px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #F7F5F2">
+    <div class="pop" style="width: 112px; height: 112px; border-radius: 50%; background: #F0B878; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(240,184,120,.18), 0 0 0 22px rgba(240,184,120,.08)"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3B2A1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I.goals}</svg></div>
+    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #F0B878; font-weight: 600">Goal reached</span>
+    <h1 id="goalTitle" style="font-size: 30px; font-weight: 700; line-height: 1.15">${esc(g.title)}</h1>
+    <p style="margin: 0; font-size: 16px; color: #E6DED3; max-width: 320px">Well done${S.profile.name ? ', ' + esc(S.profile.name) : ''}. ${g.why ? esc(g.why) : 'Faithful in little things.'}</p>
+    <p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 15px; color: #E6DED3">“Let us not grow weary in doing good, for in due season we will reap.” <span style="font-style: normal; font-family: Inter, sans-serif; font-size: 12px; color: #CFC8BE">Galatians 6:9</span></p>
+    <div style="margin-top: auto; width: 100%; display: flex; flex-direction: column; gap: 10px">
+      <a href="#goals" data-act="closecelebrate" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #F0B878; color: #2A1E14; text-decoration: none; font-weight: 700; font-size: 16px">Next: set another goal →</a>
+      <button type="button" data-act="closecelebrate" style="min-height: 44px; border-radius: 12px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Close</button>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+}
+
+/* ---------- Journey map ---------- */
+const mapState = { sel: null };
+const HERE = { 'w-john-1': 'Cana', 'w-john-2': 'Jerusalem', 'w-john-3': 'Jerusalem', 'y-1': 'Eden?', 'y-2': 'Mountains of Ararat', 'y-3': 'Haran', 'y-4': 'Bethel', 'y-5': 'Hebron', 'y-6': 'Hebron' };
+const GOD = ['God came close. The Word became flesh and lived among us, full of grace and truth (John 1:14).', 'God makes everything good, and even after judgement He keeps a promise to the whole earth (Genesis 8:22).', 'God keeps His promises across generations, and provides what He asks for (Genesis 22:14).'];
+const AB = { OT: 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal'.split(' '), NT: 'Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Th 2Th 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1Jn 2Jn 3Jn Jude Rev'.split(' ') };
+function msStatus(i) {
+  const days = milestoneDays(MAP_E[i].t), cur = milestoneIndex(DAYS[curN() - 1].week.milestone);
+  if (days.length && days.every((x) => isDone(x.n)) && i !== cur) return 'done';
+  if (days.length && days.every((x) => isDone(x.n)) && i === cur && DAYS.length > days[days.length - 1].n) return 'done';
+  return i === cur ? 'now' : '';
+}
+function msWhen(i) {
+  const days = milestoneDays(MAP_E[i].t);
+  const a = days.length ? dateOf(days[0].n) : addDays(start(), Math.round(i * TOTAL() / 15));
+  const b = days.length ? dateOf(days[days.length - 1].n) : addDays(start(), Math.round((i + 1) * TOTAL() / 15) - 1);
+  const m = (d) => fmt(d, { month: 'short' });
+  return m(a) === m(b) ? m(a) : m(a) + '–' + m(b);
+}
+function viewMap() {
+  const cur = milestoneIndex(DAYS[curN() - 1].week.milestone);
+  const sel = mapState.sel != null ? mapState.sel : cur;
+  const e = MAP_E[sel], st = msStatus(sel), isDoneM = st === 'done', isNow = st === 'now';
+  const col = { read: ['#7A2E1A', 3, ''], next: ['#B5651D', 3, '8 6'], future: ['#8A6A44', 2.5, '6 6'], possible: ['#6B5A42', 2.5, '1 6'] };
+  const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
+  const routes = e.routes.map((r) => { const k = r.k === 'possible' ? 'possible' : isDoneM ? 'read' : isNow ? 'next' : 'future'; return { d: r.d, c: col[k][0], w: col[k][1], da: col[k][2] }; });
+  e.places.forEach((p) => { if (Math.abs(p.lx - p.x) > 40) routes.push({ d: 'M' + p.x + ' ' + p.y + 'L' + (p.a === 'end' ? p.lx + 4 : p.lx - 4) + ' ' + (p.ly + 6), c: '#6B5A42', w: 1, da: '' }); });
+  const hereName = isNow ? HERE[DAYS[curN() - 1].week.id] : null;
+  const places = e.places.map((p) => { const here = hereName === p.n;
+    return `${here ? `<span class="here" style="position:absolute;left:${pct(p.x, 900)};top:${pct(p.y, 640)};width:44px;height:44px;border-radius:50%;border:2px solid #7A2E1A;transform:translate(-50%,-50%)"></span>` : ''}<span style="position:absolute;left:${pct(p.x, 900)};top:${pct(p.y, 640)};width:11px;height:11px;border-radius:50%;background:${here ? '#7A2E1A' : '#3E2F1C'};border:2px solid #E9DCC0;transform:translate(-50%,-50%)"></span><span style="position:absolute;left:${pct(p.lx, 900)};top:${pct(p.ly, 640)};max-width:210px;${p.a === 'end' ? 'transform:translateX(-100%);text-align:right' : ''}"><span style="display: block; font-family: 'IM Fell English', Georgia, serif; font-size: ${isPhone() ? 11 : 16}px; line-height: 1.1; color: #3E2F1C">${esc(p.n)}</span><span style="display: ${isPhone() ? 'none' : 'block'}; font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 12px; line-height: 1.2; color: #6B5A42">${esc(p.m)}</span></span>`; }).join('');
+  const mDays = milestoneDays(e.t), mDone = mDays.filter((x) => isDone(x.n)).length;
+  const mWeeks = [...new Set(mDays.map((x) => x.wi))], curWi = weekOfN(curN());
+  const reachedList = MAP_E.map((m, i) => i).filter((i) => msStatus(i) === 'done');
+  const read = {}; DAYS.filter((d) => isDone(d.n)).forEach((d) => parseRef(d.day.ref).forEach((s) => { for (let c = s.c1; c <= s.c2; c++) (read[s.b] = read[s.b] || new Set()).add(c); }));
+  const bk = (ab, b) => { const n = read[b] ? read[b].size : 0, p = Math.round(n / CHAPTERS[b] * 100); const s2 = n >= CHAPTERS[b] ? 'background:#4F8A63;color:#FFFFFF' : n ? `background:linear-gradient(90deg,#C9650F ${p}%,#F6E3CC ${p}%);color:#3A2A1C` : 'background:#F1EEE9;color:#8A8178';
+    return `<span title="${BOOKS[b][0]}${n ? ' · ' + n + ' of ' + CHAPTERS[b] + ' chapters' : ''}" style="display:inline-grid;place-items:center;min-width:46px;height:30px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:600;box-sizing:border-box;${s2}">${ab}</span>`; };
+  const fin = Object.keys(read).filter((b) => read[b].size >= CHAPTERS[b]).length, prog = Object.keys(read).length - fin;
+  const line = 'flex:1;height:3px;';
+  const eras = MAP_E.map((x, i) => { const s2 = msStatus(i), done = s2 === 'done', now = s2 === 'now', on = i === sel;
+    return `<button type="button" data-act="pickms" data-i="${i}" aria-pressed="${on}" style="border:0;padding:10px 8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;font-family:inherit;color:#1F1D1A;background:${on ? '#F4ECE0' : 'transparent'}">
+            <span style="display: flex; align-items: center; width: 100%"><span style="${line}${i === 0 ? 'background:transparent' : (done || now) ? 'background:#4F8A63' : 'background:#E8E3DC'}"></span><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;box-sizing:border-box;${done ? 'background:#4F8A63;color:#FFFFFF' : now ? 'background:#FFFFFF;border:3px solid #B85C0E;color:#B85C0E' : 'background:#F1EEE9;color:#6B655D;border:2px solid #E1DBD2'}${on ? ';box-shadow:0 0 0 4px #E9C9A6' : ''}">${done ? '✓' : i + 1}</span><span style="${line}${i === MAP_E.length - 1 ? 'background:transparent' : done ? 'background:#4F8A63' : 'background:#E8E3DC'}"></span></span>
+            <span style="font-size:13px;line-height:1.3;${on ? 'font-weight:700;color:#8A440A' : done ? 'font-weight:600' : 'font-weight:500;color:#4A453F'}">${esc(x.t)}</span>
+            <span style="font-size: 11px; color: #6B655D">${esc(x.refs)}</span>
+            <span style="font-size: 11px; color: #8A8178">${msWhen(i)}</span>
+          </button>`; }).join('');
+  const reachedCard = reachedList.length ? reachedList.map((i) => { const md = milestoneDays(MAP_E[i].t), last = md[md.length - 1]; const ch = new Set(); md.forEach((x) => parseRef(x.day.ref).forEach((s) => { for (let c = s.c1; c <= s.c2; c++) ch.add(s.b + ':' + c); }));
+    const wks = [...new Set(md.map((x) => x.week))], vl = wks.filter((w) => S.learned[w.id]).length; const a = iso(dateOf(md[0].n)), b = iso(dateOf(last.n)); const fk = pastFastDates().filter((k) => k >= a && k <= b && fastKept(k)).length;
+    const fd = S.days[last.n] && S.days[last.n].doneAt ? parseIso(S.days[last.n].doneAt) : dateOf(last.n);
+    return `<div style="display: flex; gap: 14px; align-items: center">
+          <span aria-hidden="true" style="flex: 0 0 52px; height: 52px; border-radius: 50%; background: #E3EFE6; color: #2F5F3E; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(MAP_E[i].t)}</span><span style="font-size: 13px; color: #6B655D">${esc(MAP_E[i].refs)} · finished ${dm(fd)}</span><span style="font-size: 13px; color: #6B655D">${ch.size} ${ch.size === 1 ? 'chapter' : 'chapters'} · ${vl} memory ${vl === 1 ? 'verse' : 'verses'} · ${fk} ${fk === 1 ? 'fast' : 'fasts'}</span></div></div>`; }).join('')
+    : `<span style="font-size: 14px; color: #6B655D">Your first milestone is ${esc(MAP_E[cur].t)}. Finish its readings and it will appear here.</span>`;
+  const god = isDoneM || isNow ? GOD[sel] : null;
+  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    ${progressTabs('map')}
+  </div>
+</header>
+<main style="max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">Milestones</span>
+    <h1 style="font-size: 36px; font-weight: 600">Your journey through the story</h1>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 2 1 640px; min-width: 0; background: #E9DCC0; border: 1px solid #CDBB98; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; background: #E2D3B3; border-bottom: 1px solid #CDBB98">
+        <span style="font-family: 'IM Fell English', Georgia, serif; font-size: 20px; color: #3E2F1C">${esc(e.map)}</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #4A3B28">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="26" height="8" aria-hidden="true"><path d="M1 4h24" stroke="#7A2E1A" stroke-width="3"/></svg>Read</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="26" height="8" aria-hidden="true"><path d="M1 4h24" stroke="#B5651D" stroke-width="3" stroke-dasharray="6 4"/></svg>Coming up</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="26" height="8" aria-hidden="true"><path d="M1 4h24" stroke="#6B5A42" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/></svg>Possible route</span>
+        </div>
+      </div>
+      <div class="keep-colour" style="position: relative; width: 100%; aspect-ratio: 900 / 640; max-width: 100%">
+        ${MAP_SVG}
+        ${routes.map((r) => `<svg viewBox="0 0 900 640" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"><path d="${r.d}" fill="none" stroke="${r.c}" stroke-width="${r.w}" stroke-dasharray="${r.da}" stroke-linecap="round"></path></svg>`).join('')}
+        ${places}
+      </div>
+      <div style="padding: 12px 18px; background: #E2D3B3; border-top: 1px solid #CDBB98; font-size: 13px; color: #4A3B28">${e.places.length === 0 || sel === 13 ? 'This part of the story reaches west of this map. The map will zoom out to follow it.' : 'Places carry their modern names underneath. Debated locations are marked as such.'}</div>
+    </section>
+
+    <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section style="${card(12, 22)}">
+        <span style="font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:${isDoneM ? '#2F5F3E' : isNow ? '#A9530C' : '#6B655D'}">${isDoneM ? 'Milestone reached' : isNow ? 'Current milestone' : 'Coming up'}</span>
+        <h2 style="font-size: 24px; font-weight: 600; line-height: 1.2">${esc(e.t)}</h2>
+        <span style="font-size: 14px; color: #6B655D">${esc(e.refs)} · ${msWhen(sel)}</span>
+        <p style="margin: 0; color: #3A3530">${esc(e.blurb)}</p>
+        ${god ? `<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: #FBEEE2"><span style="font-size: 12px; font-weight: 600; color: #8A440A">${isDoneM ? 'What it showed you about God' : 'What it’s showing you about God so far'}</span><span style="font-size: 15px; color: #3A2A1C">${esc(god)}</span></div>` : ''}
+        ${isNow && mDays.length ? `<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; border-radius: 4px; background: #F1EEE9; overflow: hidden"><div style="width: ${Math.round(mDone / mDays.length * 100)}%; height: 100%; background: #C9650F"></div></div><span style="font-size: 13px; color: #6B655D">Week ${Math.max(1, mWeeks.indexOf(curWi) + 1)} of ${mWeeks.length} · ${mDays.length - mDone} ${mDays.length - mDone === 1 ? 'day' : 'days'} to go</span></div>` : ''}
+        ${isDoneM ? `<a href="#journal" style="font-size: 14px; font-weight: 500">See what you wrote in this milestone</a>` : ''}
+      </section>
+      <section style="${card(12, 22)}">
+        <h3 style="font-size: 16px; font-weight: 600">Milestones reached</h3>
+        ${reachedCard}
+      </section>
+    </aside>
+  </div>
+
+  <section style="${card(14, 22)}">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+      <h2 style="font-size: 20px; font-weight: 600">The 66 books</h2>
+      <span style="font-size: 13px; color: #6B655D">${fin} finished · ${prog} in progress · each fills in as you finish it</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">Old Testament</span><div style="display: flex; flex-wrap: wrap; gap: 4px">${AB.OT.map((a, b) => bk(a, b)).join('')}</div></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">New Testament</span><div style="display: flex; flex-wrap: wrap; gap: 4px">${AB.NT.map((a, b) => bk(a, b + 39)).join('')}</div></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #4A453F">
+      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #4F8A63"></span>Finished</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #C9650F 60%, #F6E3CC 60%)"></span>In progress</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #F1EEE9"></span>Still to come</span>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+      <h2 style="font-size: 20px; font-weight: 600">The whole story, milestone by milestone</h2>
+      <span style="font-size: 13px; color: #6B655D">${reachedList.length} reached · ${15 - reachedList.length} to go · pick one to see it on the map</span>
+    </div>
+    <div style="overflow-x: auto; padding-bottom: 6px"><div style="display: grid; grid-template-columns: repeat(15, 132px)">${eras}</div></div>
+  </section>
+</main>`);
+}
+
+/* ---------- Games ---------- */
+const BADGE_BOTH = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#E3EFE6;color:#2F5F3E';
+const BADGE_ONLINE = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#E4ECF4;color:#2C4A66';
+const gameInfo = (gid) => { for (const [, list] of GAMES) for (const g of list) if (g[0] === gid) return g; return gid === 'missed' ? ['missed', 'Questions to try again', '', false] : null; };
+const gstore = () => (S.games = S.games || { best: {}, missed: [] });
+const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.max(0, t) % 60).padStart(2, '0');
+const qid = (q) => GQ.indexOf(q);
+const LEVELS = ['Beginner', 'Mature', 'Scholar'];
+function viewGames() {
+  const st = gstore(), missed = st.missed.length;
+  const bestText = (gid) => { const b = st.best[gid]; return b ? 'Best ' + b.right + '/' + b.total : ''; };
+  const ch = [['Read together', 'Starts when friends join'], ['Memory verse challenge', 'Starts when friends join'], ['Fast together', 'Starts when friends join'], ['Prayer partners', 'Starts when friends join'], ['Pass it on', 'Starts when friends join'], ['Bonus season', 'Proverbs in 31 days · coming later', true]];
+  return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
+  <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" data-act="invite" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite friends to play</button>
+      <button type="button" data-act="friendsoon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Friends · 0</button>
+      <button type="button" data-act="friendsoon" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Invites · 0</button>
+    </div>
+  </div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">Learn by playing · every answer is a tap</span>
+      <h1 style="font-size: 36px; font-weight: 600">Games</h1>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4A453F">
+      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="${BADGE_BOTH}">Offline + online</span>alone offline, friends online</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="${BADGE_ONLINE}">Online only</span>needs the internet</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div style="flex: 3 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      ${GAMES.map(([title, list]) => `<section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="font-size: 19px; font-weight: 600">${title}</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px">
+            ${list.map(([gid, name, desc, on]) => `<a href="#game/${gid}" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #1F1D1A">
+                <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 16px">${name}</span></span>
+                <span style="font-size: 13px; color: #4A453F">${desc}</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px"><span style="${on ? BADGE_ONLINE : BADGE_BOTH}">${on ? 'Online only' : 'Offline + online'}</span><span style="font-size: 11px; color: #6B655D; padding: 2px 0">${bestText(gid)}</span></span>
+              </a>`).join('')}
+          </div>
+        </section>`).join('')}
+    </div>
+
+    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section style="${card(12, 20)}">
+        <h3 style="font-size: 16px; font-weight: 600">Questions to try again</h3>
+        <span style="font-size: 14px; color: #4A453F">${missed ? `${missed} ${missed === 1 ? 'question' : 'questions'} you missed will come back in your next games until you've got them.` : 'Questions you miss will come back in your next games until you’ve got them.'}</span>
+        ${missed ? '<a href="#game/missed" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Practise missed questions</a>' : ''}
+      </section>
+      <section style="${card(10, 20)}">
+        <h3 style="font-size: 16px; font-weight: 600">Head to head</h3>
+        <span style="font-size: 14px; color: #4A453F; padding-top: 8px; border-top: 1px solid #F1EEE9">Play a friend and your record together will show here.</span>
+        <span style="font-size: 12px; color: #6B655D">Wins and losses across all games with each friend</span>
+      </section>
+      <section style="${card(10, 20)}">
+        <h3 style="font-size: 16px; font-weight: 600">Group challenges</h3>
+        ${ch.map(([n, s2, both]) => `<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding-top: 8px; border-top: 1px solid #F1EEE9"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 14px">${n}</span><span style="font-size: 12px; color: #6B655D">${s2}</span></span><span style="${both ? BADGE_BOTH : BADGE_ONLINE}">${both ? 'Both' : 'Online'}</span></div>`).join('')}
+      </section>
+    </aside>
+  </div>
+</main>`);
+}
+const gs = { gid: null, scope: 1, who: 0, qi: 1, ti: 1, lvl: 1 };
+function phoneCol(inner) { return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center"><div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">${inner}</div></div>`; }
+function viewGameSetup(gid) {
+  const info = gameInfo(gid); if (!info) return viewGames();
+  if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, ti: 1, lvl: MATURE.includes(gid) ? 1 : 0 });
+  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
+  const tOpts = times[counts[gs.qi]].map((m) => m + ' min').concat(gs.who === 0 ? ['No timer'] : []);
+  if (gs.ti >= tOpts.length) gs.ti = 1;
+  const cardS = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:10px 14px;border-radius:12px;cursor:pointer;color:#1F1D1A;font-size:14px;font-family:inherit;' + (on ? 'border:2px solid #B85C0E;background:#FFFBF6' : 'border:1px solid #E1DBD2;background:#FFFFFF');
+  const seg = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
+  const segWrap = (n) => `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#EDE8E1`;
+  const cw = WEEKS[weekOfN(curN())];
+  const scopes = [['This week', shortTitle(cw)], ['This week + earlier weeks', 'Everything you’ve read so far · ' + Math.max(1, Math.min(todayN(), DAYS.length)) + ' days'], ['The whole Bible', 'Includes parts you haven’t read yet']];
+  const whos = [['Alone', 'Works offline'], ['With friends, live', 'Online · invite friends in the app'], ['With friends, in your own time', 'Online · results when everyone’s done']];
+  const group = (label, key, cur, list, from = 0) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="display: flex; flex-direction: column; gap: 6px">${list.map((x, i) => i < from ? '' : `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${cardS(i === cur)}"><span style="font-weight: 600">${x[0]}</span><span style="font-size: 12px; color: #6B655D">${x[1]}</span></button>`).join('')}</div></div>`;
+  const segs = (label, key, cur, list) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="${segWrap(list.length)}">${list.map((x, i) => `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${seg(i === cur)}">${x}</button>`).join('')}</div></div>`;
+  const tLabel = tOpts[gs.ti], friends = gs.who > 0;
+  const summary = counts[gs.qi] + ' questions · ' + (tLabel === 'No timer' ? 'take as long as you like' : tLabel + ' for the whole game, one countdown') + '. Tap an answer and the next question appears. Your score and all the answers, with explanations and where they’re found, show at the end.';
+  return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
+    <a href="#games" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${gid === 'missed' ? 'Practice' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span><h1 style="font-size: 21px; font-weight: 600">${esc(info[1])}</h1></div>
+  </div>
+  ${gid === 'missed' ? '' : group('Questions from', 'scope', gs.scope, scopes)}
+  ${group('Play', 'who', gs.who, whos, info[3] ? 1 : 0)}
+  ${segs('Number of questions', 'qi', gs.qi, counts.map(String))}
+  ${segs('Time for the whole game', 'ti', gs.ti, tOpts)}
+  ${segs('Difficulty', 'lvl', gs.lvl, LEVELS)}
+  <div style="padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC; font-size: 13px; color: #3A3530">${summary}</div>
+  ${friends ? '<div style="padding: 12px 14px; border-radius: 12px; background: #FBEEE2; font-size: 13px; color: #5A3410">Playing with friends needs accounts, which come in the next update. Choose <strong>Alone</strong> to play now.</div>' : ''}
+  <button type="button" data-act="${friends ? 'friendsoon' : 'gstart'}" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: ${friends ? '#EDE8E1' : '#B85C0E'}; color: ${friends ? '#8A8178' : '#FFFFFF'}; font-weight: 700; font-size: 16px">${friends ? 'Choose friends to invite' : 'Start game'}</button>`);
+}
+let game = null, gameTimer = null;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function buildQuestions() {
+  const counts = [5, 10, 15, 20], want = counts[gs.qi], gid = gs.gid, lvl = gs.lvl + 1;
+  const cw = weekOfN(curN()), reached = WEEKS.slice(0, cw + 1).map((w) => w.id), all = WEEKS.map((w) => w.id);
+  const inScope = (q) => gs.scope === 0 ? q.w === WEEKS[cw].id : gs.scope === 1 ? reached.includes(q.w) : (q.w == null || all.includes(q.w));
+  const rank = (list) => shuffle(list.slice()).sort((a, b) => Math.abs(a.l - lvl) - Math.abs(b.l - lvl));
+  let pool = [], note = '';
+  if (gid === 'missed') pool = gstore().missed.map((i) => GQ[i]).filter(Boolean);
+  else if (gid === 'race' || gid === 'recall') {
+    const weeks = gs.scope === 0 ? [WEEKS[cw]] : gs.scope === 1 ? WEEKS.slice(0, cw + 1) : WEEKS;
+    const texts = await Promise.all(weeks.map((w) => verseText(w.verse)));
+    const allPhr = texts.flatMap((t) => phrases(t));
+    weeks.forEach((w, k) => {
+      const ph = phrases(texts[k]); if (ph.length < 2) return;
+      for (let i = 1; i < ph.length; i++) {
+        const wrong = shuffle(allPhr.filter((p) => p !== ph[i])).slice(0, 2);
+        const shown = gid === 'race' ? '“…' + ph[i - 1] + '”' : '“' + ph.slice(0, i).join(' ') + '”';
+        pool.push({ g: gid, w: w.id, l: gid === 'race' ? 1 : 2, q: (gid === 'race' ? 'What comes next? ' : 'Finish the passage: ') + shown, o: [ph[i], ...wrong], a: 0, why: '“' + texts[k] + '”', ref: pretty(w.verse), gen: true });
+      }
+    });
+    pool = shuffle(pool);
+  } else pool = rank(GQ.filter((q) => q.g === gid && inScope(q)));
+  if (pool.length < want && gid !== 'missed') {
+    const extra = rank(GQ.filter((q) => q.g !== gid && !pool.includes(q) && inScope(q) && (q.g === 'quiz' || (MATURE.includes(gid) === MATURE.includes(q.g)))));
+    if (extra.length) note = 'Some questions come from other games, because this one has fewer questions on your readings so far.';
+    pool = pool.concat(extra);
+  }
+  if (pool.length < want && gid !== 'missed' && gs.scope < 2) {
+    pool = pool.concat(rank(GQ.filter((q) => !pool.includes(q) && (q.w == null || all.includes(q.w)))));
+    note = 'Some questions come from parts of the Bible you haven’t reached yet.';
+  }
+  const qs = pool.slice(0, want).map((q) => { const order = shuffle([0, 1, 2]); return { ...q, opts: order.map((i) => q.o[i]), right: order.indexOf(q.a) }; });
+  return { qs, note };
+}
+async function startGame() {
+  const { qs, note } = await buildQuestions();
+  if (!qs.length) { toast('No questions here yet. Try The whole Bible.'); return; }
+  const counts = [5, 10, 15, 20], times = { 5: [1, 2, 3], 10: [2, 3, 5], 15: [3, 5, 8], 20: [5, 7, 10] };
+  const tOpts = times[counts[gs.qi]];
+  const limit = gs.ti < tOpts.length ? tOpts[gs.ti] * 60 : 0;
+  game = { gid: gs.gid, qs, note, i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
+  location.hash = '#play';
+}
+function viewPlay() {
+  if (!game) return viewGames();
+  const g = game, info = gameInfo(g.gid), q = g.qs[Math.min(g.i, g.qs.length - 1)];
+  const low = g.limit && g.left <= 20;
+  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span style="font-size: 13px; font-weight: 600">Question ${g.i + 1} of ${g.qs.length}</span>
+    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E; font-weight: 600">Solo · ${LEVELS[gs.lvl]}</span>
+    <span id="clock" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:${low ? '#C2410C' : '#1F1D1A'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(g.left) : mmss(g.used)}</span></span>
+  </div>
+  <div style="height: 6px; border-radius: 3px; background: #EDE8E1; overflow: hidden"><div id="timebar" style="height:100%;transition:width 1s linear;width:${g.limit ? g.left / g.limit * 100 : g.i / g.qs.length * 100}%;background:${low ? '#C2410C' : '#C9650F'}"></div></div>
+  <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+    <div style="display: flex; gap: 6px">${g.qs.map((_, k) => `<span style="flex:1;height:6px;border-radius:3px;background:${k < g.i ? '#2B2723' : k === g.i ? '#C9650F' : '#E1DBD2'}"></span>`).join('')}</div>
+    <section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: #A9530C">${esc(g.gid === 'missed' ? (gameInfo(q.g) || info)[1] : info[1])}</span>
+      <h1 style="font-size: 20px; font-weight: 600; line-height: 1.35">${esc(q.q)}</h1>
+    </section>
+    <div style="display: flex; flex-direction: column; gap: 8px">${q.opts.map((t, k) => `<button type="button" data-act="gpick" data-k="${k}" style="display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:14px;font-size:15px;color:#1F1D1A;cursor:pointer;font-family:inherit;transition:background .15s;${g.flash === k ? 'border:2px solid #B85C0E;background:#FBEEE2' : 'border:1px solid #E1DBD2;background:#FFFFFF'}"><span style="flex: 0 0 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; background: #F1EEE9; color: #4A453F">${'ABC'[k]}</span><span style="flex: 1; text-align: left">${esc(t)}</span></button>`).join('')}</div>
+    <span style="margin-top: auto; text-align: center; font-size: 12px; color: #6B655D">Answers and scores are shown when the game ends</span>
+    <button type="button" data-act="gquit" style="align-self: center; min-height: 36px; border: 0; background: transparent; font-size: 13px; color: #6B655D; text-decoration: underline">End game</button>
+  </div>`);
+}
+function tickGame() {
+  clearInterval(gameTimer);
+  gameTimer = setInterval(() => {
+    if (!game || game.done || location.hash !== '#play') { clearInterval(gameTimer); return; }
+    game.used = Math.round((Date.now() - game.started) / 1000);
+    if (game.limit) {
+      game.left = Math.max(0, game.limit - game.used);
+      const c = $('#clockt'), b = $('#timebar'), low = game.left <= 20;
+      if (c) { c.textContent = mmss(game.left); $('#clock').style.color = low ? '#C2410C' : '#1F1D1A'; }
+      if (b) { b.style.width = (game.left / game.limit * 100) + '%'; b.style.background = low ? '#C2410C' : '#C9650F'; }
+      if (game.left <= 0) endGame();
+    } else { const c = $('#clockt'); if (c) c.textContent = mmss(game.used); }
+  }, 1000);
+}
+function endGame() {
+  if (!game || game.done) return;
+  game.done = true; clearInterval(gameTimer);
+  game.used = Math.min(game.limit || 1e9, Math.round((Date.now() - game.started) / 1000));
+  const st = gstore();
+  game.right = game.qs.filter((q, i) => game.picks[i] === q.right).length;
+  game.score = game.right * 1000 + (game.limit ? Math.max(0, game.limit - game.used) * 10 : 0);
+  game.qs.forEach((q, i) => { if (q.gen) return; const id = qid(GQ.find((x) => x.q === q.q && x.g === q.g)); if (id < 0) return; if (game.picks[i] === q.right) st.missed = st.missed.filter((x) => x !== id); else if (!st.missed.includes(id)) st.missed.push(id); });
+  const b = st.best[game.gid];
+  game.newBest = game.gid !== 'missed' && (!b || game.score > b.score);
+  game.prevBest = b;
+  if (game.newBest) st.best[game.gid] = { score: game.score, right: game.right, total: game.qs.length, time: game.used, date: iso(today()) };
+  save(true);
+  location.hash = '#results';
+}
+function viewResults() {
+  if (!game || !game.done) return viewGames();
+  const g = game, info = gameInfo(g.gid), best = gstore().best[g.gid];
+  const tag = `${info[1]} · ${g.qs.length} questions · ${g.limit ? g.limit / 60 + ' min' : 'no timer'}`;
+  const title = g.right === g.qs.length ? 'Perfect score!' : g.newBest && g.prevBest ? 'A new personal best!' : 'You got ' + g.right + ' of ' + g.qs.length;
+  const M = ['Gold', '#E2B33C', '#9A7417', '#2A1E05'];
+  const medal = g.right / g.qs.length >= .8 ? `<span aria-label="Gold medal" style="position:relative;flex:0 0 32px;height:32px;margin-top:8px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:${M[1]};color:${M[3]};box-shadow:inset 0 0 0 3px ${M[2]}"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" style="position:absolute;top:-9px;left:9px"><path d="M1 0h4l2 5 2-5h4l-4 10H5Z" fill="${M[2]}"></path></svg>1</span>` : '<span style="flex:0 0 32px;height:32px;display:grid;place-items:center;font-weight:700;color:#CFC8BE">1</span>';
+  const ok = 'font-size:13px;font-weight:600;color:#2F5F3E', bad = 'font-size:13px;font-weight:600;color:#9A3412';
+  const missedN = g.qs.filter((q, i) => g.picks[i] !== q.right).length;
+  return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(tag)}</span>
+      <h1 style="font-size: 26px; font-weight: 700">${title}</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;background:#3B352F">${medal}<span style="flex: 1">You${S.profile.name ? ' (' + esc(S.profile.name) + ')' : ''}</span><span style="font-size: 12px; color: #CFC8BE">${g.right}/${g.qs.length} · ${mmss(g.used)}</span><span style="font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums">${g.score.toLocaleString('en-GB')}</span></div>
+    <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = correct answers, with a bonus for time left</span>
+  </section>
+  ${g.gid !== 'missed' ? `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 17px; font-weight: 600">Your record</h2><span style="font-size: 12px; color: #6B655D">${esc(info[1])}</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Personal best</span><span style="font-variant-numeric: tabular-nums"><strong>${best.right}/${best.total}</strong> · ${mmss(best.time)} · ${best.score.toLocaleString('en-GB')}</span></div>
+    <span style="font-size: 12px; color: #6B655D">${g.newBest ? (g.prevBest ? 'You beat your old best of ' + g.prevBest.right + '/' + g.prevBest.total + '!' : 'Your first score in this game.') : 'Set on ' + dm(parseIso(best.date)) + '. Play again to beat it.'}</span>
+  </section>` : ''}
+  ${g.note ? `<span style="font-size: 12px; color: #6B655D; text-align: center">${g.note}</span>` : ''}
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 18px; font-weight: 600">Your answers</h2><span style="font-size: 13px; font-weight: 600; color: #2F5F3E">${g.right} of ${g.qs.length} right</span></div>
+    ${g.qs.map((q, i) => { const right = g.picks[i] === q.right, said = g.picks[i] == null ? 'No answer' : q.opts[g.picks[i]];
+      return `<article style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;${right ? 'border:1px solid #E8E3DC' : 'border:2px solid #F0C9B4'}">
+        <span style="font-size: 12px; font-weight: 600; color: #6B655D">Question ${i + 1}</span>
+        <span style="font-weight: 600">${esc(q.q)}</span>
+        <span style="${right ? ok : bad}">${right ? '✓ You said: ' : '✗ You said: '}${esc(said)}</span>
+        ${right ? '' : `<span style="font-size: 13px; font-weight: 600; color: #2F5F3E">✓ Answer: ${esc(q.opts[q.right])}</span>`}
+        <span style="font-size: 14px; color: #3A3530">${esc(q.why)}</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 12px; color: #6B655D">Found in</span><a href="${outsideLinks(q.ref.split(';')[0], S.profile.outside).gateway}" target="_blank" rel="noopener" style="font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #F2F7F3; border: 1px solid #CFE2D4; color: #2F5F3E; text-decoration: none">${esc(pretty(q.ref))}</a></div>
+      </article>`; }).join('')}
+    ${missedN ? `<span style="font-size: 12px; color: #6B655D; text-align: center">The ${missedN === 1 ? 'question' : 'questions'} you missed will come back in a later game.</span>` : ''}
+  </section>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <button type="button" data-act="gstart" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">Rematch</button>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" data-act="gshare" style="min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Share results</button>
+      <a href="#games" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Back to games</a>
+    </div>
+  </div>`);
 }
 
 /* ---------- screens for later stages ---------- */
@@ -1384,15 +2028,19 @@ function route() {
   else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : +a, b); after = fillPractice; }
   else if (r === 'settings') { html = viewSettings(); if (a) after = () => { const t = $('#' + a); if (t) t.scrollIntoView({ block: 'start' }); }; }
   else if (r === 'fast' || fastHome) html = viewFast();
-  else if (r === 'map') html = viewSoon('Journey map', 'Follow the story across ancient maps, milestone by milestone.', 'map');
-  else if (r === 'progress') html = viewSoon('Progress', 'Your readings, streaks, answered prayers and verses learned, all in one place.', 'progress');
-  else if (r === 'goals') html = viewSoon('Goals', 'Set goals for your reading, memory verses and fasting, and celebrate when you reach them.', 'goals');
-  else if (r === 'games') html = viewSoon('Games', 'Quizzes and challenges on what you’ve read, alone or with friends.', 'games');
+  else if (r === 'map') html = viewMap();
+  else if (r === 'progress') html = viewProgress();
+  else if (r === 'goals') html = viewGoals();
+  else if (r === 'games') html = viewGames();
+  else if (r === 'game') html = viewGameSetup(a);
+  else if (r === 'play') { html = viewPlay(); after = () => { if (game && !game.done) tickGame(); }; }
+  else if (r === 'results') html = viewResults();
   else { html = (isPhone() ? viewHomePhone() : viewHome()) + welcomeSheet(); after = startHero; }
   app().innerHTML = html;
   if (!b || r !== 'day') window.scrollTo(0, 0);
   if (after) after();
   fillVerses(); fillMins();
+  if (S.onboarded && !$('#celebrate')) checkGoals();
 }
 let lastPhone = null;
 window.addEventListener('resize', () => { const p = isPhone(); if (lastPhone !== null && p !== lastPhone && S && S.onboarded && /^#?(home|plan)?$/.test(location.hash)) route(); lastPhone = p; });
@@ -1449,6 +2097,29 @@ async function shareTextOut(title, text) {
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into any app.'); } catch (e) { toast('Sharing isn’t available here.'); }
 }
 
+function appUrl() { return location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://quojonii.github.io/Remain/'; }
+function addStarterGoal() {
+  const g = { daily: ['Reading days', 'Read every day for the first 90 days', 90], five: ['Reading days', 'Study 5 days a week for the first 90 days', 64], verses: ['Memory verses', 'Learn every memory verse in the first 90 days', 13] }[S.goal];
+  S.goals = S.goals || [];
+  S.goals.push({ id: 'm90', title: 'Reach the first 90 days', kind: 'Milestone', target: 90, by: iso(addDays(start(), 89)), why: '', created: S.profile.startDate, reached: null });
+  if (g) S.goals.push({ id: 'g0', title: g[1], kind: g[0], target: g[2], by: iso(addDays(start(), 89)), why: '', created: S.profile.startDate, reached: null });
+}
+function remindersIcs() {
+  const r = S.reminders, url = appUrl(), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const d0 = iso(today() < start() ? start() : today()).replace(/-/g, '');
+  const ev = (id, title, time, desc, rule) => ['BEGIN:VEVENT', 'UID:remain-' + id + '@quojonii.github.io', 'DTSTAMP:' + stamp, 'DTSTART:' + d0 + 'T' + time.replace(':', '') + '00', 'DURATION:PT15M', 'RRULE:' + rule, 'SUMMARY:' + title, 'DESCRIPTION:' + desc + '\\n' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+  const evs = [ev('morning', 'Remain · Morning reading', r.morning, 'Time for today\u2019s reading and the six questions.', 'FREQ=DAILY'), ev('midday', 'Remain · Midday check-in', r.midday, 'Recall the memory verse without looking. Have you practised today\u2019s answer to question 6?', 'FREQ=DAILY'), ev('evening', 'Remain · Evening reflection', r.evening, 'Look back on the day and pray.', 'FREQ=DAILY')];
+  if (r.fastEve && S.fasting.often !== 'off') { const days = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']; evs.push(ev('fasteve', 'Remain · Fast tomorrow', r.evening, 'Tomorrow is a fasting day. Prepare your heart and your meals.', 'FREQ=WEEKLY;BYDAY=' + days[(S.fasting.day + 6) % 7])); }
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Remain//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Remain', ...evs, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function addToCalendar() {
+  try {
+    const blob = new Blob([remindersIcs()], { type: 'text/calendar' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'remain-reminders.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Open the file to add the reminders to your calendar.');
+  } catch (e) { toast('Calendar files can\u2019t be saved here.'); }
+}
 /* ---------- events ---------- */
 function setPath(path, value) { const parts = path.split('.'); if (parts.length === 1) S[parts[0]] = value; else S[parts[0]][parts[1]] = value; save(); }
 document.addEventListener('input', (e) => {
@@ -1459,6 +2130,7 @@ document.addEventListener('input', (e) => {
     if ((c === 6) !== (before === 6) || stepChanged(n)) { const id = t.id, pos = t.selectionStart; rerender(); const el = $('#' + id); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
     updateWa();
   } else if (t.dataset.act === 'myprayer') { dayRec(curDayFromHash()).prayer = t.value; save(); updateWa(); }
+  else if (t.dataset.review) { S.reviews = S.reviews || {}; S.reviews[t.dataset.review] = t.value; save(); }
   else if (t.dataset.fq != null) { const k = t.dataset.key; S.fastNotes[k] = S.fastNotes[k] || ['', '', '']; S.fastNotes[k][+t.dataset.fq] = t.value; save(); }
   else if (t.id === 'jsearch') { journalState.q = t.value; const v = t.value; app().innerHTML = viewJournal(); const el = $('#jsearch'); el.focus(); el.setSelectionRange(v.length, v.length); }
   else if (t.id === 'find') { planState.q = t.value; const v = t.value; app().innerHTML = viewPlan(); const el = $('#find'); el.focus(); el.setSelectionRange(v.length, v.length); }
@@ -1512,7 +2184,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
   else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }
   else if (act === 'pickgoal') { S.goal = t.dataset.v; save(); app().innerHTML = viewSetup(); }
-  else if (act === 'setupnext') { if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); save(true); location.hash = '#home'; route(); } }
+  else if (act === 'setupnext') { if (setupStep === 1 && !(S.profile.name || '').trim()) { const er = $('#nameErr'), inp = $('#oname'); if (er) er.style.display = 'block'; if (inp) { inp.style.borderColor = '#C2410C'; inp.focus(); } return; } if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); addStarterGoal(); save(true); location.hash = '#home'; route(); } }
   else if (act === 'setupback') { setupStep = Math.max(1, setupStep - 1); app().innerHTML = viewSetup(); }
   else if (act === 'prayedfor') { const p = S.prayers.find((x) => x.id === t.dataset.id); const d = iso(today()); p.prayed = p.prayed || []; if (p.prayed.includes(d)) p.prayed = p.prayed.filter((x) => x !== d); else p.prayed.push(d); save(); rerender(); }
   else if (act === 'answerform') { answering = answering === t.dataset.id ? null : t.dataset.id; rerender(); const a = $('#an'); if (a) a.focus(); }
@@ -1536,12 +2208,36 @@ document.addEventListener('click', async (e) => {
   else if (act === 'jshare') { const nn = +t.dataset.n; shareTextOut('Remain · Day ' + nn, shareText(nn)); }
   else if (act === 'endfast') { const k = t.dataset.key; if (S.fasts[k] === false) delete S.fasts[k]; else { S.fasts[k] = false; toast('That’s okay. Thank God for today and eat something light.'); } save(true); rerender(); }
   else if (act === 'welcomego') { const choice = ($('#welcome input:checked') || {}).value; S.welcomed = iso(today()); save(true); const w = $('#welcome'); if (w) w.remove(); if (choice === 'both') location.hash = '#day/' + t.dataset.n; else toast(choice === 'spread' ? 'Your missed reading stays in this week’s list. Read it a little at a time.' : 'Carry on. Your missed reading stays in the plan.'); }
+  else if (act === 'goalidea') { $('#gTitle').value = t.dataset.t; $('#gType').value = t.dataset.k; $('#gTarget').value = t.dataset.n; $('#gBy').value = +t.dataset.d ? iso(addDays(today(), +t.dataset.d)) : iso(addDays(start(), 89)); $('#gTitle').focus(); }
+  else if (act === 'goaldel') { S.goals = S.goals.filter((g) => g.id !== t.dataset.id); save(true); rerender(); }
+  else if (act === 'goalplus') { const g = S.goals.find((x) => x.id === t.dataset.id); g.manual = (g.manual || 0) + 1; save(true); rerender(); }
+  else if (act === 'invite') { shareTextOut('Remain', 'Join me reading the whole Bible as one story with Remain. It\u2019s free: ' + appUrl()); }
+  else if (act === 'jfast') { e.preventDefault(); journalState.filter = 'all'; journalState.sel = t.dataset.k; location.hash = '#journal'; }
+  else if (act === 'pickms') { mapState.sel = +t.dataset.i; rerender(); }
+  else if (act === 'gset') { gs[t.dataset.k] = +t.dataset.v; rerender(); }
+  else if (act === 'gstart') { startGame(); }
+  else if (act === 'gpick') {
+    if (!game || game.done || game.flash != null) return;
+    game.flash = +t.dataset.k; const keep = window.scrollY; app().innerHTML = viewPlay(); window.scrollTo(0, keep);
+    setTimeout(() => { if (!game || game.done) return; game.picks[game.i] = game.flash; game.flash = null; game.i++; if (game.i >= game.qs.length) endGame(); else { app().innerHTML = viewPlay(); window.scrollTo(0, 0); } }, 250);
+  }
+  else if (act === 'gquit') { endGame(); }
+  else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
+  else if (act === 'friendsoon') { toast('Friends, invites and live games come with accounts in the next update.'); }
+  else if (act === 'ics') addToCalendar();
   else if (act === 'backup') downloadBackup();
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
   else if (act === 'closecelebrate') { const o = $('#celebrate'); if (o) o.remove(); }
   else if (act === 'celebshare') { shareTextOut('Remain', 'I just finished ' + t.dataset.title + ' in Remain, reading the whole Bible as one story. Rooted in the Word.'); }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'addgoal') {
+    e.preventDefault();
+    const title = $('#gTitle').value.trim(); if (!title) return;
+    S.goals = S.goals || [];
+    S.goals.push({ id: Date.now().toString(36), title, kind: $('#gType').value, target: Math.max(1, +$('#gTarget').value || 1), by: $('#gBy').value, why: $('#gWhy').value.trim(), created: iso(today()), reached: null });
+    save(true); toast('Goal added'); route(); return;
+  }
   if (e.target.id !== 'addprayer') return;
   e.preventDefault();
   const text = $('#pr').value.trim(); if (!text) return;

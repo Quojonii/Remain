@@ -34,3 +34,9 @@ textarea:focus, input:focus, select:focus { outline: 2px solid #E0B88E; outline-
 /* dark appearance: the screens are designed light; dark flips them, keeping pictures true */
 html.dark { filter: invert(.9) hue-rotate(180deg); background: #F7F5F2 }
 html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180deg) }
+
+/* journey map */
+.map text { font-family: "IM Fell English SC", Georgia, serif }
+@keyframes here { 0% { transform: translate(-50%,-50%) scale(.6); opacity: .9 } 100% { transform: translate(-50%,-50%) scale(1.8); opacity: 0 } }
+.here { animation: here 1.8s ease-out infinite }
+@media (prefers-reduced-motion: reduce) { .here { animation: none } }
