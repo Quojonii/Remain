@@ -37,6 +37,7 @@ const I = {
   progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/>',
   games: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.8" r=".8"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h0a2 2 0 1 1 0 4Z"/>'
 };
 const ico = (n, w = 20, extra = '') => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${I[n]}</svg>`;
@@ -388,11 +389,30 @@ ${sideNav('home')}
 }
 
 /* ---------- Today (phone) ---------- */
+const DOTS_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+const PERSON = (w) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="#1F1D1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>`;
 function phoneNav(cur) {
-  const items = [['home', 'Today', '#home'], ['plan', 'Plan', '#plan'], ['journal', 'Journal', '#journal'], ['verse', 'Verses', '#verse'], ['progress', 'Progress', '#progress']];
-  return `<nav aria-label="Main" class="phone-nav" style="flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E8E3DC; padding: 6px 4px 14px">${items.map(([ic, l, h]) => h.slice(1) === cur
-    ? `<a href="${h}" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; color: #8A440A; font-size: 11px; font-weight: 600">${ico(ic, 22)}${l}</a>`
-    : `<a href="${h}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; color: #6B655D; font-size: 11px">${ico(ic, 22)}${l}</a>`).join('')}</nav>`;
+  const main = [['home', 'Today', '#home'], ['plan', 'Plan', '#plan'], ['journal', 'Journal', '#journal'], ['verse', 'Verses', '#verse'], ['progress', 'Progress', '#progress']];
+  const more = [['prayer', 'Prayers', '#prayers'], ['fast', 'Fasting', '#fast'], ['goals', 'Goals', '#goals'], ['games', 'Games', '#games'], ['map', 'Journey', '#map']];
+  const onMore = more.some((x) => x[2].slice(1) === cur);
+  const tab = (icon, l, extra, on) => `style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; ${on ? 'color: #8A440A; font-size: 11px; font-weight: 600' : 'color: #6B655D; font-size: 11px'}; ${extra || ''}"`;
+  const link = ([ic, l, h]) => { const on = h.slice(1) === cur; return `<a href="${h}" ${on ? 'aria-current="page" ' : ''}${tab(ic, l, '', on)}>${ico(ic, 22)}${l}</a>`; };
+  const btn = (act, icon, l, label) => `<button type="button" data-act="${act}" aria-label="${label}" ${tab(0, l, 'border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit', false)}>${icon}${l}</button>`;
+  const grid = 'width: 50%; flex: 0 0 50%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); transition: visibility 0s';
+  return `<nav aria-label="Main" class="phone-nav" style="flex: 0 0 auto; background: #FFFFFF; border-top: 1px solid #E8E3DC; padding: 6px 4px 14px; overflow: hidden">
+  <div id="pnTrack" style="display: flex; width: 200%; transition: transform .32s cubic-bezier(.3,.7,.2,1); transform: translateX(${onMore ? '-50%' : '0'})">
+    <div id="pnMain" style="${grid}; visibility: ${onMore ? 'hidden' : 'visible'}">${main.map(link).join('')}${btn('navmore', DOTS_SVG, 'More', 'More: prayers, fasting, goals, games and journey map')}</div>
+    <div id="pnMore" style="${grid}; visibility: ${onMore ? 'visible' : 'hidden'}">${btn('navback', ico('back', 22), 'Back', 'Back to the main tabs')}${more.map(link).join('')}</div>
+  </div>
+</nav>`;
+}
+function setNavMore(on) {
+  const tr = $('#pnTrack'), m = $('#pnMain'), mo = $('#pnMore'); if (!tr) return;
+  tr.style.transform = on ? 'translateX(-50%)' : 'translateX(0)';
+  const show = on ? mo : m, hide = on ? m : mo;
+  show.style.transition = 'visibility 0s'; show.style.visibility = 'visible';
+  hide.style.transition = 'visibility 0s .32s'; hide.style.visibility = 'hidden';
+  const f = show.querySelector('a,button'); if (f && document.activeElement && tr.contains(document.activeElement)) f.focus({ preventScroll: true });
 }
 function viewHomePhone() {
   const n = curN(), d = DAYS[n - 1], w = d.week, wi = d.wi, tn = todayN();
@@ -415,7 +435,10 @@ function viewHomePhone() {
         <span style="flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: #B85C0E; display: grid; place-items: center">${LOGO(26)}</span>
         <span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span>
       </div>
-      <a href="#settings/reminders" aria-label="Reminders and settings" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(19)}</a>
+      <div style="display: flex; gap: 8px">
+        <a href="#settings/reminders" aria-label="Reminders" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(19)}</a>
+        <a href="#settings" aria-label="Profile and settings" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${PERSON(20)}</a>
+      </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 2px">
@@ -1976,7 +1999,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 18;
+const APPV = 19;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2691,6 +2714,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'friendsoon' || act === 'friends') { if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
   else if (act === 'signin' || act === 'sync') { if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
+  else if (act === 'navmore') { setNavMore(true); }
+  else if (act === 'navback') { setNavMore(false); }
   else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
   else if (act === 'siclose') { closeSignIn(); }
   else if (act === 'sigoogle') { if (!(await cloudReady())) return; try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
