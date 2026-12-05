@@ -1976,7 +1976,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 16;
+const APPV = 17;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2034,7 +2034,8 @@ function mergeState(a, b) {
 async function onUserChange(u) {
   net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = []; stopSync();
   net.user = u; net.friends = []; net.games = [];
-  if (!u) { refreshSocial(); return; }
+  const first = !net.authSeen; net.authSeen = true;
+  if (!u) { refreshSocial(); if (first) setTimeout(autoSignIn, 400); return; }
   if (net.pendingDelete) { net.pendingDelete = false; await runDelete(net.pendingDeleteLocal); return; }
   try {
     if (!S.profile.name && u.name) S.profile.name = u.name.split(' ')[0];
@@ -2118,7 +2119,7 @@ const EYE = (open) => open
   : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function signInSheet(msg, mode) {
   const old = $('#signin'), keep = old ? { em: ($('#siEmail') || {}).value || '', fn: ($('#siFirst') || {}).value } : {};
-  if (old) old.remove();
+  const wasAuto = old && old.dataset.auto; if (old) old.remove();
   mode = mode === 'login' ? 'login' : 'create'; net.siMsg = msg || ''; const create = mode === 'create';
   const first = keep.fn != null ? keep.fn : (S.profile.name || '');
   const o = document.createElement('div'); o.id = 'signin';
@@ -2151,13 +2152,21 @@ function signInSheet(msg, mode) {
       <p style="margin: 6px 0 0; text-align: center; font-size: 16px; color: #1F1D1A">${create ? 'Have an account?' : 'New to Remain?'} <button type="button" data-act="simode" data-mode="${create ? 'login' : 'create'}" style="border: 0; background: transparent; padding: 0; font-size: 16px; color: #1F1D1A; text-decoration: underline; text-underline-offset: 4px">${create ? 'Log in here' : 'Create an account'}</button></p>
     </div>
   </section>`;
-  o.addEventListener('click', (e) => { if (e.target === o) o.remove(); });
-  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
+  o.addEventListener('click', (e) => { if (e.target === o) closeSignIn(); });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSignIn(); });
+  if (wasAuto) o.dataset.auto = '1';
   document.body.appendChild(o);
   const f = $(create ? (first ? '#siEmail' : '#siFirst') : '#siEmail'); if (f && matchMedia('(pointer: fine)').matches) f.focus();
 }
 const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
 const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
+function autoSignIn() {
+  if (net.user || $('#signin') || $('#welcome') || net.pendingDelete) return;
+  let later = 0; try { later = +localStorage.getItem('remain.siLater') || 0; } catch (e) { /* ignore */ }
+  if (Date.now() - later < 7 * 864e5) return;
+  signInSheet(); const o = $('#signin'); if (o) o.dataset.auto = '1';
+}
+function closeSignIn() { const o = $('#signin'); if (!o) return; if (o.dataset.auto) { try { localStorage.setItem('remain.siLater', String(Date.now())); } catch (e) { /* ignore */ } } o.remove(); }
 async function needSignIn(msg, mode) { if (net.user) return true; signInSheet(msg, mode); if (!C) startCloud(); return false; }
 function openFriends() {
   if ($('#friendsheet')) return;
@@ -2671,7 +2680,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
   else if (act === 'signin' || act === 'sync') { if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
-  else if (act === 'siclose') { const o = $('#signin'); if (o) o.remove(); }
+  else if (act === 'siclose') { closeSignIn(); }
   else if (act === 'sigoogle') { if (!(await cloudReady())) return; try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'siemail' || act === 'sicreate') {
     const em = $('#siEmail').value.trim(), pw = $('#siPass').value, mk = act === 'sicreate';
