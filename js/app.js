@@ -1286,7 +1286,12 @@ function viewSetup() {
   if (setupStep === 1) {
     head = ['Welcome to Remain', 'A year-long walk through the whole Bible as one connected story, with daily questions, prayer and memory verses.'];
     body = `<label for="oname" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">What should we call you?<input id="oname" type="text" data-set="profile.name" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name" required aria-required="true" aria-describedby="nameErr" style="min-height: 52px; padding: 0 16px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 400; color: #1F1D1A"></label>
-    <span id="nameErr" role="alert" style="display: none; margin-top: -12px; font-size: 13px; color: #C2410C; font-weight: 500">Please enter your name to continue.</span>`;
+    <span id="nameErr" role="alert" style="display: none; margin-top: -12px; font-size: 13px; color: #C2410C; font-weight: 500">Please enter your name to continue.</span>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E8E3DC">
+      ${net.user ? `<span style="font-weight: 600; color: #2F5F3E">✓ Signed in · sync is on</span><span style="font-size: 13px; color: #6B655D">${esc(net.user.email || net.user.name)}. Your journal will stay the same on all your devices.</span>`
+      : `<span style="font-weight: 600">Already use Remain on another device?</span><span style="font-size: 13px; color: #6B655D">Sign in to bring your journal, prayers and progress here, and keep them in sync. You can also do this later in Settings.</span>
+      <button type="button" data-act="signin" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 14px; color: #1F1D1A">Sign in and sync</button>`}
+    </div>`;
   } else if (setupStep === 2) {
     const nextMon = addDays(t, ((8 - t.getDay()) % 7) || 7), jan1 = new Date(t.getFullYear() + (t.getMonth() === 0 && t.getDate() === 1 ? 0 : 1), 0, 1);
     const opts = [[iso(t), 'Today', fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })], [iso(nextMon), 'Next Monday', fmt(nextMon, { day: 'numeric', month: 'long' })], [iso(jan1), '1 January', 'Start the year with it · ' + jan1.getFullYear()]];
@@ -2018,6 +2023,7 @@ async function onUserChange(u) {
     net.unsub.push(C.watchMyGames((gs2) => { net.games = gs2; announceInvites(); refreshSocial(); }));
     const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
   } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); }
+  if (!S.onboarded) { app().innerHTML = viewSetup(); return; }
   refreshSocial(true);
 }
 async function makeCode() {
