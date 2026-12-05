@@ -1150,7 +1150,7 @@ async function fillPractice() {
 }
 const firstLetter = (w) => (w.match(/[A-Za-z0-9]/) || [w[0]])[0];
 function phrases(text) {
-  const p = text.split(/(?<=[,;:.!?”])\s+/).filter(Boolean);
+  const p = (text.match(/[^,;:.!?”]+[,;:.!?”]*/g) || []).map((x) => x.trim()).filter(Boolean);
   if (p.length >= 3) return p;
   const w = text.split(/\s+/), out = [];
   for (let i = 0; i < w.length; i += 4) out.push(w.slice(i, i + 4).join(' '));
@@ -2032,6 +2032,7 @@ function pushCloud(now) {
   net.pushT = setTimeout(() => { go(); pushProfile(); pushReminderInfo(); }, 2500);
   return Promise.resolve();
 }
+function oldIOS() { const m = navigator.userAgent.match(/OS (\d+)_(\d+)/); if (!m || !/iPhone|iPad/.test(navigator.userAgent)) return ''; const v = +m[1] + +m[2] / 100; return v < 16.04 ? m[1] + '.' + m[2] : ''; }
 function pushReminderInfo() {
   if (!net.user) return;
   const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
@@ -2623,7 +2624,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'pushon') {
     if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) return;
     try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; pushReminderInfo(); toast('Notifications are on.'); rerender(); }
-    catch (er) { toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your phone\u2019s settings.' : er.code === 'unsupported' ? (/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
+    catch (er) { toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your phone\u2019s settings.' : er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later, so use Add to my calendar for your reminders.' : /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
   }
   else if (act === 'backup') downloadBackup();
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');
