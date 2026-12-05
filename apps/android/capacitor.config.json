@@ -1,0 +1,7 @@
+{
+  "appId": "com.quojonii.remain",
+  "appName": "Remain",
+  "webDir": "www",
+  "server": { "url": "https://quojonii.github.io/Remain/", "cleartext": false, "allowNavigation": ["quojonii.github.io"] },
+  "android": { "backgroundColor": "#F7F5F2" }
+}

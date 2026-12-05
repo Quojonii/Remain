@@ -142,10 +142,10 @@ const CHIP = { done: chipBase + 'background:#E3EFE6;color:#2F5F3E', today: chipB
 const verseSpan = (ref, style) => `<p data-verse="${esc(ref)}" style="${style}">…</p>`;
 
 function heroLayers(w, ratio) {
-  return heroFor(w.id).map((h, i) => `<svg class="layer" viewBox="0 0 900 340" preserveAspectRatio="${ratio} slice" role="img" aria-label="${esc(h.alt)}" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:${i === 0 ? 1 : 0}" data-slide="${i}">${h.svg('h' + w.id.replace(/\W/g, '') + i + ratio.slice(-3))}</svg>`).join('');
+  return heroFor(w.id, w).map((h, i) => `<svg class="layer" viewBox="0 0 900 340" preserveAspectRatio="${ratio} slice" role="img" aria-label="${esc(h.alt)}" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:${i === 0 ? 1 : 0}" data-slide="${i}">${h.svg('h' + w.id.replace(/\W/g, '') + i + ratio.slice(-3))}</svg>`).join('');
 }
 function heroDots(w, wdot) {
-  return heroFor(w.id).map((h, i) => `<button type="button" aria-label="Show image ${i + 1}: ${esc(h.cap)}" data-act="slide" data-i="${i}" style="width: 28px; height: 28px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; cursor: pointer"><span data-dot="${i}" style="display:block;height:8px;border-radius:4px;transition:all .3s;${i === 0 ? `width:${wdot}px;background:#F7F5F2` : 'width:8px;background:rgba(247,245,242,.45)'}"></span></button>`).join('');
+  return heroFor(w.id, w).map((h, i) => `<button type="button" aria-label="Show image ${i + 1}: ${esc(h.cap)}" data-act="slide" data-i="${i}" style="width: 28px; height: 28px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; cursor: pointer"><span data-dot="${i}" style="display:block;height:8px;border-radius:4px;transition:all .3s;${i === 0 ? `width:${wdot}px;background:#F7F5F2` : 'width:8px;background:rgba(247,245,242,.45)'}"></span></button>`).join('');
 }
 let heroTimer = null, heroCur = 0;
 function startHero() {
@@ -159,7 +159,7 @@ function showSlide(i) {
   hero.querySelectorAll('svg.layer').forEach((s) => { s.style.opacity = +s.dataset.slide === i ? 1 : 0; });
   const w = WEEKS[+hero.dataset.wi], wide = +hero.dataset.wdot;
   hero.querySelectorAll('[data-dot]').forEach((d) => { const on = +d.dataset.dot === i; d.style.width = (on ? wide : 8) + 'px'; d.style.background = on ? '#F7F5F2' : 'rgba(247,245,242,.45)'; });
-  const cap = $('[data-caption]', hero); if (cap) cap.textContent = heroFor(w.id)[i].cap;
+  const cap = $('[data-caption]', hero); if (cap) cap.textContent = heroFor(w.id, w)[i].cap;
 }
 
 /* ---------- Today (desktop) ---------- */
@@ -273,7 +273,7 @@ ${sideNav('home')}
           <a href="#week/${wi}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; color: #F7F5F2; text-decoration: none; border: 1px solid #6A635A">Read week intro</a>
         </div>
         <div style="margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px">
-          <span data-caption style="font-size: 13px; color: #E8E3DC">${esc(heroFor(w.id)[0].cap)}</span>
+          <span data-caption style="font-size: 13px; color: #E8E3DC">${esc(heroFor(w.id, w)[0].cap)}</span>
           <div style="display: flex; gap: 4px">${heroDots(w, 22)}</div>
         </div>
       </section>
@@ -453,7 +453,7 @@ function viewHomePhone() {
       <h2 style="font-size: 22px; font-weight: 600; line-height: 1.2; max-width: 260px">${esc(w.title)}</h2>
       <a href="#day/${n}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
       <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px">
-        <span data-caption style="font-size: 12px; color: #E8E3DC">${esc(heroFor(w.id)[0].cap)}</span>
+        <span data-caption style="font-size: 12px; color: #E8E3DC">${esc(heroFor(w.id, w)[0].cap)}</span>
         <div style="display: flex; gap: 2px">${heroDots(w, 20)}</div>
       </div>
     </section>
@@ -839,7 +839,7 @@ function viewWeek(wi) {
   wi = Math.min(Math.max(wi, 0), WEEKS.length - 1);
   const w = WEEKS[wi], f = firstNOfWeek(wi), prev = WEEKS[wi - 1], next = WEEKS[wi + 1];
   const fd = (() => { for (let i = 0; i < w.days.length; i++) { const x = dateOf(f + i); if (isFastDay(x)) return x; } return null; })();
-  const h = heroFor(w.id)[2] || heroFor(w.id)[0];
+  const h = heroFor(w.id, w)[2] || heroFor(w.id, w)[0];
   const box = (lab, ww, cur) => ww ? (cur
     ? `<div style="background: #FBEEE2; border: 2px solid #E0B88E; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #8A440A; font-weight: 600">${lab}</span><span style="font-weight: 600">${esc(shortTitle(ww))}</span><span style="font-size: 14px; color: #3A2A1C">${esc(ww.summary ? ww.summary.text : ww.question)}</span></div>`
     : `<a href="#week/${WEEKS.indexOf(ww)}" style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit"><span style="font-size: 12px; color: #6B655D; font-weight: 600">${lab}</span><span style="font-weight: 600">${esc(shortTitle(ww))}</span><span style="font-size: 14px; color: #4A453F">${esc(ww.summary ? ww.summary.text : ww.question)}</span></a>`) : '';
@@ -1285,6 +1285,7 @@ function viewSettings() {
       <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" data-act="delconfirm" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #9A3412; color: #FFFFFF; font-weight: 600; font-size: 14px">Delete my account</button><button type="button" data-act="delcancel" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Cancel</button></div>
     </div>` : '<button type="button" data-act="delopen" style="align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0; font-size: 14px; color: #9A3412; text-decoration: underline">Delete my account</button>') : ''}
   </section>
+  <p style="margin: 0; text-align: center; font-size: 13px; color: #6B655D">${LEGAL_LINKS}</p>
   <p style="margin: 0; text-align: center; font-size: 12px; color: #8A8178">Remain · version ${APPV}</p>
 </main>
 </div>`;
@@ -1999,7 +2000,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 19;
+const APPV = 20;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2010,7 +2011,7 @@ async function setPush(on, box) {
   if (on) {
     if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) { reset(); return; }
     try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; try { localStorage.setItem('remain.push', 'on'); } catch (e) { /* ignore */ } pushReminderInfo(); toast('Notifications are on for this device.'); }
-    catch (er) { net.push = false; toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your device settings.' : er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later. Use Add to my calendar instead.' : 'This browser can\u2019t show notifications. Try Safari or Chrome, or use Add to my calendar.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
+    catch (er) { net.push = false; if (er.code === 'denied') { openNotifHelp(); } else toast( er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later. Use Add to my calendar instead.' : 'This browser can\u2019t show notifications. Try Safari or Chrome, or use Add to my calendar.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
   } else {
     try { localStorage.setItem('remain.push', 'off'); } catch (e) { /* ignore */ }
     net.push = false; try { if (C) await C.disablePush(); } catch (e) { /* ignore */ }
@@ -2066,6 +2067,76 @@ async function startSync() {
     refreshSocial(true);
   });
 }
+
+/* Privacy Policy, Terms of Service and the "notifications are blocked" help, shown as sheets above everything else */
+const LEGAL_DATE = 'December 2026';
+const LEGAL = {
+  privacy: ['Privacy Policy', [
+    ['The short version', 'Remain is free. We don’t sell your data, show ads or track you across the web. Your journal, prayers and answers stay private. Friends only see that you’ve read today.'],
+    ['Without an account', 'Everything you write (journal, prayers, goals, progress and settings) is saved only on your device, in the browser’s storage. Nothing about it is sent to us. If you clear your browser data or delete the app, it is gone unless you made a backup file.'],
+    ['With an account', 'When you sign in with Google or an email address, we store: your name and email, a profile (name, friend code and “studying together” choice), your friends list and game results, and, if Sync is on, a copy of your journal, prayers, answers, goals and progress so they match on all your devices. Only you can read the synced copy.'],
+    ['Notifications', 'If you turn on phone notifications, we store a token for that device and your reminder times and time zone, so reminders and invites can be sent. Turning notifications off removes the token.'],
+    ['Who helps us run Remain', 'Google Firebase provides sign-in, the database and notifications. GitHub hosts the website and runs the reminder schedule. Google Fonts supplies the typefaces. These services receive technical information such as your IP address when you use them, under their own policies.'],
+    ['Your choices', 'You can turn Sync and notifications off at any time. You can delete your account in Settings, which removes your sign-in, synced journal, profile, friends list and notifications from our database. Games you played stay in your friends’ results. You can also clear Remain from your device.'],
+    ['Children', 'Remain is meant for people 13 and older. If you are younger, please use it with a parent or guardian.'],
+    ['Changes and contact', 'If this policy changes, the new version will appear here with a new date. Questions or requests: open an issue at github.com/Quojonii/Remain/issues. Last updated ' + LEGAL_DATE + '.']
+  ]],
+  terms: ['Terms of Service', [
+    ['Using Remain', 'Remain is a free Bible study app. By using it you agree to these terms. If you don’t agree, please don’t use it.'],
+    ['Your account', 'Keep your sign-in details safe. You are responsible for what happens under your account. Please be honest about who you are and kind to the friends you invite.'],
+    ['Your content', 'What you write is yours. You give us permission only to store it for you and, if you turn Sync on, to copy it to your other devices. We don’t publish it.'],
+    ['Be kind', 'Don’t use Remain to harass others, send spam, break the law or try to break the app or other people’s accounts. We may remove accounts that do.'],
+    ['Bible text', 'Bible translations in Remain belong to their publishers and are shown under their licences. Remain’s own writing (plans, questions and prayers) is for your personal study.'],
+    ['No guarantees', 'Remain is provided as it is, without promises that it will always work or never lose data. Please keep your own backup (Settings has a backup option). Remain is a study aid and doesn’t replace a church, a pastor, or professional help.'],
+    ['Changes, ending and contact', 'We may update these terms or the app. You can stop using Remain and delete your account at any time. Questions: github.com/Quojonii/Remain/issues. Last updated ' + LEGAL_DATE + '.']
+  ]]
+};
+function openLegal(kind) {
+  const [title, secs] = LEGAL[kind] || LEGAL.privacy;
+  document.querySelectorAll('#legalsheet').forEach((x) => x.remove());
+  const o = document.createElement('div'); o.id = 'legalsheet';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 70; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-label="${title}" style="width: min(100%, 560px); max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 14px 22px calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 15px; line-height: 1.6; color: #3A3530; animation: sheetUp .28s ease-out">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; font-weight: 600; color: #1F1D1A">${title}</h2><button type="button" data-act="legalclose" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F1EEE9; font-size: 20px; color: #1F1D1A">×</button></div>
+    ${secs.map(([h, t]) => `<h3 style="margin: 16px 0 2px; font-size: 15px; font-weight: 600; color: #1F1D1A">${h}</h3><p style="margin: 0">${esc(t)}</p>`).join('')}
+    <p style="margin: 18px 0 0; font-size: 12px; color: #8A8178">This page explains how Remain works in plain words. It isn’t legal advice.</p></section>`;
+  o.addEventListener('click', (e) => { if (e.target === o) o.remove(); });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
+  document.body.appendChild(o);
+  const f = o.querySelector('button'); if (f) f.focus({ preventScroll: true });
+}
+const LEGAL_LINKS = '<a href="#" data-act="legal" data-k="privacy" style="color: inherit; text-decoration: underline">Privacy Policy</a> and <a href="#" data-act="legal" data-k="terms" style="color: inherit; text-decoration: underline">Terms of Service</a>';
+function deviceKind() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Mac/.test(ua)) return 'mac';
+  if (/Windows/.test(ua)) return 'windows';
+  return 'other';
+}
+const HELP = {
+  ios: ['iPhone or iPad', ['Open the Settings app.', 'Tap Notifications, then find Remain in the list. (If it isn’t there, open Remain from its Home Screen icon first. Safari tabs can’t send notifications.)', 'Turn on Allow Notifications.', 'Come back to Remain and tap Try again.'], null, 'iPhone can’t open its settings from a website, so these steps are by hand. It needs iOS 16.4 or later.'],
+  android: ['Android', ['Press and hold the Remain icon (or Chrome), tap App info, then Notifications.', 'Turn notifications on. In Chrome you can also tap the lock icon beside the address, then Permissions or Notifications, and choose Allow.', 'Come back to Remain and tap Try again.'], 'intent:#Intent;action=android.settings.APP_NOTIFICATION_SETTINGS;S.android.provider.extra.APP_PACKAGE=com.android.chrome;end', 'The button opens Chrome’s notification settings on most phones. If nothing happens, use the steps.'],
+  mac: ['Mac', ['Open System Settings, then Notifications.', 'Find your browser (Safari, Chrome) or the Remain web app and choose Allow Notifications.', 'In Safari you may also need Safari, Settings, Websites, Notifications, then set this site to Allow. In Chrome, click the lock icon beside the address and set Notifications to Allow.', 'Come back and tap Try again.'], 'x-apple.systempreferences:com.apple.preference.notifications', 'The button opens the Notifications page of System Settings.'],
+  windows: ['Windows', ['Open Settings, then System, then Notifications.', 'Make sure notifications are on and your browser (Chrome or Edge) is allowed.', 'In the browser, click the lock icon beside the address and set Notifications to Allow.', 'Come back and tap Try again.'], 'ms-settings:notifications', 'The button opens the Notifications page of Windows Settings.'],
+  other: ['Your browser', ['Click or tap the lock icon beside the address.', 'Open Site settings or Permissions and set Notifications to Allow.', 'Come back and tap Try again.'], null, '']
+};
+function openNotifHelp() {
+  const mine = deviceKind(), order = [mine, ...['ios', 'android', 'mac', 'windows'].filter((k) => k !== mine)];
+  const card = (k, open) => { const [name, steps, link, note] = HELP[k]; return `<details ${open ? 'open' : ''} style="border: 1px solid #F1EEE9; border-radius: 14px; padding: 12px 14px; margin-top: 8px"><summary style="font-size: 15px; font-weight: 600; cursor: pointer; min-height: 28px">${name}${k === mine ? ' (this device)' : ''}</summary><ol style="margin: 8px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 6px">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>${note ? `<p style="margin: 8px 0 0; font-size: 13px; color: #6B655D">${esc(note)}</p>` : ''}${link ? `<a href="${link}" style="display: inline-flex; align-items: center; margin-top: 10px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #1F1D1A; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Open settings</a>` : ''}</details>`; };
+  document.querySelectorAll('#helpsheet').forEach((x) => x.remove());
+  const o = document.createElement('div'); o.id = 'helpsheet';
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 70; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-label="Turn notifications back on" style="width: min(100%, 520px); max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 14px; line-height: 1.5; color: #3A3530; animation: sheetUp .28s ease-out">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600; color: #1F1D1A">Notifications are blocked</h2><button type="button" data-act="helpclose" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F1EEE9; font-size: 20px; color: #1F1D1A">×</button></div>
+    <p style="margin: 4px 0 0">Your device is stopping Remain from sending reminders. Allow them in your device settings, then come back here.</p>
+    ${order.map((k, i) => card(k, i === 0)).join('')}
+    <button type="button" data-act="pushretry" style="margin-top: 14px; width: 100%; min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-size: 15px; font-weight: 600">Try again</button></section>`;
+  o.addEventListener('click', (e) => { if (e.target === o) o.remove(); });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
+  document.body.appendChild(o);
+}
+window.__remain = { openNotifHelp, openLegal };
 function closeSheets() { document.querySelectorAll('#notifsheet,#profsheet').forEach((x) => x.remove()); }
 function stopSync() { if (net.stateUnsub) { try { net.stateUnsub(); } catch (e) { /* ignore */ } net.stateUnsub = null; } clearTimeout(net.pushT); }
 async function setSync(on) {
@@ -2228,7 +2299,7 @@ function signInSheet(msg, mode) {
       </div>
       <span id="siErr" role="alert" style="display: none; text-align: center; font-size: 14px; color: #C2410C; font-weight: 500"></span>
       <button type="button" data-act="${create ? 'sicreate' : 'siemail'}" style="height: 58px; border-radius: 999px; border: 0; background: #0E0E0E; color: #FFFFFF; font-family: Outfit, Inter, sans-serif; font-size: 17px; font-weight: 600; margin-top: 6px">${create ? 'Create account' : 'Log in'}</button>
-      <p style="margin: 2px 6px 0; text-align: center; font-size: 14px; line-height: 1.55; color: #6B655D">${create ? 'Signing up for a Remain account means your answers and prayers stay private. Friends only see that you’ve read today.' : 'Your answers and prayers stay private. Friends only see that you’ve read today.'}</p>
+      <p style="margin: 2px 6px 0; text-align: center; font-size: 14px; line-height: 1.55; color: #6B655D">${create ? 'By creating an account you agree to the ' + LEGAL_LINKS + '. Your answers and prayers stay private. Friends only see that you’ve read today.' : 'Your answers and prayers stay private. Friends only see that you’ve read today. See our ' + LEGAL_LINKS + '.'}</p>
       <p style="margin: 6px 0 0; text-align: center; font-size: 16px; color: #1F1D1A">${create ? 'Have an account?' : 'New to Remain?'} <button type="button" data-act="simode" data-mode="${create ? 'login' : 'create'}" style="border: 0; background: transparent; padding: 0; font-size: 16px; color: #1F1D1A; text-decoration: underline; text-underline-offset: 4px">${create ? 'Log in here' : 'Create an account'}</button></p>
     </div>
   </section>`;
@@ -2805,10 +2876,14 @@ document.addEventListener('click', async (e) => {
   else if (act === 'notifs') { openNotifs(); }
   else if (act === 'profmenu') { openProfile(); }
   else if (act === 'goto') { closeSheets(); location.hash = t.dataset.to; }
+  else if (act === 'legal') { e.preventDefault(); openLegal(t.dataset.k); }
+  else if (act === 'legalclose') { const x = document.getElementById('legalsheet'); if (x) x.remove(); }
+  else if (act === 'helpclose') { const x = document.getElementById('helpsheet'); if (x) x.remove(); }
+  else if (act === 'pushretry') { const x = document.getElementById('helpsheet'); if (x) x.remove(); setPush(true); }
   else if (act === 'pushon') {
     if (!(await needSignIn('Sign in so reminders and invites can reach this device.'))) return;
     try { await C.enablePush((tt, bb) => toast((tt || '') + (bb ? ': ' + bb : ''))); net.push = true; pushReminderInfo(); toast('Notifications are on.'); rerender(); }
-    catch (er) { toast(er.code === 'denied' ? 'Notifications are blocked. Allow them for Remain in your phone\u2019s settings.' : er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later, so use Add to my calendar for your reminders.' : /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
+    catch (er) { if (er.code === 'denied') openNotifHelp(); else toast(er.code === 'unsupported' ? (oldIOS() ? 'This iPhone is on iOS ' + oldIOS() + '. App notifications need iOS 16.4 or later, so use Add to my calendar for your reminders.' : /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Remain to your Home Screen, open it from there, then try again.' : 'This browser can\u2019t show notifications.') : 'Couldn\u2019t turn on notifications (' + (er.code || er.message) + ').'); }
   }
   else if (act === 'backup') { closeSheets(); downloadBackup(); }
   else if (act === 'sync') toast('Sync comes with accounts in a later update. Use backup for now.');

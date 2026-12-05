@@ -1,0 +1,24 @@
+{
+  "name": "remain",
+  "productName": "Remain",
+  "version": "1.0.0",
+  "description": "Remain: Rooted in the Word. A free Bible study app.",
+  "author": "Remain <https://github.com/Quojonii/Remain>",
+  "homepage": "https://quojonii.github.io/Remain/",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --mac --universal --publish never" },
+  "devDependencies": { "electron": "31.7.7", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "com.quojonii.remain",
+    "productName": "Remain",
+    "files": ["main.js", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "mac": {
+      "category": "public.app-category.lifestyle",
+      "identity": null,
+      "target": ["dmg", "zip"],
+      "artifactName": "Remain-mac.${ext}"
+    },
+    "dmg": { "title": "Remain" }
+  }
+}

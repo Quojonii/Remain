@@ -57,4 +57,30 @@ export const HEROES = {
   ]
 };
 
-export function heroFor(weekId) { return HEROES[weekId] || NOAH; }
+// Weeks without hand-made scenes get three generic scenes tinted by their milestone, captioned from the week itself
+const PAL = {
+  'Out of Egypt': ['#3A2A3E', '#E3A77A', '#C99A6A'], 'The Law is complete': ['#2A3550', '#C9A27A', '#7A6A58'],
+  'Into the Promised Land': ['#4A6A8A', '#E9D2A6', '#7A8A50'], 'When judges ruled': ['#4A3A3A', '#D98A6A', '#8A6A48'],
+  'A king for Israel': ['#3A4A7A', '#F3C27A', '#6E8A4F'], 'A kingdom divided': ['#3A3346', '#C9786A', '#5A4A48'],
+  'Exile in Babylon': ['#1E2A3E', '#8A9AB0', '#3E4A5A'], 'Back from exile': ['#3A4466', '#F0C27A', '#7A8A50'],
+  'The Messiah arrives': ['#2F3A5A', '#F3C27A', '#5C6A45'], 'The Church is born': ['#3A2E4A', '#E9A25C', '#7A5A48'],
+  'To the ends of the earth': ['#2E4A6A', '#E3C48A', '#4A6A5A'], 'All things new': ['#2A3A6A', '#FFE2A6', '#5C8A50'],
+  'The Patriarchs': ['#4A5A7A', '#E3A77A', '#C99A6A']
+};
+function genericHeroes(w) {
+  const [top, glow, land] = PAL[w.milestone] || PAL['The Patriarchs'];
+  const book = String(w.verse || '').replace(/\s*\d.*$/, '');
+  const caps = [`${w.title} · ${w.verse}`, `${w.title}`, `${w.milestone}`];
+  const scenes = [
+    (g) => `${sky(g, [[0, top], [1, glow]])}<circle cx="720" cy="220" r="52" fill="#FFF3D9" opacity=".85"/><path d="M0 280Q300 250 600 270T900 258V340H0Z" fill="${land}"/>${tree(560, 290, 60, '#4F6B3A')}${person(640, 296, 1.4, '#2A2018')}`,
+    (g) => `${sky(g, [[0, top], [1, '#1A1E2E']])}${stars(46, 420)}<circle cx="780" cy="80" r="30" fill="#F7E6B8"/><path d="M0 292Q300 268 600 288T900 276V340H0Z" fill="#161A26"/>${tent(600, 296, 130, land, '#2A2018')}${person(540, 300, 1.3, '#0E1018')}`,
+    (g) => `${sky(g, [[0, glow], [1, top]])}<path d="M420 340L600 170L720 250L820 150L900 230V340Z" fill="${land}" opacity=".9"/><path d="M0 300Q300 280 600 300T900 290V340H0Z" fill="#2A2620"/>${sheep(520, 306)}${sheep(560, 312)}${person(700, 306, 1.5, '#1E1A16')}`
+  ];
+  return scenes.map((svg, i) => ({ alt: `${caps[i]} (illustration)`, cap: caps[i], svg }));
+}
+const generated = {};
+export function heroFor(weekId, week) {
+  if (HEROES[weekId]) return HEROES[weekId];
+  if (!week) return NOAH;
+  return generated[weekId] || (generated[weekId] = genericHeroes(week));
+}
