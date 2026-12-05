@@ -25,7 +25,7 @@ const STEPS = [['R', 'Read'], ['E', 'Encounter'], ['M', 'Meditate'], ['A', 'Appl
 const STEP_TEXT = ['Read the whole story', 'Meet God in the passage', 'Hold on to one truth', 'Live it out today', 'Pray for yourself and others', 'Missed a day? Keep going'];
 const MILESTONES = [['The Word became flesh', 'Gospel of John'], ['In the beginning', 'Creation to the Tower of Babel · Genesis 1–11'], ['The Patriarchs', 'Abraham, Isaac, Jacob and Joseph · Genesis 12–50, Job'], ['Out of Egypt', 'Exodus'], ['The Law is complete', 'Leviticus–Deuteronomy'], ['Into the Promised Land', 'Joshua'], ['When judges ruled', 'Judges, Ruth'], ['A king for Israel', 'Samuel, Psalms'], ['A kingdom divided', 'Kings, prophets'], ['Exile in Babylon', 'Jeremiah, Ezekiel, Daniel'], ['Back from exile', 'Ezra, Nehemiah, Esther'], ['The Messiah arrives', 'The Gospels'], ['The Church is born', 'Acts 1–12'], ['To the ends of the earth', 'Acts 13–28, letters'], ['All things new', 'Revelation']];
 const VERSIONS = [['BSB', 'BSB · Berean Standard'], ['WEB', 'WEB · World English'], ['KJV', 'KJV · King James'], ['ASV', 'ASV · American Standard']];
-const LOGO = (w) => `<svg width="${w}" viewBox="330 300 540 600" role="img" aria-label="Remain logo"><path d="M415 323H672C770 323 835 405 835 505C835 575 800 628 752 660L836 830C846 852 832 875 812 875H390C370 875 357 860 357 840V383C357 350 385 323 415 323Z" fill="#FFFFFF"/><path d="M521 875L440 622C428 585 445 545 485 528L620 472L662 540L590 572C572 581 566 600 574 618L692 875Z" fill="#B85C0E"/><rect x="612" y="380" width="50" height="180" rx="6" fill="#B85C0E"/><rect x="560" y="418" width="154" height="44" rx="6" fill="#B85C0E"/></svg>`;
+const LOGO = (w, c = '#B85C0E') => `<svg width="${w}" viewBox="330 300 540 600" role="img" aria-label="Remain logo"><path d="M415 323H672C770 323 835 405 835 505C835 575 800 628 752 660L836 830C846 852 832 875 812 875H390C370 875 357 860 357 840V383C357 350 385 323 415 323Z" fill="#FFFFFF"/><path d="M521 875L440 622C428 585 445 545 485 528L620 472L662 540L590 572C572 581 566 600 574 618L692 875Z" fill="${c}"/><rect x="612" y="380" width="50" height="180" rx="6" fill="${c}"/><rect x="560" y="418" width="154" height="44" rx="6" fill="${c}"/></svg>`;
 const I = {
   home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/>',
   plan: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
@@ -1242,7 +1242,8 @@ function viewSettings() {
     </div>
     <label for="bEvery" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600">Remind me to back up<select id="bEvery" data-set="backupEvery" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A">${['Every Sunday', 'Every month', 'Never'].map((x) => `<option ${S.backupEvery === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
-      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">${net.user ? 'On · signed in as ' + esc(net.user.email || net.user.name) + (net.lastSync ? ' · synced ' + new Date(net.lastSync).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) : '') : 'Sign in to keep one journal on all your devices.'}</span></span>
+      <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">${net.user ? (syncOn() ? 'On' : 'Off on this device') + ' · signed in as ' + esc(net.user.email || net.user.name) + (syncOn() && net.lastSync ? ' · synced ' + new Date(net.lastSync).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) : '') : 'Sign in to keep one journal on all your devices.'}</span></span>
+      ${net.user ? SWITCH('syncSet', syncOn(), 'Sync between Mac and phone') : ''}
       <button type="button" data-act="${net.user ? 'signout' : 'signin'}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${net.user ? 'Sign out' : 'Turn on sync'}</button>
     </div>
   </section>
@@ -1288,9 +1289,9 @@ function viewSetup() {
     body = `<label for="oname" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">What should we call you?<input id="oname" type="text" data-set="profile.name" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name" required aria-required="true" aria-describedby="nameErr" style="min-height: 52px; padding: 0 16px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 400; color: #1F1D1A"></label>
     <span id="nameErr" role="alert" style="display: none; margin-top: -12px; font-size: 13px; color: #C2410C; font-weight: 500">Please enter your name to continue.</span>
     <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E8E3DC">
-      ${net.user ? `<span style="font-weight: 600; color: #2F5F3E">✓ Signed in · sync is on</span><span style="font-size: 13px; color: #6B655D">${esc(net.user.email || net.user.name)}. Your journal will stay the same on all your devices.</span>`
+      ${net.user ? `<div style="display: flex; align-items: center; gap: 12px; justify-content: space-between"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; color: #2F5F3E">✓ Signed in · sync is ${syncOn() ? 'on' : 'off'}</span><span style="font-size: 13px; color: #6B655D">${esc(net.user.email || net.user.name)}. ${syncOn() ? 'Your journal will stay the same on all your devices.' : 'Your journal stays on this device only.'}</span></span>${SWITCH('syncSetup', syncOn(), 'Sync my journal')}</div>`
       : `<span style="font-weight: 600">Already use Remain on another device?</span><span style="font-size: 13px; color: #6B655D">Sign in to bring your journal, prayers and progress here, and keep them in sync. You can also do this later in Settings.</span>
-      <button type="button" data-act="signin" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 14px; color: #1F1D1A">Sign in and sync</button>`}
+      <button type="button" data-act="signin" data-mode="login" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 14px; color: #1F1D1A">Sign in and sync</button>`}
     </div>`;
   } else if (setupStep === 2) {
     const nextMon = addDays(t, ((8 - t.getDay()) % 7) || 7), jan1 = new Date(t.getFullYear() + (t.getMonth() === 0 && t.getDate() === 1 ? 0 : 1), 0, 1);
@@ -1976,6 +1977,30 @@ function viewResults() {
 let C = null;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
+const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
+const SWITCH = (id, on, label) => `<span class="swwrap"><input type="checkbox" role="switch" id="${id}" data-act="syncsw" ${on ? 'checked' : ''} aria-label="${label}"><span class="sw" aria-hidden="true"></span></span>`;
+async function startSync() {
+  const remote = await C.getState();
+  if (remote && remote.json) { const r = JSON.parse(remote.json); S = mergeState(S, r); net.lastRemote = remote.updatedAt; }
+  if (!S.onboarded && remote) S.onboarded = true;
+  save(true); await pushCloud(true);
+  stopSync();
+  net.stateUnsub = C.watchState((rs) => {
+    if (rs.device === deviceId || rs.updatedAt <= net.lastRemote) return;
+    net.lastRemote = rs.updatedAt; net.applying = true;
+    try { S = mergeState(S, JSON.parse(rs.json)); save(true); } finally { net.applying = false; }
+    refreshSocial(true);
+  });
+}
+function stopSync() { if (net.stateUnsub) { try { net.stateUnsub(); } catch (e) { /* ignore */ } net.stateUnsub = null; } clearTimeout(net.pushT); }
+async function setSync(on) {
+  try { localStorage.setItem('remain.sync', on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+  document.querySelectorAll('[data-act="syncsw"]').forEach((x) => { x.checked = on; });
+  if (!net.user) return;
+  if (on) { try { await startSync(); toast('Sync is on. Your journal is the same on all your devices.'); } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); } }
+  else { stopSync(); toast('Sync is off. Changes on this device stay on this device.'); }
+  if (!$('#signin')) { if (!S.onboarded) app().innerHTML = viewSetup(); else rerender(); }
+}
 async function startCloud() {
   if (C || !navigator.onLine) return;
   try { C = await import('./cloud.js'); await C.load(); await C.onUser(onUserChange); }
@@ -1999,26 +2024,17 @@ function mergeState(a, b) {
   return out;
 }
 async function onUserChange(u) {
-  net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = [];
+  net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = []; stopSync();
   net.user = u; net.friends = []; net.games = [];
   if (!u) { refreshSocial(); return; }
   if (net.pendingDelete) { net.pendingDelete = false; await runDelete(net.pendingDeleteLocal); return; }
   try {
-    const remote = await C.getState();
-    if (remote && remote.json) { const r = JSON.parse(remote.json); S = mergeState(S, r); net.lastRemote = remote.updatedAt; }
     if (!S.profile.name && u.name) S.profile.name = u.name.split(' ')[0];
-    if (!S.onboarded && remote) S.onboarded = true;
-    save(true); await pushCloud(true);
+    if (syncOn()) await startSync(); else save(true);
     if (!S.friendCode) { S.friendCode = await makeCode(); save(true); }
     await pushProfile();
     pushReminderInfo();
     C.listenPush((t, b) => toast((t || '') + (b ? ': ' + b : ''))).then((on) => { net.push = on; });
-    net.unsub.push(C.watchState((rs) => {
-      if (rs.device === deviceId || rs.updatedAt <= net.lastRemote) return;
-      net.lastRemote = rs.updatedAt; net.applying = true;
-      try { S = mergeState(S, JSON.parse(rs.json)); save(true); } finally { net.applying = false; }
-      refreshSocial(true);
-    }));
     net.unsub.push(C.watchFriends((fr) => { net.friends = fr; refreshSocial(); }));
     net.unsub.push(C.watchMyGames((gs2) => { net.games = gs2; announceInvites(); refreshSocial(); }));
     const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
@@ -2040,6 +2056,7 @@ function pushProfile() {
 function pushCloud(now) {
   if (!net.user || net.applying) return Promise.resolve();
   clearTimeout(net.pushT);
+  if (!syncOn()) { net.pushT = setTimeout(() => { pushProfile(); pushReminderInfo(); }, 2500); return Promise.resolve(); }
   const go = () => { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } return C.putState(JSON.stringify(S), deviceId).then(() => { net.lastRemote = Date.now(); net.lastSync = Date.now(); }).catch(() => {}); };
   if (now) return go();
   net.pushT = setTimeout(() => { go(); pushProfile(); pushReminderInfo(); }, 2500);
@@ -2053,7 +2070,7 @@ function pushReminderInfo() {
 }
 async function runDelete(clearLocal) {
   try {
-    if (!C.signedInRecently()) { net.pendingDelete = true; net.pendingDeleteLocal = clearLocal; await C.signOutNow(); signInSheet('For your safety, sign in once more to confirm deleting your account.'); return; }
+    if (!C.signedInRecently()) { net.pendingDelete = true; net.pendingDeleteLocal = clearLocal; await C.signOutNow(); signInSheet('For your safety, sign in once more to confirm deleting your account.', 'login'); return; }
     net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = [];
     clearTimeout(net.pushT); net.applying = true;
     await C.deleteAccount();
@@ -2088,34 +2105,58 @@ function announceInvites() {
 const myId = () => net.user && net.user.uid;
 const isInvitePending = (g) => g.host !== myId() && g.status !== 'done' && !(g.players && g.players[myId()]);
 const initial = (n) => esc((n || '?').trim().charAt(0).toUpperCase());
-function signInSheet(msg) {
-  if ($('#signin')) return;
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const EYE = (open) => open
+  ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#4A4540"/></svg>'
+  : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4540" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function signInSheet(msg, mode) {
+  const old = $('#signin'), keep = old ? { em: ($('#siEmail') || {}).value || '', fn: ($('#siFirst') || {}).value, ln: ($('#siLast') || {}).value } : {};
+  if (old) old.remove();
+  mode = mode === 'login' ? 'login' : 'create'; net.siMsg = msg || ''; const create = mode === 'create';
+  const first = keep.fn != null ? keep.fn : (S.profile.name || ''), last = keep.ln || '';
   const o = document.createElement('div'); o.id = 'signin';
-  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; align-items: flex-end; justify-content: center');
-  const inp = 'min-height: 48px; padding: 0 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; color: #1F1D1A';
-  o.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="siTitle" style="width: min(100%, 520px); max-height: 100vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.5">
-    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E1DBD2"></span>
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <span style="${eyebrow('#A9530C')}">Your Remain account</span>
-      <h1 id="siTitle" style="font-size: 26px; font-weight: 600">Turn on sync</h1>
-      <p style="margin: 0; color: #3A3530; font-size: 15px">${msg || 'Keep one journal on your phone and computer, and play and study with friends. Friends only see that you’ve read today, never your answers or prayers.'}</p>
+  o.setAttribute('style', 'position: fixed; inset: 0; z-index: 45; background: rgba(36,33,29,.55); display: flex; justify-content: center; overflow-y: auto; padding: 16px');
+  const fld = 'display: block; width: 100%; min-width: 0; height: 56px; padding: 0 22px; border: 0; background: #F3F2F0; font-size: 16px; color: #1F1D1A; outline-offset: -2px';
+  o.innerHTML = `<section role="dialog" aria-modal="true" aria-label="${create ? 'Create your Remain account' : 'Log in to Remain'}" style="position: relative; margin: auto 0; width: min(100%, 400px); background: #FFFFFF; border-radius: 36px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.25)">
+    <div style="position: relative; height: 196px; background: #E8704B; overflow: hidden">
+      <span aria-hidden="true" style="position: absolute; left: -96px; top: 64px; width: 200px; height: 200px; border-radius: 50%; background: #D8B865"></span>
+      <span aria-hidden="true" style="position: absolute; right: -70px; top: 120px; width: 210px; height: 210px; border-radius: 50%; background: #5DB98A"></span>
+      <span aria-hidden="true" style="position: absolute; inset: 0; background-image: ${GRAIN}; opacity: .35; mix-blend-mode: soft-light"></span>
+      <span style="position: absolute; left: 50%; top: 34px; transform: translateX(-50%); display: block">${LOGO(76, '#E8704B')}</span>
+      <button type="button" data-act="siclose" aria-label="Close" style="position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <button type="button" data-act="sigoogle" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 15px; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
-    <div style="display: flex; align-items: center; gap: 10px; color: #8A8178; font-size: 13px"><span style="flex: 1; height: 1px; background: #E8E3DC"></span>or use email<span style="flex: 1; height: 1px; background: #E8E3DC"></span></div>
-    <label for="siEmail" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Email<input id="siEmail" type="email" autocomplete="email" style="${inp}"></label>
-    <label for="siPass" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Password<input id="siPass" type="password" autocomplete="current-password" minlength="6" style="${inp}"></label>
-    <span id="siErr" role="alert" style="display: none; font-size: 13px; color: #C2410C; font-weight: 500"></span>
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-      <button type="button" data-act="siemail" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Sign in</button>
-      <button type="button" data-act="sicreate" style="min-height: 48px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-weight: 600; font-size: 15px; color: #1F1D1A">Create account</button>
+    <div style="position: relative; margin-top: -48px; background: #FFFFFF; border-radius: 36px 36px 0 0; padding: 34px 22px 28px; display: flex; flex-direction: column; gap: 14px">
+      ${net.siMsg ? `<p style="margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #3A3530">${net.siMsg}</p>` : ''}
+      <button type="button" data-act="sigoogle" style="display: flex; align-items: center; justify-content: center; gap: 14px; height: 56px; border-radius: 999px; border: 1px solid #D6D2CC; background: #FFFFFF; font-size: 17px; font-weight: 500; color: #1F1D1A"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
+      <span style="text-align: center; font-size: 16px; color: #6B655D">or</span>
+      ${create ? `<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px">
+        <input id="siFirst" type="text" autocomplete="given-name" placeholder="First Name" aria-label="First name" value="${esc(first)}" style="${fld}; border-radius: 999px 0 0 999px">
+        <input id="siLast" type="text" autocomplete="family-name" placeholder="Last Name" aria-label="Last name" value="${esc(last)}" style="${fld}; border-radius: 0 999px 999px 0">
+      </div>` : ''}
+      <input id="siEmail" type="email" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email" value="${esc(keep.em || '')}" style="${fld}; border-radius: 999px">
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 4px">
+        <input id="siPass" type="password" autocomplete="${create ? 'new-password' : 'current-password'}" minlength="6" placeholder="Password" aria-label="Password" style="${fld}; border-radius: 999px 0 0 999px">
+        <button type="button" data-act="sieye" aria-label="Show password" aria-pressed="false" style="height: 56px; border: 0; border-radius: 0 999px 999px 0; background: #F3F2F0; display: grid; place-items: center">${EYE(true)}</button>
+      </div>
+      ${create ? '' : `<button type="button" data-act="sireset" style="align-self: flex-end; margin-top: -4px; border: 0; background: transparent; padding: 0; font-size: 14px; color: #1F1D1A; text-decoration: underline; text-underline-offset: 3px">Forgot password?</button>`}
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 6px">
+        <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600; color: #1F1D1A">Sync my journal</span><span style="font-size: 13px; line-height: 1.4; color: #6B655D">Same answers, prayers and progress on your phone and computer.</span></span>
+        ${SWITCH('siSync', syncOn(), 'Sync my journal')}
+      </div>
+      <span id="siErr" role="alert" style="display: none; text-align: center; font-size: 14px; color: #C2410C; font-weight: 500"></span>
+      <button type="button" data-act="${create ? 'sicreate' : 'siemail'}" style="height: 58px; border-radius: 999px; border: 0; background: #0E0E0E; color: #FFFFFF; font-family: Outfit, Inter, sans-serif; font-size: 17px; font-weight: 600; margin-top: 6px">${create ? 'Create account' : 'Log in'}</button>
+      <p style="margin: 2px 6px 0; text-align: center; font-size: 14px; line-height: 1.55; color: #6B655D">${create ? 'Signing up for a Remain account means your answers and prayers stay private. Friends only see that you’ve read today.' : 'Your answers and prayers stay private. Friends only see that you’ve read today.'}</p>
+      <p style="margin: 6px 0 0; text-align: center; font-size: 16px; color: #1F1D1A">${create ? 'Have an account?' : 'New to Remain?'} <button type="button" data-act="simode" data-mode="${create ? 'login' : 'create'}" style="border: 0; background: transparent; padding: 0; font-size: 16px; color: #1F1D1A; text-decoration: underline; text-underline-offset: 4px">${create ? 'Log in here' : 'Create an account'}</button></p>
     </div>
-    <div style="display: flex; justify-content: space-between; gap: 10px"><button type="button" data-act="sireset" style="border: 0; background: transparent; padding: 0; font-size: 13px; color: #A9530C; text-decoration: underline">Forgot password?</button><button type="button" data-act="siclose" style="border: 0; background: transparent; padding: 0; font-size: 13px; color: #6B655D; text-decoration: underline">Not now</button></div>
   </section>`;
+  o.addEventListener('click', (e) => { if (e.target === o) o.remove(); });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
   document.body.appendChild(o);
+  const f = $(create ? (first ? '#siEmail' : '#siFirst') : '#siEmail'); if (f && matchMedia('(pointer: fine)').matches) f.focus();
 }
 const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
 const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
-async function needSignIn(msg) { if (net.user) return true; if (!C) await startCloud(); if (!C) { toast('Sign-in needs the internet. Try again when you’re online.'); return false; } signInSheet(msg); return false; }
+async function needSignIn(msg, mode) { if (net.user) return true; if (!C) await startCloud(); if (!C) { toast('Sign-in needs the internet. Try again when you’re online.'); return false; } signInSheet(msg, mode); return false; }
 function openFriends() {
   if ($('#friendsheet')) return;
   const o = document.createElement('div'); o.id = 'friendsheet';
@@ -2556,6 +2597,7 @@ document.addEventListener('change', (e) => {
   else if (act === 'warmup') { S.profile.warmup = t.checked; save(); }
   else if (act === 'fasteve') { S.reminders.fastEve = t.checked; save(); }
   else if (act === 'together') { S.profile.together = t.checked; save(); }
+  else if (act === 'syncsw') { setSync(t.checked); }
   else if (act === 'catchpick') { document.querySelectorAll('#welcome label').forEach((l) => { const on = l.querySelector('input').checked; l.style.border = on ? '2px solid #B85C0E' : '1px solid #E1DBD2'; l.style.background = on ? '#FFFBF6' : ''; }); }
   else if (t.id === 'restore' && t.files[0]) { const rd = new FileReader(); rd.onload = () => restoreFrom(rd.result); rd.readAsText(t.files[0]); }
   else if (t.dataset.set) {
@@ -2625,11 +2667,20 @@ document.addEventListener('click', async (e) => {
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
   else if (act === 'friendsoon' || act === 'friends') { if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
-  else if (act === 'signin' || act === 'sync') { if (await needSignIn()) toast('You\u2019re signed in.'); }
+  else if (act === 'signin' || act === 'sync') { if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'signout') { await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
   else if (act === 'siclose') { const o = $('#signin'); if (o) o.remove(); }
   else if (act === 'sigoogle') { try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
-  else if (act === 'siemail' || act === 'sicreate') { const em = $('#siEmail').value.trim(), pw = $('#siPass').value; if (!em || !pw) { siErr('Enter your email and a password.'); return; } try { await C.signInEmail(em, pw, act === 'sicreate', S.profile.name); const o = $('#signin'); if (o) o.remove(); toast(act === 'sicreate' ? 'Account created. Sync is on.' : 'Signed in. Sync is on.'); } catch (er) { siErr(authMsg(er)); } }
+  else if (act === 'siemail' || act === 'sicreate') {
+    const em = $('#siEmail').value.trim(), pw = $('#siPass').value, mk = act === 'sicreate';
+    const fn = mk ? $('#siFirst').value.trim() : '', ln = mk ? $('#siLast').value.trim() : '';
+    if (mk && !fn) { siErr('Enter your first name.'); $('#siFirst').focus(); return; }
+    if (!em || !pw) { siErr('Enter your email and a password.'); return; }
+    if (mk && !S.profile.name) { S.profile.name = fn; save(true); }
+    try { await C.signInEmail(em, pw, mk, mk ? (fn + ' ' + ln).trim() : S.profile.name); const o = $('#signin'); if (o) o.remove(); toast((mk ? 'Account created.' : 'Signed in.') + (syncOn() ? ' Sync is on.' : ' Sync is off on this device.')); } catch (er) { siErr(authMsg(er)); }
+  }
+  else if (act === 'sieye') { const pi = $('#siPass'), show = pi.type === 'password'; pi.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', String(show)); t.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); t.innerHTML = EYE(!show); }
+  else if (act === 'simode') { signInSheet(net.siMsg, t.dataset.mode); }
   else if (act === 'sireset') { const em = $('#siEmail').value.trim(); if (!em) { siErr('Type your email first, then tap Forgot password.'); return; } try { await C.resetPassword(em); siErr('We\u2019ve emailed you a link to reset your password.'); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'frclose') { const o = $('#friendsheet'); if (o) o.remove(); }
   else if (act === 'frshare') { e.preventDefault(); shareTextOut('Remain', 'Read the Bible with me on Remain, one connected story, free. Tap to add me as a friend: ' + inviteLink() + ' (or use my code ' + (S.friendCode || '') + ')'); }

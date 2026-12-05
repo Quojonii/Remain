@@ -42,3 +42,13 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 @media (prefers-reduced-motion: reduce) { .here { animation: none } }
 @keyframes riseA { from { transform: scaleY(0) } to { transform: scaleY(1) } }
 @keyframes riseB { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+
+/* on/off switch */
+.swwrap { position: relative; display: inline-block; flex: 0 0 auto; width: 52px; height: 32px }
+.swwrap input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1 }
+.sw { position: absolute; inset: 0; border-radius: 999px; background: #D9D2C8; transition: background .2s }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s }
+.swwrap input:checked + .sw { background: #B85C0E }
+.swwrap input:checked + .sw::after { transform: translateX(20px) }
+.swwrap input:focus-visible + .sw { outline: 2px solid #B85C0E; outline-offset: 2px }
+#signin input::placeholder { color: #8A8580 }
