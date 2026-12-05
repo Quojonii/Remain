@@ -2760,6 +2760,10 @@ function splash() {
   route();
   startCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
-    try { navigator.serviceWorker.register('sw.js'); } catch (e) { /* offline support unavailable */ }
+    try {
+      const had = !!navigator.serviceWorker.controller; let reloaded = false;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { r.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || reloaded) return; const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName); if (typing || $('#signin')) return; reloaded = true; location.reload(); });
+    } catch (e) { /* offline support unavailable */ }
   }
 })();
