@@ -1,8 +1,10 @@
 name: Build apps
-# Builds the Mac app (.dmg and .zip) and the Android app (.apk). Push a tag such as v1.0.0 to publish them
-# as a GitHub Release, or run this workflow by hand to get them as downloadable artifacts.
+# Builds the Mac app (.dmg and .zip) and the Android app (.apk) and publishes them as a GitHub Release.
+# Runs when something under apps/ changes, when a tag like v1.0.0 is pushed, or by hand (Actions, Run workflow).
 on:
   push:
+    branches: [main]
+    paths: ['apps/**', '.github/workflows/apps.yml']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -73,7 +75,6 @@ jobs:
           name: remain-android
           path: Remain-android.apk
   release:
-    if: startsWith(github.ref, 'refs/tags/')
     needs: [mac, android]
     runs-on: ubuntu-latest
     steps:
@@ -84,4 +85,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*
-          generate_release_notes: true
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('app-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('Remain apps, build {0}', github.run_number) }}
+          body: 'Mac: open the .dmg and drag Remain to Applications. Android: open Remain-android.apk on your phone and allow installs from this source.'
