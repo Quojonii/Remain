@@ -1,5 +1,6 @@
 import { getPassage, getVerseText, outsideLinks, parseRef, BOOKS } from './bible.js';
 import { heroFor } from './heroes.js';
+import { STEPS as RSTEPS, defaultRhythm, rhythmTimes, buildDay } from './nudges.js';
 import { gameArt } from './gamearts.js';
 import { MAP_E, MAP_SVG } from './map.js';
 import { GAMES, MATURE, QUESTIONS as GQ0 } from './questions.js';
@@ -1236,11 +1237,8 @@ function viewSettings() {
 
   <section id="reminders" style="${card(16)}; scroll-margin-top: 16px">
     <h2 style="font-size: 20px; font-weight: 600">Reminders</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
-      <label for="rMorning" style="${lab}">Morning reading<input id="rMorning" type="time" data-set="reminders.morning" value="${r.morning}" style="${inp}"></label>
-      <label for="rMidday" style="${lab}">Midday check-in<input id="rMidday" type="time" data-set="reminders.midday" value="${r.midday}" style="${inp}"></label>
-      <label for="rEvening" style="${lab}">Evening reflection<input id="rEvening" type="time" data-set="reminders.evening" value="${r.evening}" style="${inp}"></label>
-    </div>
+    ${(() => { const rh = rhythmOf(); const row = (st) => { const c = rh.steps[st.k]; return `<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #EFE7DC; ${rh.on ? '' : 'opacity: .5'}"><label style="display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer"><input type="checkbox" data-act="rhstep" data-k="${st.k}" ${c.on ? 'checked' : ''} style="width: 18px; height: 18px; flex: none; accent-color: #B85C0E"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px">${esc(st.label)}</span><span style="font-size: 13px; color: #6B655D">${esc(st.hint)}</span></span></label><input type="time" aria-label="${esc(st.label)} time" data-set="reminders.rhythm.steps.${st.k}.t" value="${c.t}" style="${inp}; width: 128px"></div>`; };
+      return `<div style="display: flex; flex-direction: column; gap: 4px"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer"><input type="checkbox" data-act="rhon" ${rh.on ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E"><span style="font-weight: 600">Daily rhythm: nudges through your day</span></label><span style="font-size: 13px; color: #6B655D; margin: -2px 0 8px 28px">Short, personal nudges drawn from today\u2019s reading, your prayers and your goals. They work for every plan, every day.</span><label for="rhStart" style="${lab}">My day starts at<input id="rhStart" type="time" data-set="reminders.rhythm.start" value="${rh.start}" style="${inp}; max-width: 200px"></label><div style="margin-top: 6px">${RSTEPS.map(row).join('')}</div></div>`; })()}
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
       <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">${net.push ? 'Notifications are on for this device. Reminders, invites and game results arrive even when Remain is closed.' : net.user ? 'Turn on notifications to get reminders, invites and game results even when Remain is closed. On iPhone, add Remain to your Home Screen first.' : 'Sign in to turn on notifications, or add the reminders to your phone\u2019s calendar.'}</span></span>
@@ -1305,13 +1303,13 @@ function viewSetup() {
   const p = S.profile, f = S.fasting, r = S.reminders, t = today();
   const total = 5;
   const bars = Array.from({ length: total }, (_, i) => `<span style="width: 22px; height: 6px; border-radius: 3px; background: ${i + 1 < setupStep ? '#4F8A63' : i + 1 === setupStep ? '#B85C0E' : '#E1DBD2'}"></span>`).join('');
-  const names = ['Welcome', 'Start date', 'Fasting', 'Reminder times', 'Your goal'];
+  const names = ['Welcome', 'Start date', 'Fasting', 'Daily rhythm', 'Your goal'];
   const coming = names.map((nm, i) => [i + 1, nm]).filter(([i]) => i > setupStep);
   const already = [];
   if (setupStep > 1 && p.name) already.push('your name (' + esc(p.name) + ')');
   if (setupStep > 2) already.push('start date (' + fmt(start(), { weekday: 'long', day: 'numeric', month: 'long' }) + ')');
   if (setupStep > 3) already.push(f.often === 'off' ? 'no fasting for now' : 'fasting on ' + WEEKDAYS[f.day] + 's');
-  if (setupStep > 4) already.push('reminder times');
+  if (setupStep > 4) already.push('daily rhythm');
   const pick = (on) => `min-height: 52px; border-radius: 12px; ${on ? 'border: 2px solid #B85C0E; background: #B85C0E; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 15px`;
   const opt = (act, v, title, sub, on) => `<button type="button" data-act="${act}" data-v="${v}" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; ${on ? 'border: 2px solid #B85C0E; background: #FFFBF6' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; cursor: pointer; text-align: left; font: inherit; color: #1F1D1A">
         <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; margin-top: 2px; border-radius: 50%; box-sizing: border-box; ${on ? 'border: 6px solid #B85C0E' : 'border: 2px solid #B8B1A7'}"></span>
@@ -1339,9 +1337,9 @@ function viewSetup() {
     body = `<div role="radiogroup" aria-label="Fasting day" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.often !== 'off' && f.day === d}" data-act="fday" data-v="${d}" style="${pick(f.often !== 'off' && f.day === d)}">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}<button type="button" role="radio" aria-checked="${f.often === 'off' && fastTouched}" data-act="foften" data-v="off" style="${pick(f.often === 'off' && fastTouched)}; font-size: 13px">Not now</button></div>
       ${f.often === 'off' ? '' : `<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">How often</span>${[['weekly', 'Every week', 'Every ' + WEEKDAYS[f.day]], ['biweekly', 'Every two weeks', 'Every other ' + WEEKDAYS[f.day]], ['monthly', 'Once a month', 'The first ' + WEEKDAYS[f.day] + ' of each month']].map(([k, l, sub]) => opt('foften', k, l, sub, f.often === k)).join('')}</div>`}`;
   } else if (setupStep === 4) {
-    head = ['When should we remind you?', 'A gentle nudge to read, check in at midday and reflect in the evening.'];
-    const ti = (id, key, l) => `<label for="${id}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">${l}<input id="${id}" type="time" data-set="reminders.${key}" value="${r[key]}" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>`;
-    body = `<div style="display: flex; flex-direction: column; gap: 12px">${ti('oMorning', 'morning', 'Morning reading')}${ti('oMidday', 'midday', 'Midday check-in')}${ti('oEvening', 'evening', 'Evening reflection')}</div>`;
+    const rh = rhythmOf();
+    head = ['When does your day start?', 'We will nudge you through the day from this time: a prayer to begin, the reading at lunch, a word in the afternoon and a finish in the evening. You can switch any of them off in Settings.'];
+    body = `<label for="oStart" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">My day starts at<input id="oStart" type="time" data-set="reminders.rhythm.start" value="${rh.start}" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>`;
   } else {
     head = ['A goal for your first 90 days', 'Something to aim for. Missing a day never breaks it: you just pick up where you left off.'];
     const goals = [['daily', 'Read every day', 'One reading a day for 90 days'], ['five', 'Five days a week', 'Room for busy days, still steady'], ['verses', 'Learn every memory verse', 'One new verse a week, all kept fresh']];
@@ -2064,7 +2062,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 39;
+const APPV = 40;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2268,6 +2266,7 @@ async function onUserChange2(u) {
   } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); }
   if (net.booting) return;
   if (!S.onboarded) { app().innerHTML = viewSetup(); return; }
+  if (goAfter) { const g = goAfter; goAfter = null; location.hash = g; return; }
   refreshSocial(true);
 }
 async function makeCode() {
@@ -2291,10 +2290,38 @@ function pushCloud(now) {
   return Promise.resolve();
 }
 function oldIOS() { const m = navigator.userAgent.match(/OS (\d+)_(\d+)/); if (!m || !/iPhone|iPad/.test(navigator.userAgent)) return ''; const v = +m[1] + +m[2] / 100; return v < 16.04 ? m[1] + '.' + m[2] : ''; }
+
+/* daily rhythm: reminders through the day, with wording drawn from today's reading, prayers and goals */
+function rhythmOf() {
+  const r = S.reminders;
+  if (!r.rhythm || !r.rhythm.steps) r.rhythm = defaultRhythm(r.morning && r.morning !== '04:45' ? r.morning : '05:30', S.fasting.start);
+  RSTEPS.forEach((st) => { if (!r.rhythm.steps[st.k]) r.rhythm.steps[st.k] = { on: true, t: rhythmTimes(r.rhythm.start, S.fasting.start)[st.k] }; });
+  return r.rhythm;
+}
+const prettyRef = (x) => String(x || '').replace(/(\d)-(\d)/g, '$1–$2');
+function rAhead(set, off) {
+  const flat = []; set.plans.forEach((q) => q.days.forEach((d, i) => flat.push([q, i + 1])));
+  const res = rResume(set); if (!res) return null;
+  const at = flat.findIndex((x) => x[0] === res.p && x[1] === res.k); const x = flat[Math.min(at + off, flat.length - 1)];
+  return x ? { p: x[0], k: x[1] } : null;
+}
+function nudgeCtx(d) {
+  if (!DAYS.length) buildPlan();
+  const ctx = { name: (S.profile.name || '').trim().split(/\s+/)[0] || '' }, off = Math.max(0, diffDays(today(), d));
+  const set = S.lastPlan === 'roots' ? ROOTS : S.lastPlan === 'prin' ? PRIN : null;
+  const pos = set && rAhead(set, off);
+  if (pos) { const day = pos.p.days[pos.k - 1]; ctx.planName = set === PRIN ? 'Biblical Principles' : 'Roots: Start Here'; ctx.planTitle = pos.p.title; ctx.ref = prettyRef(day.ref); ctx.verse = prettyRef(day.verse); ctx.apply = day.apply; ctx.href = '#rday/' + pos.p.id + '/' + pos.k; }
+  else { const n = diffDays(start(), d) + 1, x = DAYS[n - 1]; if (x) { ctx.planName = 'The Whole Story'; ctx.planTitle = x.week.title; ctx.ref = prettyRef(x.day.ref); ctx.verse = prettyRef(x.week.verse); ctx.href = '#day/' + n; } }
+  const open = (S.prayers || []).filter((q) => !q.answered); if (open.length) ctx.prayer = open[(diffDays(new Date(2026, 0, 1), d) + 7) % open.length].text;
+  const g = (S.goals || []).find((q) => !q.reached && q.title); if (g) ctx.goal = g.title;
+  if (S.fasting.often !== 'off' && isFastDay(d)) { ctx.fastOn = true; ctx.fastType = S.fasting.type; ctx.fastFocus = WEEKS[weekOfDate(d)] ? WEEKS[weekOfDate(d)].fast.focus : ''; }
+  return ctx;
+}
+function dayNudges() { const rh = rhythmOf(), out = {}; for (let i = 0; i < 3; i++) { const d = addDays(today(), i); out[iso(d)] = buildDay(rh, nudgeCtx(d), iso(d)); } return out; }
 function pushReminderInfo() {
   if (!net.user) return;
   const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
-  C.saveReminderSettings({ reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
+  C.saveReminderSettings({ nudges: dayNudges(), fasting: { start: S.fasting.start, type: S.fasting.type }, lastPlan: S.lastPlan || 'story', reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
 }
 async function runDelete(clearLocal) {
   try {
@@ -2687,8 +2714,11 @@ function route() {
   const [r, a, b] = h.split('/');
   applyTheme();
   clearInterval(heroTimer);
+  if (!S.onboarded && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); return; }
+  if (!S.onboarded && r === 'library') { app().innerHTML = viewLibrary(); window.scrollTo(0, 0); loadLibCounts(); return; }
   if (!S.onboarded) { app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
   buildPlan();
+  { const lp = r === 'rday' && rPlan(a) ? (rSet(rPlan(a)) === PRIN ? 'prin' : 'roots') : (r === 'day' || r === 'plan') ? 'story' : null; if (lp && S.lastPlan !== lp) { S.lastPlan = lp; save(true); } }
   let html, after = null;
   const fastHome = (r === 'home' || r === '') && isFastDay(today()) && todayN() >= 1;
   if (r === 'day') { const n = Math.min(Math.max(+a || curN(), 1), DAYS.length); html = viewDay(n); after = () => { fillPassage(n); updateWa(); if (b) setTimeout(() => { const t = $('#' + b); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }; }
@@ -2771,7 +2801,7 @@ const rHeroArt = '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice
 /* ---------- Library: illustrated articles with scripture cards ---------- */
 const ARR_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const ARR_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-let LIB = null;
+let LIB = null, goAfter = null;
 let LIBIMG = { cover: {}, sec: {} };
 const lPic = (n) => `<img src="img/lib/${String(n).padStart(2, '0')}.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">`;
 const coverPic = (id, fb) => (LIBIMG.cover[id] ? lPic(LIBIMG.cover[id]) : fb);
@@ -2830,6 +2860,15 @@ function viewLibrary() {
     <section style="${card(6, 18, 20)}; background: rgba(255,255,255,.92)"><div style="display: flex; align-items: center; gap: 10px">${bookIco}<span style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 700; color: #6E3A0E">${LIB.articles.length} articles</span></div><span style="font-size: 17px; color: #6B655D">${nRead} read · ${LIB.articles.length - nRead} to go</span><p style="margin: 4px 0 0; color: #4A453F; font-size: 15px">Short illustrated articles with the scriptures right in them. Read one at a time, whenever you like.</p></section>
     ${sections}</main>`);
 }
+
+/* shown near the end of an article to anyone who has not signed in yet */
+function joinCard(a) {
+  if (net.user) return '';
+  const rel = (a.related || [])[0], btn = 'min-height: 50px; padding: 0 20px; border-radius: 12px; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center';
+  const head = rel ? 'Ready to go deeper?' : 'Keep going with Christ';
+  const line = rel ? 'You have just read one article. Sign in to start a journey on “' + rel.label + '”, keep your progress and read more like this.' : 'Sign in to read more like this, keep your place and start a journey with Christ.';
+  return `<section style="background: #1F2A26; color: #F7F5F2; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px"><span style="${eyebrow('#F0C27A')}">Before you go</span><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; line-height: 1.2">${esc(head)}</h2><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #E6E2DC">${esc(line)}</p><button type="button" data-act="joinread" data-go="${esc(rel ? rel.href : '#home')}" style="${btn}; border: 0; background: #E39A4A; color: #1F1D1A">${esc(rel ? 'Start a journey on ' + rel.label : 'Start a journey with Christ')}</button><button type="button" data-act="joinread" data-go="#library" style="${btn}; border: 1px solid #5C6B64; background: transparent; color: #F7F5F2">Sign in to read more like this</button></section>`;
+}
 function viewArticle(id) {
   const a = LIB && LIB.articles.find((x) => x.id === id); if (!a) return viewLibrary();
   const read = !!lib().read[id], wide = !isPhone();
@@ -2858,6 +2897,7 @@ function viewArticle(id) {
     ${practise}
     <section style="${card(8, 20, 18)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic; line-height: 1.7">${esc(a.prayer)}</p></section>
     ${(a.related || []).length ? `<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">Continue with a plan</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways.</p></div><div style="display: flex; gap: 8px"><button type="button" data-act="rscroll" data-t="relrow" data-d="-1" aria-label="Previous" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-act="rscroll" data-t="relrow" data-d="1" aria-label="Next" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div id="relrow" tabindex="0" aria-label="Related plans, scroll sideways" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(16px, 3vw, 28px)); padding: 4px clamp(16px, 3vw, 28px) 12px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${a.related.map((r) => { const rid = (r.href.split('/')[1] || 'creator'); return `<a href="${esc(r.href)}" style="flex: 0 0 min(230px, 66vw); scroll-snap-align: start; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(31,29,26,.07)"><div style="position: relative">${rArt(rid, 110)}<span style="position: absolute; left: 10px; top: 10px; ${eyebrow('#FFFFFF')}; background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px">Related plan</span></div><div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; line-height: 1.25">${esc(r.label)}</strong><span style="color: #4A453F; font-size: 13px">${esc(r.line)}</span></div></a>`; }).join('')}</div></section>` : ''}
+    ${joinCard(a)}
     <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Questions to think about (optional)</summary><ul style="margin: 0; padding: 0 18px 16px 38px; display: flex; flex-direction: column; gap: 8px">${a.reflect.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <button type="button" data-act="libread" data-id="${a.id}" aria-pressed="${read}" style="min-height: 52px; border-radius: 12px; border: ${read ? '2px solid #4F8A63' : '0'}; background: ${read ? '#E3EFE6' : '#B85C0E'}; color: ${read ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${read ? '✓ Read (tap to undo)' : 'Mark as read'}</button>
     </div></article>`);
@@ -2913,7 +2953,7 @@ async function loadPlanCounts() {
     const el = document.querySelector('[data-pc="' + id + '"]'); if (el && n > 0) { el.hidden = false; el.textContent = n.toLocaleString() + (n === 1 ? ' person' : ' people') + ' on this plan'; }
   }
 }
-function viewRoots(set = set) {
+function viewRoots(set = ROOTS) {
   if (!set) return page(rTop('#home', 'Back to today') + rWrap('<p>Loading…</p>'));
   const res = rResume(set), total = set.plans.reduce((a, p) => a + p.days.length, 0), did = set.plans.reduce((a, p) => a + rCount(p), 0);
   const hero = `<section style="${card(10, 0, 20)}; background: #FBEEE2; border-color: #F0D9C3; overflow: hidden"><div style="margin: 0">${set === PRIN ? '<img src="img/prin.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 210px; object-fit: cover; object-position: 50% 20%">' : rHeroArt}</div><div style="padding: 4px 22px 22px; display: flex; flex-direction: column; gap: 10px">
@@ -3091,7 +3131,8 @@ function remindersIcs() {
   const r = S.reminders, url = appUrl(), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const d0 = iso(today() < start() ? start() : today()).replace(/-/g, '');
   const ev = (id, title, time, desc, rule, dur) => ['BEGIN:VEVENT', 'UID:remain-' + id + '@quojonii.github.io', 'DTSTAMP:' + stamp, 'DTSTART:' + d0 + 'T' + time.replace(':', '') + '00', 'DURATION:' + (dur || 'PT15M'), 'RRULE:' + rule, 'SUMMARY:' + title, 'DESCRIPTION:' + desc + '\\n' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
-  const evs = [ev('morning', 'Remain · Morning reading', r.morning, 'Time for today\u2019s reading and the six questions.', 'FREQ=DAILY'), ev('midday', 'Remain · Midday check-in', r.midday, 'Recall the memory verse without looking. Have you practised today\u2019s answer to question 6?', 'FREQ=DAILY'), ev('evening', 'Remain · Evening reflection', r.evening, 'Look back on the day and pray.', 'FREQ=DAILY')];
+  const rh = rhythmOf(), tdy = buildDay(rh, nudgeCtx(today()), iso(today()));
+  const evs = RSTEPS.filter((st) => rh.on && rh.steps[st.k].on && st.k !== 'fast').map((st) => { const n = tdy[st.k]; return ev(st.k, 'Remain \u00b7 ' + st.label, rh.steps[st.k].t, (n ? n.b : st.hint).replace(/\n/g, ' '), 'FREQ=DAILY'); });
   (r.alarms || []).filter((a) => a.on).forEach((a) => evs.push(ev('al' + a.id, 'Remain \u00b7 ' + a.name, a.time, 'Time with God. Your goal today: ' + (r.goal || 20) + ' minutes.', a.days.length === 7 ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + a.days.map((d) => DAY_ICS[d]).join(','), 'PT' + (r.goal || 20) + 'M')));
   if (r.fastEve && S.fasting.often !== 'off') { const days = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']; evs.push(ev('fasteve', 'Remain · Fast tomorrow', r.evening, 'Tomorrow is a fasting day. Prepare your heart and your meals.', 'FREQ=WEEKLY;BYDAY=' + days[(S.fasting.day + 6) % 7])); }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Remain//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Remain', ...evs, 'END:VCALENDAR'].join('\r\n') + '\r\n';
@@ -3179,7 +3220,7 @@ function godClockLink(a) {
   location.href = 'intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=' + h + ';i.android.intent.extra.alarm.MINUTES=' + m + ';S.android.intent.extra.alarm.MESSAGE=' + encodeURIComponent(a.name) + ';B.android.intent.extra.alarm.SKIP_UI=false' + days.replace(';S.dummy=1', '') + ';end';
 }
 /* ---------- events ---------- */
-function setPath(path, value) { const parts = path.split('.'); if (parts.length === 1) S[parts[0]] = value; else S[parts[0]][parts[1]] = value; save(); }
+function setPath(path, value) { const parts = path.split('.'); let o = S; for (let i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; } o[parts[parts.length - 1]] = value; save(); }
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'tslide') { gs.tsec = +t.value; const r = $('#tread'), u = $('#tsum'); if (r) r.textContent = tName(gs.tsec); if (u) u.textContent = tName(gs.tsec); return; }
@@ -3214,6 +3255,8 @@ document.addEventListener('change', (e) => {
   else if (act === 'outsidepick') { const [site, ver] = t.value.split(':'); S.profile.outsideSite = site; S.profile.outside = ver; save(); }
   else if (act === 'warmup') { S.profile.warmup = t.checked; save(); }
   else if (act === 'fasteve') { S.reminders.fastEve = t.checked; save(); }
+  else if (act === 'rhon') { rhythmOf().on = t.checked; save(true); pushReminderInfo(); rerender(); }
+  else if (act === 'rhstep') { rhythmOf().steps[t.dataset.k].on = t.checked; save(true); pushReminderInfo(); }
   else if (act === 'together') { S.profile.together = t.checked; save(); }
   else if (act === 'syncsw') { setSync(t.checked); }
   else if (act === 'pushsw') { setPush(t.checked); }
@@ -3221,6 +3264,9 @@ document.addEventListener('change', (e) => {
   else if (t.id === 'restore' && t.files[0]) { const rd = new FileReader(); rd.onload = () => restoreFrom(rd.result); rd.readAsText(t.files[0]); }
   else if (t.dataset.set) {
     setPath(t.dataset.set, t.value);
+    if (t.dataset.set === 'reminders.rhythm.start') { const rh = rhythmOf(), tm = rhythmTimes(rh.start, S.fasting.start); RSTEPS.forEach((st) => { if (st.k !== 'fast') rh.steps[st.k].t = tm[st.k]; }); }
+    if (t.dataset.set === 'fasting.start') rhythmOf().steps.fast.t = t.value;
+    if (/^(reminders\.rhythm|fasting\.)/.test(t.dataset.set)) { save(true); pushReminderInfo(); }
     if (t.dataset.set === 'profile.translation') { Object.keys(verseCache).forEach((k) => delete verseCache[k]); }
     const structural = t.tagName === 'SELECT' || t.type === 'date' || t.type === 'time';
     if (!structural) return;
@@ -3254,7 +3300,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
   else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }
   else if (act === 'pickgoal') { S.goal = t.dataset.v; save(); app().innerHTML = viewSetup(); }
-  else if (act === 'setupnext') { if (setupStep === 1 && !(S.profile.name || '').trim()) { const er = $('#nameErr'), inp = $('#oname'); if (er) er.style.display = 'block'; if (inp) { inp.style.borderColor = '#C2410C'; inp.focus(); } return; } if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); addStarterGoal(); save(true); location.hash = '#home'; route(); } }
+  else if (act === 'setupnext') { if (setupStep === 1 && !(S.profile.name || '').trim()) { const er = $('#nameErr'), inp = $('#oname'); if (er) er.style.display = 'block'; if (inp) { inp.style.borderColor = '#C2410C'; inp.focus(); } return; } if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); addStarterGoal(); save(true); { const g = goAfter; goAfter = null; location.hash = g && g !== '#library' ? g : '#home'; } route(); } }
   else if (act === 'setupback') { setupStep = Math.max(1, setupStep - 1); app().innerHTML = viewSetup(); }
   else if (act === 'prayedfor') { const p = S.prayers.find((x) => x.id === t.dataset.id); const d = iso(today()); p.prayed = p.prayed || []; if (p.prayed.includes(d)) p.prayed = p.prayed.filter((x) => x !== d); else p.prayed.push(d); save(); rerender(); }
   else if (act === 'answerform') { answering = answering === t.dataset.id ? null : t.dataset.id; rerender(); const a = $('#an'); if (a) a.focus(); }
@@ -3296,6 +3342,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
   else if (act === 'friendsoon' || act === 'friends') { closeSheets(); if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
+  else if (act === 'joinread') { goAfter = t.dataset.go || '#home'; if (S.onboarded) { location.hash = goAfter; return; } if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
   else if (act === 'signin' || act === 'sync') { closeSheets(); if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'navmore') { setNavMore(true); }
   else if (act === 'navback') { setNavMore(false); }
@@ -3404,7 +3451,7 @@ function splash() {
   net.booting = true;
   const planP = fetch('data/plan.json').then((r) => r.json()).then((p) => { PLAN = p; return p; });
   net.planReady = planP;
-  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) { LIBIMG = im; const ns = new Set(Object.values(im.cover || {})); Object.values(im.sec || {}).forEach((a) => a.forEach((n) => ns.add(n))); ns.add('library'); setTimeout(() => ns.forEach((n) => { const i = new Image(); i.src = 'img/lib/' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '.jpg'; }), 600); } return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
+  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) { LIBIMG = im; const ns = new Set(Object.values(im.cover || {})); Object.values(im.sec || {}).forEach((a) => a.forEach((n) => ns.add(n))); ns.add('library'); setTimeout(() => ns.forEach((n) => { const i = new Image(); i.src = 'img/lib/' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '.jpg'; }), 600); } return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && (!net.booting || !S.onboarded)) route(); }).catch(() => {});
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/principles.json').then((r) => r.json()).then((j) => { PRIN = j; if (/^#(prin|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();

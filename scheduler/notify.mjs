@@ -2,6 +2,7 @@
 // Sends reminders at each person's chosen times, the evening-before-fast reminder, and queued game invites and results.
 import admin from 'firebase-admin';
 import fs from 'fs';
+import { STEPS, buildDay } from '../js/nudges.js';
 
 if (!process.env.FIREBASE_SERVICE_ACCOUNT) { console.log('FIREBASE_SERVICE_ACCOUNT secret is not set yet; nothing to send.'); process.exit(0); }
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
@@ -35,11 +36,26 @@ for (const doc of users.docs) {
   const L = local(u.tz), sent = u.sent || {}, upd = {}, app = u.app || APP;
   const list = planDays(u.warmup !== false), n = u.startDate ? dayN(u.startDate, L.date) : 0;
   const d = n >= 1 && n <= list.length ? list[n - 1] : null;
-  const items = [
+  const rh = u.reminders.rhythm && u.reminders.rhythm.steps ? u.reminders.rhythm : null;
+  const items = rh ? [] : [
     ['morning', u.reminders.morning, 'Good morning' + (u.name ? ', ' + u.name : ''), d ? `Day ${n}: ${pretty(d.ref)}. ${d.context}` : 'Time for today’s reading.', '#home'],
     ['midday', u.reminders.midday, 'Midday check-in', d ? `Can you say ${pretty(d.week.verse)} without looking? Have you practised today’s answer to question 6?` : 'Recall your memory verse without looking.', '#verse'],
     ['evening', u.reminders.evening, 'Evening reflection', 'Look back on the day and pray. Your journal is waiting.', '#journal']
   ];
+  if (rh && rh.on) {
+    let day = u.nudges && u.nudges[L.date];
+    if (!day) {
+      const ctx = { name: (u.name || '').split(/\s+/)[0], fastOn: !!(u.fasting && u.nextFast === L.date), fastType: u.fasting && u.fasting.type, fastFocus: u.fastFocus };
+      if (d) { ctx.planName = 'The Whole Story'; ctx.planTitle = d.week.title; ctx.ref = pretty(d.ref); ctx.verse = pretty(d.week.verse); ctx.href = '#day/' + n; }
+      day = buildDay(rh, ctx, L.date);
+    }
+    for (const st of STEPS) {
+      const c = rh.steps[st.k], nd = day[st.k];
+      if (!c || !c.on || !c.t || !nd) continue;
+      const [h, m] = c.t.split(':').map(Number), diff = L.mins - (h * 60 + m), key = 'rh_' + st.k;
+      if (diff >= 0 && diff < 30 && sent[key] !== L.date) { sentCount += await send(doc.ref, u.tokens, { title: nd.t, body: nd.b, url: app + (nd.u || '#home'), tag: key }); upd['sent.' + key] = L.date; }
+    }
+  }
   if (u.reminders.fastEve && u.nextFast) {
     const eve = new Date(Date.parse(u.nextFast) - 864e5).toISOString().slice(0, 10);
     if (eve === L.date) items.push(['fasteve', u.reminders.evening, 'Fast tomorrow', `Tomorrow: ${u.fastFocus || 'a fasting day'}. Prepare your heart and your meals.`, '#fast']);
