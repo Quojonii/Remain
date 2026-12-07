@@ -2064,7 +2064,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 36;
+const APPV = 37;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2835,11 +2835,16 @@ function viewArticle(id) {
     const ex = `<div style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 14px 16px"><span style="${eyebrow('#2F5F3E')}">In daily life</span><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.6">${esc(s.example)}</p></div>`;
     return `<section style="display: flex; flex-direction: column; gap: 16px; margin-top: 12px">${layout}${verses}${ex}</section>`;
   }).join('');
+  const para = (x) => `<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #2A2622">${esc(x)}</p>`;
+  const storyHtml = a.story ? `<section style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; line-height: 1.25">${esc(a.story.h)}</h2>${a.story.p.map(para).join('')}</section>` : '';
+  const notHtml = a.notlike ? `<section style="${card(12, 20, 18)}; background: #FBF7F2"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">${esc(a.notlike.h)}</h2>${a.notlike.items.map((x) => `<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid #EFE7DC"><strong style="font-size: 16px">${esc(x.t)}</strong><span style="font-size: 16px; line-height: 1.6; color: #3A3530">${esc(x.d)}</span></div>`).join('')}</section>` : '';
+  const throughHtml = a.through ? `<section style="${card(14, 20, 18)}"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">${esc(a.through.h)}</h2>${a.through.items.map((x, i) => `<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #B85C0E; color: #FFFFFF; display: grid; place-items: center; font-weight: 700">${i + 1}</span><div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">${esc(x.t)}</strong><span style="font-size: 16px; line-height: 1.6; color: #3A3530">${esc(x.d)}</span></div></div>`).join('')}</section>` : '';
+  const shareBtn = `<button type="button" data-act="libshare" data-id="${a.id}" style="align-self: flex-start; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid #B85C0E; background: #FFFFFF; color: #8A440A; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share this article</button>`;
   const practise = `<section style="${card(12, 20, 18)}"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">How to practise this</h2><ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.6">${a.practise.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><details><summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: #8A440A">A seven-day practice</summary><ol style="margin: 6px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55">${a.practise.week.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details></section>`;
   return page(rTop('#library', 'Library') + `<article style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding-bottom: 56px">
     <header style="position: relative; overflow: hidden; background: ${a.theme[0]}; color: #F7F5F2; min-height: ${wide ? 300 : 260}px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: ${wide ? '0 0 26px 26px' : '0 0 22px 22px'}"><div style="position: absolute; inset: 0">${coverPic(a.id, lScene(a.hero, a.theme, 'h' + a.id))}</div><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.4) 60%, rgba(18,22,28,0) 100%)"></span><div style="position: relative; padding: 24px clamp(16px, 3vw, 28px) 26px; display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#F0C27A')}">${esc(a.group)} · ${a.mins} min read</span><h1 style="margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 600; line-height: 1.1">${esc(a.title)}</h1><p style="margin: 0; font-size: 17px; color: #E6E2DC">${esc(a.sub)}</p><span data-lc="${a.id}" ${libCounts[a.id] > 0 ? '' : 'hidden'} style="font-size: 13px; color: #F0C27A; font-weight: 600">${libCounts[a.id] > 0 ? readTxt(libCounts[a.id]) : ''}</span></div></header>
     <div style="padding: 0 clamp(16px, 3vw, 28px); display: flex; flex-direction: column; gap: 22px">
-    <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #2A2622">${esc(a.intro)}</p>${body}
+    <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #2A2622">${esc(a.intro)}</p>${shareBtn}${storyHtml}${body}${notHtml}${throughHtml}
     <section style="${card(8, 20, 18)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Remember this</span><p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">${esc(a.remember)}</p></section>
     ${practise}
     <section style="${card(8, 20, 18)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic; line-height: 1.7">${esc(a.prayer)}</p></section>
@@ -2848,6 +2853,13 @@ function viewArticle(id) {
     <button type="button" data-act="libread" data-id="${a.id}" aria-pressed="${read}" style="min-height: 52px; border-radius: 12px; border: ${read ? '2px solid #4F8A63' : '0'}; background: ${read ? '#E3EFE6' : '#B85C0E'}; color: ${read ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${read ? '✓ Read (tap to undo)' : 'Mark as read'}</button>
     </div></article>`);
 }
+document.addEventListener('click', async (e) => {
+  const sh = e.target.closest('[data-act="libshare"]'); if (!sh) return;
+  const a = LIB && LIB.articles.find((x) => x.id === sh.dataset.id); if (!a) return;
+  const url = appUrl() + 'a/' + a.id + '.html', text = a.title + ': ' + a.sub;
+  if (navigator.share) { try { await navigator.share({ title: a.title + ' · Remain', text, url }); } catch (er) { /* closed */ } return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it into any app.'); } catch (er) { toast('Sharing isn\u2019t available here.'); }
+});
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act="libread"]'); if (!t) return;
   const r = lib().read; if (r[t.dataset.id]) delete r[t.dataset.id]; else { r[t.dataset.id] = iso(today()); toast('Marked as read'); if (C && C.joinPlan && net.user) C.joinPlan('lib_' + t.dataset.id).then(() => { delete libCounts[t.dataset.id]; }); }

@@ -7,7 +7,7 @@
    "group": "Knowing God",
    "title": "God as Father",
    "sub": "He is not only Creator and King. He wants you as His child.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#EDAA42",
     "#E2912F"
@@ -122,14 +122,64 @@
     "Do I relate to God more as a boss, a helper, or a Father? Why?",
     "When I fail, do I run toward God or away from Him?",
     "What is one worry I can bring to my Father today?"
-   ]
+   ],
+   "story": {
+    "h": "When prayer becomes a shopping list",
+    "p": [
+     "If you are honest, your prayers may have slowly become a list: the job, the rent, a family need, a breakthrough at work. None of those requests is wrong, but when they are all you bring, God can start to feel like someone you visit when you need something. And when you miss a morning, it is easy to go quiet with Him for days, as though you owe an apology before you can speak again.",
+     "That habit usually comes from a hidden belief that God is disappointed in you whenever you fall short. It is a strange thing to believe about a Father. No child has to earn the right to sit at the family table.",
+     "The change begins in a small way. One evening you say, \"Father, today was stressful, I missed my time with You and I felt guilty. I am here anyway.\" Nothing dramatic happens, but you start to sense that you are speaking to Someone who wants you there, not Someone keeping a record."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "You must stop asking for things",
+      "d": "Children ask their fathers for things all the time, and Jesus told us to ask. The point is that your relationship is bigger than your requests."
+     },
+     {
+      "t": "God approves of everything you do",
+      "d": "A good father loves his child and still corrects. Love is the ground; correction grows from it."
+     },
+     {
+      "t": "You can stay a spiritual child",
+      "d": "A father delights in his child today and also wants that child to grow. Both are true at once."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Start with greeting, not asking",
+      "d": "For one week, begin each prayer with \"Father, good morning\" and one honest sentence about your day before you ask for anything."
+     },
+     {
+      "t": "Bring the guilt to Him, not away from Him",
+      "d": "When you fail or miss a day, go to God first. The son in Luke 15 was welcomed before he finished his speech."
+     },
+     {
+      "t": "Tell Him the real things",
+      "d": "Confusion, fear, tiredness, disappointment. You do not have to pretend to be strong. He already knows, and He invites you to say it."
+     },
+     {
+      "t": "Receive correction as care",
+      "d": "When Scripture challenges you, ask, \"Father, what are You teaching me?\" instead of \"What is wrong with me?\" Discipline is a sign you belong (Hebrews 12:6)."
+     },
+     {
+      "t": "Have one request-free time a week",
+      "d": "Ten minutes where you only thank Him, enjoy Him and listen. It trains your heart to want Him, not only His help."
+     }
+    ]
+   }
   },
   {
    "id": "faithful",
    "group": "Knowing God",
    "title": "God's Faithfulness",
    "sub": "He keeps His word, even when you have not kept yours.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#EDAA42",
     "#E2912F"
@@ -247,14 +297,64 @@
      "line": "Fourteen days of promises, read in their own settings.",
      "href": "#root/promises"
     }
-   ]
+   ],
+   "story": {
+    "h": "When God seems slow",
+    "p": [
+     "There are seasons when you pray for something for a long time and nothing moves. Others seem to go ahead, every \"no\" makes a small voice louder, and it begins to whisper that God has forgotten you or that your prayers do not reach Him.",
+     "Lamentations 3 was written in the middle of a ruined city, and still it says, \"Great is Your faithfulness.\" Jeremiah did not pretend the pain away. He simply refused to let the pain be the whole story about God.",
+     "A simple practice helps here: write down the times God has carried you, such as school fees that came from nowhere, a sickness that passed, a call that came at the right moment. The list will not change your situation, but it reminds you who you are dealing with."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Faithful means fast",
+      "d": "Abraham waited many years for Isaac. God's faithfulness is not measured by how quickly things happen."
+     },
+     {
+      "t": "Every wish is a promise",
+      "d": "Learn to tell the difference between what God has actually promised in Scripture and what you personally hope for."
+     },
+     {
+      "t": "Faithful means no hardship",
+      "d": "Daniel still went into the lions' den. Sometimes God delivers you from the trouble, and sometimes He carries you through it."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Write a faithfulness list",
+      "d": "Put down ten times God has helped, protected or provided. Add to it whenever you remember another. Read it on discouraged days."
+     },
+     {
+      "t": "Separate your feelings from His character",
+      "d": "You can wake up weak or strong. God did not change between the two mornings (Malachi 3:6)."
+     },
+     {
+      "t": "Hold on to actual promises",
+      "d": "Choose two or three promises from Scripture, such as Deuteronomy 7:9 and Hebrews 10:23, and pray them back to Him."
+     },
+     {
+      "t": "Pray honestly in the waiting",
+      "d": "Tell God, \"I do not understand this, and I still trust You.\" Honest prayer is still faith."
+     },
+     {
+      "t": "Return quickly after you slip",
+      "d": "If we are unfaithful, He remains faithful (2 Timothy 2:13). That is a reason to come back, not a reason to stay away."
+     }
+    ]
+   }
   },
   {
    "id": "hunger",
    "group": "Knowing God",
    "title": "Hunger for God",
    "sub": "Wanting God, not only what He gives.",
-   "mins": 8,
+   "mins": 10,
    "theme": [
     "#EDAA42",
     "#E2912F"
@@ -370,14 +470,64 @@
      "line": "The One who stirs our desire for God.",
      "href": "#root/spirit"
     }
-   ]
+   ],
+   "story": {
+    "h": "When the Bible feels like homework",
+    "p": [
+     "Many believers go through a stretch where time with God feels flat. You read a chapter and remember nothing. Your prayers are mostly requests, and some mornings you do not feel like praying at all. It is easy to wonder whether something is wrong with your faith.",
+     "David knew dry places. Psalm 63 was written in a desert, and he did not only say, \"Get me out of here.\" He said, \"My soul thirsts for You.\" He reached for God inside the dryness.",
+     "It helps to stop waiting until you feel hungry before you open the Bible. Open it anyway, read a few verses and pray one honest line: \"Father, I want to want You more.\" Appetite for God often returns slowly, the way hunger returns when you start eating again."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "It is not an emotional experience",
+      "d": "You can hunger for God without tears or goosebumps. Sometimes hunger is quietly opening your Bible when you do not feel like it."
+     },
+     {
+      "t": "It is not impressing other people",
+      "d": "David danced before the Lord when it cost him his dignity. Your pursuit of God is not for an audience."
+     },
+     {
+      "t": "It is not giving up your needs",
+      "d": "David still asked God for help. The goal is that your desire for God becomes greater than your desire for what He gives."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Ask Him to shape your desires",
+      "d": "You cannot manufacture hunger, but you can ask. \"Father, I want to want You more\" is a real prayer."
+     },
+     {
+      "t": "Show up even when you feel nothing",
+      "d": "Appetite often follows action. Read a few verses and pray a sincere sentence, then carry on with your day."
+     },
+     {
+      "t": "Read to meet God, not just to find answers",
+      "d": "After each passage ask, \"What does this show me about God?\" before asking, \"What does it do for me?\""
+     },
+     {
+      "t": "Cut one thing that feeds on your hunger",
+      "d": "Notice what fills you up before God can, such as phone scrolling or late-night videos, and protect your first moments of the day."
+     },
+     {
+      "t": "Take David's three-day walk",
+      "d": "Read Psalm 63, then Psalm 27, then Psalm 42, one a day, and ask what you are thirsting for more than God."
+     }
+    ]
+   }
   },
   {
    "id": "godfirst",
    "group": "Knowing God",
    "title": "Putting God First Every Day",
    "sub": "Making Him your priority in a busy, noisy life.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#EDAA42",
     "#E2912F"
@@ -492,14 +642,64 @@
      "line": "Turn first place into daily practice.",
      "href": "#root/live"
     }
-   ]
+   ],
+   "story": {
+    "h": "When the phone gets to God first",
+    "p": [
+     "For many of us the day starts with a hand reaching for the phone. A few messages, a headline, a funny video, and twenty minutes are gone before the Bible is opened. By then the mind is already racing through the day, and prayer gets pushed to the evening, when you are tired.",
+     "You may be doing a lot for God, serving, attending, listening to sermons and praying for breakthroughs, while spending very little time simply with Him. That is exactly what Jesus gently pointed out to Martha: much activity, while the better thing was sitting at His feet.",
+     "One small change makes a large difference. Charge your phone across the room, switch off the alarm standing up, drink some water and open Scripture before you open anything else. Twenty minutes is enough, and some mornings five is. The point is that the first minutes of the day belong to Him."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "It is not being religiously busy",
+      "d": "You can attend, serve and organise and still neglect personal fellowship with God."
+     },
+     {
+      "t": "It is not a two-hour routine",
+      "d": "Starting with two hours and quitting after three days helps nobody. Twenty to thirty minutes you can keep is better."
+     },
+     {
+      "t": "It is not only the morning",
+      "d": "God is not a visitor in your devotion time. Invite Him into your decisions, your work and your conversations."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Give Him your first attention",
+      "d": "Do not check social media before you have spoken to God. Move the phone out of reach of your bed."
+     },
+     {
+      "t": "Keep the routine small enough to keep",
+      "d": "Five minutes of thanks, ten of reading, five of reflection, five of prayer. On low-motivation mornings, read a few verses and pray one sincere prayer."
+     },
+     {
+      "t": "Read to know Him",
+      "d": "Ask what each passage reveals about God, not only what it offers you. Bible study then stops being information collecting."
+     },
+     {
+      "t": "Bring Him into the day",
+      "d": "Before an important decision or a difficult conversation, pause for ten seconds and ask for wisdom."
+     },
+     {
+      "t": "Come back without punishment",
+      "d": "If you miss a morning, do not overcompensate in the evening. Just return to the normal rhythm. Consistency is not perfection."
+     }
+    ]
+   }
   },
   {
    "id": "seek",
    "group": "Knowing God",
    "title": "Seeking God with All Your Heart",
    "sub": "What it means to look for Him and not give up.",
-   "mins": 8,
+   "mins": 10,
    "theme": [
     "#EDAA42",
     "#E2912F"
@@ -613,14 +813,64 @@
      "line": "Start where the Bible starts: who God is.",
      "href": "#root/creator"
     }
-   ]
+   ],
+   "story": {
+    "h": "Wanting God, but not all of the way",
+    "p": [
+     "It is possible to sincerely want God and still have a crowded heart. You want God and a promotion, God and approval from family, God and a private habit left alone. When His Word touches that one area, the quiet reply is, \"Not that, Lord. Anything but that.\"",
+     "Many people notice a pattern: they seek God most when life is hard and drift when it is comfortable. The seeking is real, but it is seasonal. Jeremiah 29:13 promises that we will find Him when we seek Him with all our heart, and the word that matters is \"all\".",
+     "A helpful step is to write down the one thing you keep holding back, and then pray honestly: \"I am not ready to let this go, but I am willing to be made willing.\" That is the beginning of a real conversation with God, and He can work with it."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Perfection first",
+      "d": "Seeking with all your heart is about direction, not a flawless record. God looks at where you are facing."
+     },
+     {
+      "t": "Only when it is hard",
+      "d": "If you only seek God during crisis, you treat Him as a rescue service rather than a Father."
+     },
+     {
+      "t": "Only the convenient parts",
+      "d": "An undivided heart gives God the areas you are comfortable with and the ones you are not."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Ask yourself the honest question",
+      "d": "If God answered none of my requests today, would I still want to spend time with Him?"
+     },
+     {
+      "t": "Name what you are holding back",
+      "d": "Write down the area you protect from God. You cannot surrender what you will not admit."
+     },
+     {
+      "t": "Pray \"make me willing\"",
+      "d": "If you are not ready to let go, ask God to change your desire first (Psalm 86:11)."
+     },
+     {
+      "t": "Obey in one small thing",
+      "d": "Seeking shows in action. Choose one thing Scripture has asked of you and do it this week."
+     },
+     {
+      "t": "Seek Him on ordinary days",
+      "d": "Put your prayer and reading time in the calendar for good weeks too, not only for hard ones."
+     }
+    ]
+   }
   },
   {
    "id": "pray",
    "group": "Prayer and the Spirit",
    "title": "Learning to Pray",
    "sub": "A simple pattern from Jesus that makes prayer less empty.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#E9B07A",
     "#D9805A"
@@ -737,14 +987,64 @@
      "line": "Watch how Jesus Himself prayed.",
      "href": "#root/jesus"
     }
-   ]
+   ],
+   "story": {
+    "h": "When your mind goes blank",
+    "p": [
+     "You kneel to pray and your mind empties. You say, \"Dear God,\" repeat the same three requests as yesterday, and a minute later you are thinking about your emails. You finish with \"in Jesus' name, Amen\" and quietly conclude that you are bad at prayer.",
+     "Often the problem is not a lack of faith but a lack of a pattern. Jesus gave one. He did not hand over a speech. He gave a few lines to pray slowly, one at a time.",
+     "Pray the Lord's Prayer that way. At \"Our Father,\" pause and remember who you are speaking to. At \"Give us this day our daily bread,\" tell Him about money. At \"Forgive us,\" name the quarrel you have been avoiding. A single line can take a full minute, and prayer stops feeling like a performance and starts feeling like a conversation."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "It is not a performance",
+      "d": "Jesus warned about praying to be seen. Prayer is not a speech, it is honest conversation with a Father who already knows."
+     },
+     {
+      "t": "It is not a list of demands",
+      "d": "Asking is part of prayer, but so are worship, surrender and thanksgiving."
+     },
+     {
+      "t": "Written prayers are not wrong",
+      "d": "Reading a prayer is fine. Read it slowly, reflect, personalise it, then keep talking in your own words."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Pray the Lord's Prayer slowly",
+      "d": "Stay a minute on each line: relationship, reverence, surrender, daily need, forgiveness, protection."
+     },
+     {
+      "t": "Use four simple parts",
+      "d": "Talk to Him. Make specific requests. Say thank you. Then leave the outcome with Him (Philippians 4:6-7)."
+     },
+     {
+      "t": "Talk about your day",
+      "d": "You do not need a formula. Say, \"Thank You for getting me through today. I felt this. Please help me with that.\""
+     },
+     {
+      "t": "Pray in a quiet place",
+      "d": "Jesus said to pray in secret. Find a place without notifications, even if it is the corner of a room."
+     },
+     {
+      "t": "Keep it short and keep it daily",
+      "d": "Five honest minutes every day build more closeness than one long prayer once a month."
+     }
+    ]
+   }
   },
   {
    "id": "continual",
    "group": "Prayer and the Spirit",
    "title": "Praying Through Your Workday",
    "sub": "Pray without ceasing, in real life, at a real job.",
-   "mins": 8,
+   "mins": 10,
    "theme": [
     "#E9B07A",
     "#D9805A"
@@ -858,14 +1158,64 @@
      "line": "Take faith into everyday life.",
      "href": "#root/live"
     }
-   ]
+   ],
+   "story": {
+    "h": "When God only gets the morning",
+    "p": [
+     "Many people pray well early in the morning and then slowly lose God over the course of the day. Meetings begin, emails get sharper, lunch passes, and by afternoon the morning prayer feels like it belongs to a different person. You did not decide to leave God out. Work is simply loud.",
+     "It can help to know that praying continually does not mean praying nonstop. Nehemiah stood in front of a king with a question hanging in the air, and the Bible says he prayed to the God of heaven and then answered. That prayer took a breath, not an hour.",
+     "You can do the same. Before a tense call, \"Lord, give me wisdom.\" After a good result, \"Thank You.\" When someone snaps at you, \"Help me not to snap back.\" No one sees it, but over a week your workplace slowly changes from a place where God seems absent into a place where He is in the room."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Praying with your eyes closed all day",
+      "d": "Continual prayer is a running conversation, not a break from your job."
+     },
+     {
+      "t": "Replacing your quiet time",
+      "d": "Short prayers during the day grow out of a real time with God in the morning. They do not replace it."
+     },
+     {
+      "t": "Keeping God for spiritual moments",
+      "d": "Ordinary tasks, emails and conversations are exactly where He wants to be acknowledged."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Start work with one line",
+      "d": "\"Lord, lead me today. Let my decisions and attitude honour You.\" Say it before you open your email."
+     },
+     {
+      "t": "Pray before decisions",
+      "d": "A ten-second pause for wisdom before replying, deciding or speaking can change the whole outcome (James 1:5)."
+     },
+     {
+      "t": "Turn thoughts into prayers",
+      "d": "When worry, irritation or gratitude shows up, say it to God instead of only thinking it."
+     },
+     {
+      "t": "Use breaks on purpose",
+      "d": "At lunch, read one verse or simply thank Him for something from the morning."
+     },
+     {
+      "t": "Work with integrity when no one is watching",
+      "d": "Praying at work also means working honestly, treating colleagues kindly and finishing what you promised."
+     }
+    ]
+   }
   },
   {
    "id": "advocate",
    "group": "Prayer and the Spirit",
    "title": "The Advocate and the Spirit of Truth",
    "sub": "Who stands with you before God, and who guides you in truth.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#E9B07A",
     "#D9805A"
@@ -979,14 +1329,64 @@
      "line": "Meet the Advocate in the Gospels.",
      "href": "#root/jesus"
     }
-   ]
+   ],
+   "story": {
+    "h": "When guilt keeps you away",
+    "p": [
+     "After falling into the same sin again, the pull is to stay away. You skip prayer that night, leave the Bible closed the next morning and tell yourself you will come back once you have behaved for a few days. A week later you have still not returned, and the distance feels heavier than the sin.",
+     "1 John 2:1 says, \"If anyone does sin, we have an advocate with the Father, Jesus Christ the righteous.\" An advocate stands beside you and speaks for you. John does not say, \"When you sin, hide.\" He says someone is already speaking on your behalf.",
+     "It is common to treat Jesus as a judge to avoid when He is the One at your side. Try praying one honest sentence: \"Lord, I failed again. Thank You that You are already speaking for me.\" The guilt may not vanish at once, but it stops being a reason to run."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Sin does not matter",
+      "d": "John writes so that you will not sin. Having an advocate is not permission, it is the safe place to come back to."
+     },
+     {
+      "t": "Guilt and conviction are the same",
+      "d": "Conviction points you toward God for restoration. Condemnation pushes you away from Him. Romans 8:1 says there is no condemnation for those in Christ."
+     },
+     {
+      "t": "You are left alone to figure out truth",
+      "d": "Jesus speaks for you before the Father, and the Spirit of truth guides you in the Word."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Come back the same day",
+      "d": "Do not wait until you feel clean. Go to God as soon as you notice, and confess plainly (1 John 1:9)."
+     },
+     {
+      "t": "Say it as it is",
+      "d": "No excuses and no drama. \"I did this. It was wrong. Please forgive me and help me.\""
+     },
+     {
+      "t": "Tell the difference",
+      "d": "Conviction is specific and leads to hope. Condemnation is vague, hopeless and keeps you hiding. Reject the second."
+     },
+     {
+      "t": "Ask the Spirit for help",
+      "d": "Invite the Holy Spirit to guide you into truth and to give strength you do not have (John 16:13)."
+     },
+     {
+      "t": "Take one practical step",
+      "d": "Change something concrete: a habit, a boundary or a conversation. Real repentance includes direction."
+     }
+    ]
+   }
   },
   {
    "id": "step",
    "group": "Prayer and the Spirit",
    "title": "Keeping in Step with the Spirit",
    "sub": "Living day by day by the Spirit's guidance.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#E9B07A",
     "#D9805A"
@@ -1101,14 +1501,64 @@
      "line": "Staying in step when life is difficult.",
      "href": "#root/hard"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you are not sure which way to go",
+    "p": [
+     "Most of us wait for a loud sign when a big decision is in front of us, a job, a move, a relationship. Meanwhile dozens of small choices go by every day without a thought of God: how you speak to someone close to you, what you watch, whether you let a small lie pass.",
+     "Galatians 5:25 says, \"Since we live by the Spirit, let us keep in step with the Spirit.\" Keeping in step is not one big moment. It is hundreds of small responses to Someone who is walking beside you.",
+     "Practise on the small things first. When you feel a quiet nudge to apologise, to speak kindly or to turn something off, obey it. Many people find that when they respond to the small nudges, the big question starts to feel less foggy. You still have to decide, but you are no longer deciding alone."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Being perfect",
+      "d": "Keeping in step does not mean you never stumble. When you fall behind, you simply turn and catch up."
+     },
+     {
+      "t": "Following feelings",
+      "d": "The Spirit never leads you against Scripture. Test every impression with the Word."
+     },
+     {
+      "t": "Waiting for dramatic signs",
+      "d": "Most guidance comes through the Word, prayer, conviction and wise counsel, in ordinary days."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Stay in the Word",
+      "d": "The Spirit will not lead you contrary to what God has already revealed."
+     },
+     {
+      "t": "Keep talking to God through the day",
+      "d": "A short, honest prayer before choices builds sensitivity to His leading."
+     },
+     {
+      "t": "Respond to conviction quickly",
+      "d": "When you sense that something is wrong, change course rather than arguing with it."
+     },
+     {
+      "t": "Obey what you already know",
+      "d": "Do not ask for new direction while ignoring the last instruction. Obedience clears the fog."
+     },
+     {
+      "t": "Ask daily",
+      "d": "Begin with, \"Holy Spirit, lead me today.\" You are acknowledging that you need help, not that you have it all figured out."
+     }
+    ]
+   }
   },
   {
    "id": "depend",
    "group": "Trust and surrender",
    "title": "Depending on God",
    "sub": "Staying connected to Jesus, the true Vine.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A9C7BE",
     "#6AA39A"
@@ -1223,14 +1673,64 @@
      "line": "Daily habits that keep you connected.",
      "href": "#root/daily"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you are carrying it all yourself",
+    "p": [
+     "Some of us are the dependable one at work, at church and at home. People call when something breaks, and we rarely say, \"I need help.\" We pray, but mostly we plan. Over time even the spiritual life becomes one more thing to manage, and it is exhausting.",
+     "John 15 offers a different picture. A branch does not strain to produce grapes. It stays attached, and the life of the vine flows through it. \"Apart from Me you can do nothing.\" It is possible to work very hard at producing fruit while forgetting to stay connected.",
+     "You do not have to stop planning. Keep researching, asking advice and working hard, but add one step before each: \"Lord, I need You for this.\" The workload may be the same, while the posture is different. You are a branch again, not a machine."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Doing nothing",
+      "d": "Dependence on God does not replace research, planning or hard work. It means you do all of it with Him, not without Him."
+     },
+     {
+      "t": "Being weak",
+      "d": "A branch is not weak for needing a vine. It is alive because of it."
+     },
+     {
+      "t": "Needing to know God's whole plan",
+      "d": "You can stay connected today without knowing how next year turns out."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Remain in His Word",
+      "d": "Let Scripture be the first thing that shapes your thinking each day (John 15:7)."
+     },
+     {
+      "t": "Talk to Him about the decision",
+      "d": "Research, seek wise counsel, pray for wisdom, then make a responsible decision while trusting Him."
+     },
+     {
+      "t": "Name your self-reliance",
+      "d": "Ask honestly where you have been trying to carry something alone, and hand it over in prayer."
+     },
+     {
+      "t": "Obey and give thanks",
+      "d": "Obedience and gratitude keep you connected. Thank Him for what He has already done."
+     },
+     {
+      "t": "Be patient with the pruning",
+      "d": "When God trims something away, it is so that you will bear more fruit, not less (John 15:2)."
+     }
+    ]
+   }
   },
   {
    "id": "trust",
    "group": "Trust and surrender",
    "title": "Trusting God with All Your Heart",
    "sub": "What trust looks like when you cannot see the way.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A9C7BE",
     "#6AA39A"
@@ -1345,14 +1845,64 @@
      "line": "Why His character is worth trusting.",
      "href": "#root/mercy"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you cannot see the way",
+    "p": [
+     "Most of us have a plan with a timeline, a savings target and a backup. Then something shakes it, such as news of layoffs, a delay or a diagnosis, and the whole plan trembles. You keep saying, \"I trust God,\" but at night your chest is tight and your mind runs through every worst case.",
+     "Proverbs 3:5-6 says not to lean on your own understanding. In a crisis we lean on it very hard, and it tells us to panic. God asks us to rely on something steadier: His character.",
+     "Trust does not usually arrive as calm. It starts when you tell God exactly what you fear, do the next responsible thing, such as updating a CV or having the difficult conversation, and leave the outcome with Him. Trust is not the absence of fear. It is what you do while you are afraid."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Never feeling afraid",
+      "d": "David said, \"When I am afraid, I put my trust in You.\" Trust and fear can be in the same heart for a while."
+     },
+     {
+      "t": "Switching off your mind",
+      "d": "You still think, plan and work. You just do not make your own understanding the final authority."
+     },
+     {
+      "t": "Believing God exists",
+      "d": "Believing in God and relying on God are different. Trust is the second one."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Know what He has said",
+      "d": "You cannot lean on promises you have never read. Keep a few verses close."
+     },
+     {
+      "t": "Remember His faithfulness",
+      "d": "Recall how He has helped before. Memory feeds trust."
+     },
+     {
+      "t": "Pray honestly",
+      "d": "Tell Him what you fear, what you want and what you do not understand."
+     },
+     {
+      "t": "Obey what is already clear",
+      "d": "Trust shows in action. Do the next faithful thing even while the big picture is unclear."
+     },
+     {
+      "t": "Release the outcome",
+      "d": "You are responsible for faithfulness, not for controlling every result. Say it out loud: \"Lord, this is Yours.\""
+     }
+    ]
+   }
   },
   {
    "id": "worry",
    "group": "Trust and surrender",
    "title": "Not Worrying: Matthew 6:25-34",
    "sub": "What Jesus actually says about anxiety, and what to do.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A9C7BE",
     "#6AA39A"
@@ -1464,14 +2014,64 @@
      "line": "A God who can be trusted with your needs.",
      "href": "#root/mercy"
     }
-   ]
+   ],
+   "story": {
+    "h": "When tomorrow is louder than today",
+    "p": [
+     "You wake up already tired. Before you have washed your face you have run through rent, school fees, a relative's health and a deadline. None of it has happened yet, and all of it feels certain. You pray, but your prayers sound like a list of worries read aloud.",
+     "Jesus' words in Matthew 6 are not a rebuke to worriers. They are a tender argument. Look at the birds. Look at the flowers. If your Father looks after them, will He forget you? Worry cannot add a single hour to your life, but it can steal the hours you have.",
+     "Apply it one day at a time. In the morning, give God the day before you give your attention to your fears. Do what you can, such as the budget or the phone call, and then say, \"The rest is Yours.\" Worry will still come, but now you know what to do with it instead of carrying it alone."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Ignoring responsibility",
+      "d": "Jesus does not tell you to stop planning. He tells you to stop being consumed."
+     },
+     {
+      "t": "Pretending you are not anxious",
+      "d": "God invites you to bring the anxiety to Him (1 Peter 5:7). He is not shocked by it."
+     },
+     {
+      "t": "Seeking things instead of God",
+      "d": "Verse 33 is the key: seek first His kingdom and righteousness, and the rest is His concern."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Give God your day first",
+      "d": "Before your worries get your attention, give your day to Him."
+     },
+     {
+      "t": "Name the worry",
+      "d": "Say exactly what you are afraid of. A named fear is smaller than a vague one."
+     },
+     {
+      "t": "Do your part, then stop",
+      "d": "Ask what you can control: a decision, a conversation, a plan. Do it, and release the rest."
+     },
+     {
+      "t": "Remember who He is",
+      "d": "When worry comes, remind yourself of His character: a Father who knows what you need (Matthew 6:32)."
+     },
+     {
+      "t": "Live one day at a time",
+      "d": "Tomorrow has its own troubles. Ask only for today's bread, like Israel with manna."
+     }
+    ]
+   }
   },
   {
    "id": "wait",
    "group": "Trust and surrender",
    "title": "Waiting on God",
    "sub": "What to do when the answer has not come yet.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A9C7BE",
     "#6AA39A"
@@ -1587,14 +2187,64 @@
      "line": "Staying steady in hard seasons.",
      "href": "#root/hard"
     }
-   ]
+   ],
+   "story": {
+    "h": "When the answer is taking too long",
+    "p": [
+     "You may have been praying for a door to open for years. Friends have moved on and family members ask questions. Some days you are patient, and other days you are tempted to cut a corner just to get things moving. Every month you tell yourself, \"Surely this will be the one,\" and every month passes.",
+     "Waiting is where we find out what we really believe about God. Is He still listening? Is He good when nothing is happening? David writes in Psalm 27, \"Wait for the Lord; be strong and take heart.\" He knew that waiting takes strength, not only time.",
+     "Stop treating the wait as wasted time and ask, \"What can I do faithfully while I wait?\" Finish the course, serve where you are, and learn to ask God for Himself, not only for the outcome. The door may not have opened yet, but you are no longer standing in front of it with your arms crossed."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Doing nothing",
+      "d": "Waiting on God includes faithful work, preparation and obedience in the meantime."
+     },
+     {
+      "t": "Putting up with a delay silently",
+      "d": "The psalmists complained honestly to God. You are allowed to pour out your heart."
+     },
+     {
+      "t": "A sign that God said no",
+      "d": "Delay is not denial. Abraham waited for years, and God's timing was not late."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Name what you are waiting for",
+      "d": "Say it plainly to God, then say, \"I trust Your timing more than mine.\""
+     },
+     {
+      "t": "Watch your reactions",
+      "d": "Notice whether you become impatient, bitter or tempted to compromise. Waiting reveals the heart."
+     },
+     {
+      "t": "Do the faithful thing today",
+      "d": "Work, learn, serve and pray. Faithfulness in the small thing is a way of waiting well."
+     },
+     {
+      "t": "Keep seeking Him, not only the answer",
+      "d": "Make sure your attention has not shifted from God to what you want Him to do."
+     },
+     {
+      "t": "Refuse shortcuts",
+      "d": "If an option requires you to compromise your values, it is not an answer. It is a detour."
+     }
+    ]
+   }
   },
   {
    "id": "search",
    "group": "Heart and change",
    "title": "Search Me, God",
    "sub": "Letting God look at your heart, and what to do with what He shows.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#D58C9C",
     "#A9566A"
@@ -1708,14 +2358,64 @@
      "line": "Cleansing and a fresh start.",
      "href": "#root/salvation"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you are afraid of what God might find",
+    "p": [
+     "We say, \"Search me, God,\" and then quickly change the subject. We are afraid He will show us something we would rather not see: a bitter thought we have kept for months, a habit we hide, a motive behind something that looked generous. Staying busy is easier than looking inside.",
+     "Psalm 139 begins with God knowing everything, when you sit and when you rise, every word before it is on your tongue. The surprising part is that David is comforted by it, not terrified. Being completely known and still held is what he found.",
+     "Pray the last two verses slowly: \"See if there is any offensive way in me, and lead me in the way everlasting.\" God usually answers gently and one thing at a time, through a verse, a quarrel that went badly or a quiet conviction at night. When you say, \"Yes, I see it, please help me,\" it feels less like exposure and more like healing."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "God is looking to condemn you",
+      "d": "He searches to heal and lead, not to shame (Psalm 139:24)."
+     },
+     {
+      "t": "Digging through yourself",
+      "d": "You are not asked to analyse yourself endlessly. You invite God in and let Him show you what matters."
+     },
+     {
+      "t": "Instant change",
+      "d": "God usually reveals one thing at a time, at a pace you can carry."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Pray Psalm 139:23-24 slowly",
+      "d": "Make it your own: \"Search me. Test my thoughts. Lead me.\""
+     },
+     {
+      "t": "Look in the places He often speaks",
+      "d": "His Word, a conviction, your reactions under pressure, quiet moments, and the fruit your life produces."
+     },
+     {
+      "t": "Recognise it, confess it",
+      "d": "When something is shown, do not justify or hide it. Be honest (1 John 1:9)."
+     },
+     {
+      "t": "Surrender it",
+      "d": "Ask the Holy Spirit to change you instead of relying only on willpower."
+     },
+     {
+      "t": "Keep growing",
+      "d": "Go back to the Word each day. Searching is not a one-time event but a rhythm."
+     }
+    ]
+   }
   },
   {
    "id": "temptation",
    "group": "Heart and change",
    "title": "Facing Temptation",
    "sub": "How to stand when you feel the pull.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#D58C9C",
     "#A9566A"
@@ -1829,14 +2529,64 @@
      "line": "The Spirit's power to say no.",
      "href": "#root/spirit"
     }
-   ]
+   ],
+   "story": {
+    "h": "When the pull is stronger than you expected",
+    "p": [
+     "You may think you have moved on from an old habit, and then a lonely, tired night arrives and the pull comes back with a thousand reasons. If you give in, the shame afterwards can feel worse than the act, and a thought follows: \"If I were really a Christian, I would not even be tempted.\"",
+     "That sentence is a lie. Hebrews 4:15 says Jesus was tempted in every way as we are, yet without sin. Feeling the pull is not proof of failure. 1 Corinthians 10:13 says temptation is common to everyone, and that God always provides a way out.",
+     "Start by noticing the moments before the pull: late nights, boredom, certain apps. Put simple barriers in place and tell one trusted person. When the pull comes, use the way out instead of arguing with it. Leave the room, call your friend and pray one line: \"Lord, help me.\""
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Being tempted is sinning",
+      "d": "Jesus was tempted and did not sin. The pull itself is not failure; giving in is the issue."
+     },
+     {
+      "t": "You must win by willpower alone",
+      "d": "God is faithful and provides a way out, and you have His Word, His Spirit and other believers."
+     },
+     {
+      "t": "Falling means you are finished",
+      "d": "You can return, confess and begin again with His mercy."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Know your triggers",
+      "d": "Notice the times, places and moods where the pull is strongest, and plan ahead."
+     },
+     {
+      "t": "Take the way out",
+      "d": "Do not stay to negotiate. Leave the room, close the app, call someone (2 Timothy 2:22)."
+     },
+     {
+      "t": "Answer with the Word",
+      "d": "Jesus answered the tempter with Scripture. Keep a verse ready for your biggest struggle."
+     },
+     {
+      "t": "Watch and pray",
+      "d": "Jesus said the spirit is willing but the flesh is weak (Matthew 26:41). Pray before the temptation, not only after."
+     },
+     {
+      "t": "Do not carry it alone",
+      "d": "Tell one trusted believer. Hidden struggles grow in the dark."
+     }
+    ]
+   }
   },
   {
    "id": "discipline",
    "group": "Heart and change",
    "title": "When God Disciplines",
    "sub": "Why correction is a sign of love, and how to respond.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#D58C9C",
     "#A9566A"
@@ -1951,14 +2701,64 @@
      "line": "Growing through difficulty.",
      "href": "#root/hard"
     }
-   ]
+   ],
+   "story": {
+    "h": "When correction hurts",
+    "p": [
+     "Being corrected, whether by a mentor, a hard season or a verse that cuts close, can sting. Part of you feels rejected and part of you gets defensive, and a question follows: \"If God loved me, wouldn't He be gentler?\"",
+     "Hebrews 12 says the Lord disciplines those He loves. The word is about training, like a coach with an athlete. A father who never corrected his child would not be gentle. He would be absent.",
+     "Try receiving it instead of fighting it. Ask, \"What are You teaching me?\" and make one or two concrete changes, such as a simple budget or a habit of returning calls on time. It will not feel comfortable at first, but over time it begins to produce what the passage promises: a peaceful fruit of righteousness for those who have been trained by it."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "God is punishing you out of anger",
+      "d": "There is no condemnation for those in Christ (Romans 8:1). Discipline is training, not revenge."
+     },
+     {
+      "t": "Every hardship is discipline",
+      "d": "Some pain is not a lesson from you. Do not assume the worst about yourself."
+     },
+     {
+      "t": "Discipline automatically makes you holy",
+      "d": "It trains you, but you must be willing to receive it and respond."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Ask a better question",
+      "d": "Instead of \"Why is God angry?\" ask, \"What are You teaching me?\""
+     },
+     {
+      "t": "Notice your defensiveness",
+      "d": "If you instantly justify yourself, slow down. Proverbs 12:1 says whoever loves discipline loves knowledge."
+     },
+     {
+      "t": "Make one concrete change",
+      "d": "Choose one specific habit or attitude to change, and start today."
+     },
+     {
+      "t": "Run toward Him",
+      "d": "Correction is a reason to come closer, not to withdraw."
+     },
+     {
+      "t": "Look for the fruit",
+      "d": "Trust that the training will produce peace and righteousness over time (Hebrews 12:11)."
+     }
+    ]
+   }
   },
   {
    "id": "mind",
    "group": "Heart and change",
    "title": "Renewing Your Mind",
    "sub": "How your thinking changes, so your life changes.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#D58C9C",
     "#A9566A"
@@ -2071,14 +2871,64 @@
      "line": "Your new identity in Christ.",
      "href": "#root/salvation"
     }
-   ]
+   ],
+   "story": {
+    "h": "When your thoughts run the show",
+    "p": [
+     "Many of us replay the same thoughts on a loop: \"Everything depends on me. If I make one mistake it all falls apart. I am behind everyone my age.\" We have believed them so long that they feel like facts, and we keep feeding them with comparison on social media and late-night worry.",
+     "Romans 12:2 says to be transformed by the renewing of your mind. Renewing is not a flash. It is replacing old patterns with new ones, one thought at a time. Philippians 4:8 tells you what to dwell on, which means you have some say in what your mind returns to.",
+     "Begin by catching one thought a day. Ask, \"Is this true? What does God's Word say?\" Write the lie on one side of a page and the truth on the other: \"Everything depends on me\" next to \"My Father is carrying this with me.\" It feels small, but after a few weeks the old voice is no longer the loudest in the room."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Positive thinking",
+      "d": "Renewal is not pretending everything is fine. It is replacing lies with what is actually true in Scripture."
+     },
+     {
+      "t": "Instant transformation",
+      "d": "A renewed mind grows through repeated practice, not a single prayer."
+     },
+     {
+      "t": "Never having bad thoughts",
+      "d": "The goal is not to stop them from appearing but to stop obeying them."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Catch the thought",
+      "d": "Notice what you keep believing about yourself, God, people and your future."
+     },
+     {
+      "t": "Test it against Scripture",
+      "d": "Ask whether it agrees with what God says. If not, call it what it is."
+     },
+     {
+      "t": "Replace, do not just remove",
+      "d": "Put a true verse in the place of the lie and repeat it through the day."
+     },
+     {
+      "t": "Feed your mind well",
+      "d": "Notice what you watch, scroll and listen to. Small daily inputs shape your thinking."
+     },
+     {
+      "t": "Practise the truth",
+      "d": "When a situation challenges it, respond according to what you have learned."
+     }
+    ]
+   }
   },
   {
    "id": "doword",
    "group": "Living it out",
    "title": "Doing the Word",
    "sub": "Moving from hearing to obeying.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A3C47A",
     "#6E9C58"
@@ -2192,14 +3042,64 @@
      "line": "Build habits that turn reading into doing.",
      "href": "#root/daily"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you know a lot and change a little",
+    "p": [
+     "It is possible to know a dozen sermons and still hold a grudge for a year. You know what Scripture says about forgiveness, honesty and generosity, but when a brother wrongs you or a colleague asks for help, you find a reason to be busy. You know a lot and obey a little.",
+     "James 1 describes someone who looks into a mirror, sees himself, and walks away forgetting what he looked like. You can hear the Word faithfully and still not be changed by it. Real change comes when you take one small, specific step of obedience.",
+     "Stop trying to learn more and pick one thing to do. Make the call. It may be awkward, and it may not be a full reconciliation, but it is a start. That one small act will often teach you more about forgiveness than another dozen sermons."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Earning God's love",
+      "d": "Obedience is a response to being loved, not a payment for it."
+     },
+     {
+      "t": "Doing everything at once",
+      "d": "One small, specific step is better than a plan you never start."
+     },
+     {
+      "t": "Never failing",
+      "d": "Psalm 119:59-60 describes turning your steps back and hurrying to obey without delay. You can start again quickly."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Choose one thing",
+      "d": "From today's reading, pick one action: a call, an apology, an act of kindness."
+     },
+     {
+      "t": "Make it specific",
+      "d": "Write down who, what and when. \"I will be kinder\" is vague. \"I will thank Mum tonight\" is not."
+     },
+     {
+      "t": "Do it quickly",
+      "d": "Delay weakens resolve. Act today, even in a small way."
+     },
+     {
+      "t": "Be faithful in small things",
+      "d": "Jesus said whoever is faithful in little is faithful in much (Luke 16:10)."
+     },
+     {
+      "t": "Review at night",
+      "d": "Ask, \"Did I practise it?\" Thank God for what went well, and ask for help where it did not."
+     }
+    ]
+   }
   },
   {
    "id": "obey",
    "group": "Living it out",
    "title": "Love and Obedience",
    "sub": "Why Jesus links loving Him with keeping His words.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A3C47A",
     "#6E9C58"
@@ -2313,14 +3213,64 @@
      "line": "Practical obedience.",
      "href": "#root/live"
     }
-   ]
+   ],
+   "story": {
+    "h": "When obedience feels like a burden",
+    "p": [
+     "Many of us grew up thinking of obedience as rules: do this, do not do that, or God will be unhappy. As adults we keep some of the rules and resent them, break others and feel crushed. Loving God and obeying Him start to feel like two things pulling in opposite directions.",
+     "John 14:21 puts it differently: \"Whoever has My commands and keeps them is the one who loves Me.\" Jesus does not say, \"Obey Me so that I will love you.\" He says obedience is how love shows. The setting matters too. He had just washed His disciples' feet and said, \"Love one another.\"",
+     "Replace \"What can I get away with?\" with \"What would love do here?\" The commands become less like a fence and more like a path. It is not easier every day, but it is no longer lonely. Obeying starts to feel like walking closer to Someone you love."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Earning salvation",
+      "d": "We obey because we are loved, not in order to be loved."
+     },
+     {
+      "t": "Perfect compliance",
+      "d": "Jesus knows we are weak. He invites us to keep turning toward Him."
+     },
+     {
+      "t": "Only the easy commands",
+      "d": "John 14 includes loving others, trusting Him, remaining in His Word and serving with humility."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Ask the love question",
+      "d": "Instead of \"Do I have to?\" ask, \"What would loving Him look like here?\""
+     },
+     {
+      "t": "Pick one command you know",
+      "d": "Identify a teaching of Jesus you know but have not practised, and start with it."
+     },
+     {
+      "t": "Obey when it costs something",
+      "d": "When His word conflicts with what you want, notice whose will you choose."
+     },
+     {
+      "t": "Ask for help",
+      "d": "You need God's help to love Him this way. Pray, \"Teach me to want to obey.\""
+     },
+     {
+      "t": "Remember the promise",
+      "d": "Jesus said the Father and He would come and make a home with the one who keeps His word (John 14:23)."
+     }
+    ]
+   }
   },
   {
    "id": "lovegod",
    "group": "Living it out",
    "title": "Loving God with All Your Heart",
    "sub": "The greatest commandment, in plain terms.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A3C47A",
     "#6E9C58"
@@ -2434,14 +3384,64 @@
      "line": "Habits that grow love for Him.",
      "href": "#root/daily"
     }
-   ]
+   ],
+   "story": {
+    "h": "When you do not feel what you think you should",
+    "p": [
+     "You read the greatest commandment, \"Love the Lord your God with all your heart, soul, mind and strength,\" and feel a little guilty. Others seem to burn with passion for God, while some mornings you feel nothing and wonder if your love is real or whether you are only going through the motions.",
+     "Love for God in the Bible is more than a feeling. It shows in whom you put first, what you obey and what you treasure. But it is not cold duty either. We love because He first loved us, and love grows as we know Him.",
+     "Ask better questions. Does God have my deepest affection, even when I am not emotional? Am I willing to give up what He asks me to give up? Do I make time for Him because I want to? Small acts of attention and obedience slowly warm what feelings alone could not. Devotion often comes first in the will and later in the feelings."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Feeling passionate every day",
+      "d": "Love for God is steady, not always emotional. Some days it looks like quiet faithfulness."
+     },
+     {
+      "t": "Loving God instead of people",
+      "d": "The second commandment is like the first: love your neighbour as yourself."
+     },
+     {
+      "t": "Doing it in your own strength",
+      "d": "You need God's help to love Him. Ask for it."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Start with being loved",
+      "d": "Meditate on how God loves you first (1 John 4:19). Love for Him grows from receiving His love."
+     },
+     {
+      "t": "Put Him first on purpose",
+      "d": "Give Him your first attention and best time, not your leftovers."
+     },
+     {
+      "t": "Surrender one desire",
+      "d": "Ask whether there is something you are unwilling to give up for Him, and talk to Him about it."
+     },
+     {
+      "t": "Obey in private",
+      "d": "Choices nobody sees show who has your heart."
+     },
+     {
+      "t": "Enjoy His Word",
+      "d": "Read a verse you love and sit with it. Psalm 119:97 says, \"Oh how I love Your law!\""
+     }
+    ]
+   }
   },
   {
    "id": "serve",
    "group": "Living it out",
    "title": "Humble Service",
    "sub": "What Jesus showed when He washed His disciples' feet.",
-   "mins": 9,
+   "mins": 11,
    "theme": [
     "#A3C47A",
     "#6E9C58"
@@ -2555,14 +3555,64 @@
      "line": "Service as part of everyday faith.",
      "href": "#root/live"
     }
-   ]
+   ],
+   "story": {
+    "h": "When serving feels beneath you",
+    "p": [
+     "It is easy to enjoy the kinds of service that people notice. When someone asks you to stack chairs or clean up after an event, a reason to leave early appears, because the job feels too small for what you do and who you are becoming.",
+     "In John 13, Jesus, knowing that the Father had put all things in His hands, took a towel and washed His disciples' feet. It was a servant's job, the kind no one in the room wanted. Then He said, \"I have set you an example.\"",
+     "The next time, stay. Pick up the chairs without being asked and clean the kitchen beside someone who never says much. Nobody will applaud, but many people find it is where they feel closest to Jesus in church, because they are where He was: with a towel, unnoticed, loving people with their hands."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Having no standards",
+      "d": "Humility is not thinking you are worthless. Jesus knew who He was and still served."
+     },
+     {
+      "t": "Serving to be seen",
+      "d": "If you want credit more than you want to help, notice it and ask God to change your heart."
+     },
+     {
+      "t": "Only big, public acts",
+      "d": "Washing feet was ordinary. So are most acts of love today."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Say yes to one unseen job",
+      "d": "Volunteer for something no one will thank you for this week."
+     },
+     {
+      "t": "Serve people who cannot repay you",
+      "d": "Notice how you treat people who have nothing to offer you."
+     },
+     {
+      "t": "Put comfort second once",
+      "d": "Do one thing that costs you time or convenience to help someone."
+     },
+     {
+      "t": "Handle correction humbly",
+      "d": "When someone challenges you, listen first. Humility shows when you are corrected."
+     },
+     {
+      "t": "Ask for a servant's heart",
+      "d": "Pray, \"Lord, make me more willing to be useful than to be recognised.\""
+     }
+    ]
+   }
   },
   {
    "id": "fruit",
    "group": "Living it out",
    "title": "The Fruit of the Spirit",
    "sub": "What grows in a life that stays close to God, and how to help it grow.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#A3C47A",
     "#6E9C58"
@@ -2678,14 +3728,64 @@
      "line": "Growing in daily life.",
      "href": "#root/live"
     }
-   ]
+   ],
+   "story": {
+    "h": "When faith does not show on Monday",
+    "p": [
+     "You may sound spiritual on Sunday and be a different person on Monday: short-tempered in traffic, impatient with slow drivers, sending an email you regret. It can make you feel like a hypocrite and make you wonder how much your faith really changes anything.",
+     "Jesus says in John 15 that those who remain in Him bear much fruit, and that fruit shows in character: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness and self-control. Fruit is not something a branch strains to make. It grows as it stays connected.",
+     "Stop trying to force it. Each evening ask, \"Where did I look like Jesus today, and where did I need help?\" Pick one area, such as patience, and pray about it. The change is slow, but one day someone says, \"You seem calmer lately,\" and you realise it is the first time a difference in you has been noticed that was not about church."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Looking spiritual",
+      "d": "Fruit is not appearing fruitful. It is actually becoming more like Christ."
+     },
+     {
+      "t": "Forcing it by willpower",
+      "d": "The fruit of the Spirit is His work in you as you remain connected to Jesus."
+     },
+     {
+      "t": "Doing ministry for applause",
+      "d": "Fruit that lasts comes from love for God, not hunger for recognition."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Stay connected first",
+      "d": "Time in the Word and prayer is the root. Fruit grows from there."
+     },
+     {
+      "t": "Choose one fruit to focus on",
+      "d": "Pick the one you need most: patience, kindness or self-control, and pray about it daily."
+     },
+     {
+      "t": "Practise in ordinary moments",
+      "d": "Traffic, emails, family, queues and disagreements are where fruit is grown."
+     },
+     {
+      "t": "Ask the Spirit for help",
+      "d": "Pray for His help to develop Christ-like character."
+     },
+     {
+      "t": "Review each evening",
+      "d": "Ask where you reflected Christ and where you need His help tomorrow."
+     }
+    ]
+   }
   },
   {
    "id": "wordlife",
    "group": "Study habits",
    "title": "Making Room for God's Word",
    "sub": "Keeping Scripture in your heart in a distracted world.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#EBD6A2",
     "#DDB56C"
@@ -2797,14 +3897,64 @@
      "line": "Begin at the beginning of the Bible's story.",
      "href": "#root/creator"
     }
-   ]
+   ],
+   "story": {
+    "h": "When everything else gets the first minutes",
+    "p": [
+     "Many mornings begin with forty unread messages, a news alert and a handful of emails. By the time you sit down with your Bible you have already read about a crisis, answered a group chat and started to feel behind. When you try to read, your mind drifts back to the screen.",
+     "Psalm 119:11 says, \"I have hidden Your word in my heart that I might not sin against You.\" To hide something you have to give it time and attention. The challenge today is not access to the Bible. It is that so many things compete for the space where it could settle.",
+     "A few changes help. Move the phone out of the bedroom. Choose one verse a week to memorise and keep it on a card in your bag. Read a short passage slowly instead of five chapters, and think about it at lunch. When you miss a day, do not catch up with a giant reading. Just open the card again."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Reading more chapters",
+      "d": "Depth beats speed. One verse thought about all day can do more than five chapters skimmed."
+     },
+     {
+      "t": "Never using your phone",
+      "d": "The aim is order, not guilt. Put God's Word before the noise, not instead of everything."
+     },
+     {
+      "t": "Catching up after a miss",
+      "d": "Return to your normal rhythm. God does not hold missed days against you."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Give it first attention",
+      "d": "Read before you scroll. Even ten minutes of focused time matters."
+     },
+     {
+      "t": "Memorise one verse",
+      "d": "Read it aloud three times, close the book, repeat it, write it down, and recall it before bed."
+     },
+     {
+      "t": "Meditate slowly",
+      "d": "Choose a short passage and think about what it says about God and about you."
+     },
+     {
+      "t": "Put it where you will see it",
+      "d": "Verse cards, a phone wallpaper or a note at your desk keep Scripture in view."
+     },
+     {
+      "t": "Apply it today",
+      "d": "When you feel anger rising, remember a verse on patience. Use what you read."
+     }
+    ]
+   }
   },
   {
    "id": "enough",
    "group": "Study habits",
    "title": "When Your Study Never Feels Like Enough",
    "sub": "Freedom from guilt, and a simple way to rest in what you did.",
-   "mins": 10,
+   "mins": 12,
    "theme": [
     "#EBD6A2",
     "#DDB56C"
@@ -2919,7 +4069,57 @@
      "line": "Why you do not have to earn God's love.",
      "href": "#root/salvation"
     }
-   ]
+   ],
+   "story": {
+    "h": "When it never feels like enough",
+    "p": [
+     "You read your Bible for twenty minutes and afterwards feel you should have done more. If you watch a film in the evening, guilt creeps in: \"I should be studying.\" When you see someone who prays for two hours or knows more Scripture, you wonder if you are spiritually behind.",
+     "That is performance, not closeness. God is not a manager with a daily quota. Psalm 103:14 says He knows how we are formed and remembers that we are dust. Jesus noticed a widow's two small coins and said she gave more than the rich, because she gave all she had.",
+     "Change two things. Stop measuring your relationship with God by minutes and ask, \"Did I meet with Him today?\" And give yourself permission to rest. After a short, honest prayer about your day, you can watch a film with a clear conscience. God is not waiting at the end of your to-do list. He is beside you, and what counts as enough is something He gets to define."
+    ]
+   },
+   "notlike": {
+    "h": "What this does not mean",
+    "items": [
+     {
+      "t": "Doing the bare minimum",
+      "d": "Being intentional still matters. The difference is that it comes from love, not fear."
+     },
+     {
+      "t": "Ignoring conviction",
+      "d": "Conviction is specific and leads you toward God. Guilt-driven pressure is vague and never satisfied."
+     },
+     {
+      "t": "Never resting",
+      "d": "Jesus told His disciples to come away and rest (Mark 6:31). Rest is part of a healthy walk with God."
+     }
+    ]
+   },
+   "through": {
+    "h": "How to come through it",
+    "items": [
+     {
+      "t": "Keep a small, steady routine",
+      "d": "Pray, read, reflect, meditate and respond. When you finish, you are done and can go on with your day."
+     },
+     {
+      "t": "Ask better study questions",
+      "d": "What is happening? What does this show about God? What is He teaching me? What can I practise? How can I respond?"
+     },
+     {
+      "t": "Spot performance thinking",
+      "d": "When you hear \"I should have done more,\" ask whether it is conviction from God or pressure from guilt."
+     },
+     {
+      "t": "Talk to Him about your day",
+      "d": "Simple evening prayer builds closeness: \"Thank You for today. Help me with this. Teach me to trust You.\""
+     },
+     {
+      "t": "Rest without guilt",
+      "d": "Enjoy a meal, a film or a walk and thank God for it. You are His child, not His employee."
+     }
+    ]
+   }
   }
  ]
 }
