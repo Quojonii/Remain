@@ -1219,7 +1219,7 @@ function viewSettings() {
     </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
       <span id="dayLabel" style="font-weight: 600">Fasting day</span>
-      <div role="radiogroup" aria-labelledby="dayLabel" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.day === d}" data-act="fday" data-v="${d}" style="${chip(f.day === d)};padding:0 4px">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}</div>
+      <div role="radiogroup" aria-labelledby="dayLabel" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.day === d}" data-act="fday" data-v="${d}" style="${chip(f.day === d)};padding:0 4px">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}</div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
       <span id="oftenLabel" style="font-weight: 600">How often</span>
@@ -1797,7 +1797,7 @@ function viewGames() {
     <span style="font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #E9A25C">Every answer is a tap</span>
     <h1 style="font-family: Outfit, Inter, sans-serif; font-size: ${isPhone() ? 32 : 'clamp(38px, 7vw, 64px)'}${isPhone() ? 'px' : ''}; line-height: 1.04; font-weight: 700; color: #FFF6E6; letter-spacing: -.01em">Fun Games<br><span style="color: #F2B05E">Learn the </span><span style="color: #E4741A">Word</span></h1>
   </div>
-  <div role="tablist" aria-label="Game types" style="display: flex; justify-content: ${isPhone() ? 'flex-start' : 'center'}; flex-wrap: ${isPhone() ? 'nowrap' : 'wrap'}; overflow-x: auto; scrollbar-width: none; gap: 8px; padding: 14px 16px 0">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === gs.tab}" data-act="gtab" data-i="${i}" style="flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid ${i === gs.tab ? '#F2B05E' : 'rgba(255,246,230,.22)'}; background: ${i === gs.tab ? '#F2B05E' : 'transparent'}; color: ${i === gs.tab ? '#2A1606' : '#FFF6E6'}; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit">${t}</button>`).join('')}</div>
+  <div role="tablist" aria-label="Game types" style="display: flex; justify-content: center; flex-wrap: wrap; scrollbar-width: none; gap: 8px; padding: 14px 16px 0">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === gs.tab}" data-act="gtab" data-i="${i}" style="flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid ${i === gs.tab ? '#F2B05E' : 'rgba(255,246,230,.22)'}; background: ${i === gs.tab ? '#F2B05E' : 'transparent'}; color: ${i === gs.tab ? '#2A1606' : '#FFF6E6'}; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit">${t}</button>`).join('')}</div>
   <div class="gstage" style="position: relative; height: 372px; overflow: hidden; margin-top: 10px">
     <div class="gglow" aria-hidden="true" style="position: absolute; left: 50%; top: 58%; width: min(780px, 130%); height: 420px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(184,92,14,.5), rgba(184,92,14,.16) 60%, transparent 78%); pointer-events: none"></div>
     <div class="gcar" role="list" style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 28px calc(50% - 124px) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain">
@@ -2064,7 +2064,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 35;
+const APPV = 36;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2764,7 +2764,7 @@ const ARR_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const ARR_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let LIB = null;
 let LIBIMG = { cover: {}, sec: {} };
-const lPic = (n) => `<img src="img/lib/${String(n).padStart(2, '0')}.jpg" alt="" loading="lazy" style="display: block; width: 100%; height: 100%; object-fit: cover">`;
+const lPic = (n) => `<img src="img/lib/${String(n).padStart(2, '0')}.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">`;
 const coverPic = (id, fb) => (LIBIMG.cover[id] ? lPic(LIBIMG.cover[id]) : fb);
 const secPic = (id, i, fb) => ((LIBIMG.sec[id] || [])[i] ? lPic(LIBIMG.sec[id][i]) : fb);
 const lib = () => (S.lib = S.lib || { read: {} });
@@ -3380,7 +3380,7 @@ function splash() {
   net.booting = true;
   const planP = fetch('data/plan.json').then((r) => r.json()).then((p) => { PLAN = p; return p; });
   net.planReady = planP;
-  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) LIBIMG = im; return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
+  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) { LIBIMG = im; const ns = new Set(Object.values(im.cover || {})); Object.values(im.sec || {}).forEach((a) => a.forEach((n) => ns.add(n))); ns.add('library'); setTimeout(() => ns.forEach((n) => { const i = new Image(); i.src = 'img/lib/' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '.jpg'; }), 600); } return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
   await Promise.all([planP, splash()]);
