@@ -56,7 +56,7 @@ const KEY = 'remain.v1';
 const blank = () => ({
   onboarded: false,
   profile: { name: '', startDate: iso(today()), warmup: true, translation: 'BSB', outside: 'NIV', outsideSite: 'gw', textSize: 18, theme: 'light', together: true },
-  fasting: { day: 1, often: 'weekly', start: '06:00', end: '17:00', type: 'Water only' },
+  fasting: { day: 1, often: 'off', start: '06:00', end: '17:00', type: 'Water only' },
   reminders: { morning: '04:45', midday: '11:45', evening: '21:00', fastEve: true, goal: 20, alarms: [] },
   god: { days: {} },
   backupEvery: 'Every Sunday', goal: '', days: {}, prayers: [], fasts: {}, fastNotes: {}, learned: {}, lastBackup: null, celebrated: {}, welcomed: '', goals: [], reviews: {}, tracks: { days: {}, started: {} }, lib: { read: {} }
@@ -573,7 +573,7 @@ function viewFast() {
   return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
   <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
     <a href="#today" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #1F1D1A"><span style="flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: #B85C0E; display: grid; place-items: center">${LOGO(26)}</span><span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span></a>
-    <span style="font-size: 14px; color: #6B655D">${fmt(t)}${todayN() >= 1 ? ' · Day ' + todayN() : ''} · ${fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</span>
+    <span style="display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap"><span style="font-size: 14px; color: #6B655D">${fmt(t)}${todayN() >= 1 ? ' · Day ' + todayN() : ''} · ${fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</span><a href="#today" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; font-weight: 600; text-decoration: none">Back to Today</a></span>
   </div>
 </header>
 <main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
@@ -1300,7 +1300,7 @@ function viewSettings() {
 }
 
 /* ---------- First-time setup ---------- */
-let setupStep = 1, delOpen = false;
+let setupStep = 1, delOpen = false, fastTouched = false;
 function viewSetup() {
   const p = S.profile, f = S.fasting, r = S.reminders, t = today();
   const total = 5;
@@ -1336,7 +1336,7 @@ function viewSetup() {
       <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500"><input type="checkbox" data-act="warmup" ${p.warmup ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Begin with a 3-week warm-up in the Gospel of John</label>`;
   } else if (setupStep === 3) {
     head = ['Would you like a weekly fasting day?', 'Pick a day that fits your work. You can change it any time in Settings.'];
-    body = `<div role="radiogroup" aria-label="Fasting day" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.often !== 'off' && f.day === d}" data-act="fday" data-v="${d}" style="${pick(f.often !== 'off' && f.day === d)}">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}<button type="button" role="radio" aria-checked="${f.often === 'off'}" data-act="foften" data-v="off" style="${pick(f.often === 'off')}; font-size: 13px">Not now</button></div>
+    body = `<div role="radiogroup" aria-label="Fasting day" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" role="radio" aria-checked="${f.often !== 'off' && f.day === d}" data-act="fday" data-v="${d}" style="${pick(f.often !== 'off' && f.day === d)}">${WEEKDAYS[d].slice(0, 3)}</button>`).join('')}<button type="button" role="radio" aria-checked="${f.often === 'off' && fastTouched}" data-act="foften" data-v="off" style="${pick(f.often === 'off' && fastTouched)}; font-size: 13px">Not now</button></div>
       ${f.often === 'off' ? '' : `<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">How often</span>${[['weekly', 'Every week', 'Every ' + WEEKDAYS[f.day]], ['biweekly', 'Every two weeks', 'Every other ' + WEEKDAYS[f.day]], ['monthly', 'Once a month', 'The first ' + WEEKDAYS[f.day] + ' of each month']].map(([k, l, sub]) => opt('foften', k, l, sub, f.often === k)).join('')}</div>`}`;
   } else if (setupStep === 4) {
     head = ['When should we remind you?', 'A gentle nudge to read, check in at midday and reflect in the evening.'];
@@ -2064,7 +2064,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 34;
+const APPV = 35;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3216,8 +3216,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'copy') { try { await navigator.clipboard.writeText(shareText(n)); toast('Copied. Paste it anywhere.'); } catch (err) { toast('Copy isn’t available here.'); } }
   else if (act === 'share') { shareTextOut('Remain · Day ' + n, shareText(n)); }
   else if (act === 'image') { shareImage(n); }
-  else if (act === 'fday') { S.fasting.day = +t.dataset.v; if (S.fasting.often === 'off') S.fasting.often = 'weekly'; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
-  else if (act === 'foften') { S.fasting.often = t.dataset.v; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'fday') { fastTouched = true; S.fasting.day = +t.dataset.v; if (S.fasting.often === 'off') S.fasting.often = 'weekly'; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'foften') { fastTouched = true; S.fasting.often = t.dataset.v; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
   else if (act === 'godstart') { try { localStorage.setItem('remain.godt', String(Date.now())); } catch (e) { toast('Could not start the timer here.'); return; } rerender(); }
   else if (act === 'godstop') { godStop(); rerender(); }
   else if (act === 'godgoal') { S.reminders.goal = +t.dataset.v; save(true); pushReminderInfo(); rerender(); }
