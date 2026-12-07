@@ -48,6 +48,17 @@ export async function signOutNow() { await load(); await A.signOut(auth); }
 const d = (...p) => F.doc(db, ...p);
 const uid = () => cloud.user && cloud.user.uid;
 
+/* plan headcounts: one marker per person per plan, and a single shared counter */
+export async function planCount(id) { try { const s = await F.getDoc(d('planStats', id)); return s.exists() ? (s.data().n || 0) : 0; } catch (e) { return null; } }
+export async function joinPlan(id) {
+  if (!uid()) return;
+  try {
+    const m = d('planJoin', id + '_' + uid()); const s = await F.getDoc(m); if (s.exists()) return;
+    await F.setDoc(m, { plan: id, uid: uid(), at: Date.now() });
+    await F.setDoc(d('planStats', id), { n: F.increment(1) }, { merge: true });
+  } catch (e) { /* counting is optional */ }
+}
+
 /* sync */
 export async function getState() { const s = await F.getDoc(d('users', uid(), 'private', 'state')); return s.exists() ? s.data() : null; }
 export async function putState(json, device) { if (!uid()) return; await F.setDoc(d('users', uid(), 'private', 'state'), { json, device, updatedAt: Date.now() }); }

@@ -1,0 +1,864 @@
+{
+ "version": 1,
+ "group": "Roots",
+ "path": {
+  "id": "start",
+  "title": "Start Here",
+  "blurb": "Ten short steps, in order, from who God is to how to live with Him every day."
+ },
+ "plans": [
+  {
+   "id": "creator",
+   "n": 1,
+   "title": "God is the Creator",
+   "question": "If God made everything and everyone, what does that say about how He sees me?",
+   "intro": "Everything starts with who God is: the one who made all things, rules them, and made us on purpose.",
+   "memory": [
+    "Psalm 19:1"
+   ],
+   "bridge": "A Creator who made us and is perfect raises the next question: why is there a distance between us and Him? Stage 2 answers it.",
+   "days": [
+    {
+     "ref": "Genesis 1:1-2:3",
+     "verse": "Genesis 1:1",
+     "show": "God speaks and creation obeys; He calls it good.",
+     "apply": "Name three things around you that God made.",
+     "prayer": "Creator God, everything You made is good. Thank You for making me and for giving me a place in Your world. Amen.",
+     "insight": "Genesis 1 follows a pattern: God speaks, it is so, God sees that it is good. People are made last and are the only creatures described as made in God's image (1:27). The Hebrew word for \"create\" (bara) is used in the Old Testament only of what God does."
+    },
+    {
+     "ref": "Psalm 19",
+     "verse": "Psalm 19:1",
+     "show": "Creation and Scripture both speak about God.",
+     "apply": "Spend five minutes outside and thank Him for what you see.",
+     "prayer": "Lord, the heavens tell of Your glory. Open my eyes to see You in what You have made and in what You have said. Amen.",
+     "insight": "The psalm moves from the heavens (verses 1-6), to God's law (7-11), to a personal prayer (12-14). David sees two ways God speaks: through what He made and through what He said."
+    },
+    {
+     "ref": "Psalm 8",
+     "verse": "Psalm 8:3-4",
+     "show": "God is great, yet He cares about people.",
+     "apply": "Thank Him that you matter to Him.",
+     "prayer": "Lord, when I look at the sky I feel small, yet You think of me. Thank You for caring about me. Amen.",
+     "insight": "Psalm 8 reflects on Genesis 1:26-28. Hebrews 2:6-9 quotes it and applies it to Jesus, the true human who fulfils what people were made for."
+    },
+    {
+     "ref": "Genesis 2:4-25",
+     "verse": "Genesis 2:7",
+     "show": "He made people from the ground and breathed life into them.",
+     "apply": "Thank Him for your life and your breath.",
+     "prayer": "Father, You formed me and gave me breath. Help me to live today as someone You made on purpose. Amen.",
+     "insight": "Genesis 2 tells day six up close. The man is formed from \"the ground\" (adamah in Hebrew), which is the wordplay behind his name, Adam. God breathes into him, so human life is both earthy and a gift."
+    },
+    {
+     "ref": "Isaiah 40:12-31",
+     "verse": "Isaiah 40:28",
+     "show": "No one compares to Him, and He never grows tired.",
+     "apply": "Give Him one worry you cannot fix.",
+     "prayer": "Everlasting God, You never grow tired or weary. I place my worries in Your hands. Amen.",
+     "insight": "These words were written to people in exile who felt that God had forgotten them (40:27). The chapter begins with \"Comfort, comfort my people\" (40:1) and answers their doubt by pointing to God's greatness."
+    },
+    {
+     "ref": "Job 38:1-21; 42:1-6",
+     "verse": "Job 42:2",
+     "show": "God's wisdom is beyond ours, and the right response is humility.",
+     "apply": "Say, \"God, You are in charge, and I am not.\"",
+     "prayer": "Lord, You know what I do not. Teach me to trust You when I cannot understand. Amen.",
+     "insight": "Job never receives an explanation for his suffering. God answers by showing His own greatness, and Job responds with humility and a deeper knowledge of God (42:5)."
+    },
+    {
+     "ref": "Revelation 4",
+     "verse": "Revelation 4:11",
+     "show": "All of creation worships Him. This is also your review day for the stage.",
+     "apply": "Write one sentence about who God is to you now.",
+     "prayer": "Lord God Almighty, You are worthy of glory and honour and power, for You created all things. Amen.",
+     "insight": "Revelation 4 shows worship around God's throne, and the praise echoes Genesis 1: He is worthy because He created all things. The elders place their crowns before Him, showing that everything belongs to Him."
+    }
+   ]
+  },
+  {
+   "id": "holy",
+   "n": 2,
+   "title": "God is holy, and sin separates",
+   "question": "What does it mean that God is holy, and why does that make a rescuer necessary?",
+   "intro": "This stage is honest about the problem. God is perfectly holy, people are not, and that creates a gap only He can close.",
+   "memory": [
+    "Romans 3:23"
+   ],
+   "bridge": "If the gap is real, the next question is whether God will turn away. He does not, and stage 3 shows why.",
+   "days": [
+    {
+     "ref": "Isaiah 6:1-8",
+     "verse": "Isaiah 6:3",
+     "show": "Seeing God's holiness shows Isaiah his own sin, and God cleanses him.",
+     "apply": "Pray: \"God, show me what You see.\"",
+     "prayer": "Holy God, You are far above me. Show me my heart honestly, and cleanse what needs cleansing. Amen.",
+     "insight": "\"Holy\" means set apart, completely different from everything else. The angels call \"holy\" three times, which is how Hebrew shows the highest degree. The burning coal removes Isaiah's guilt (6:7): the cleansing comes from God, not from Isaiah."
+    },
+    {
+     "ref": "Exodus 3:1-6",
+     "verse": "Exodus 3:5",
+     "show": "God's presence is holy ground.",
+     "apply": "Take a quiet moment before reading tomorrow, and treat it as meeting Him.",
+     "prayer": "Lord, You are here. Teach me to come to You with respect and with joy. Amen.",
+     "insight": "Moses is told to take off his sandals because the ground is holy. Holiness belongs to God, not to the place itself. God also introduces Himself as the God of Abraham, Isaac and Jacob (3:6), tying the story back to promises already made."
+    },
+    {
+     "ref": "Genesis 3",
+     "verse": "Genesis 3:9",
+     "show": "Sin entered the world through disobedience and broke the relationship.",
+     "apply": "Name one way you tend to hide from God.",
+     "prayer": "Father, I have often hidden from You. Thank You that You still come looking for me. Amen.",
+     "insight": "Notice the pattern: Adam and Eve hide, God asks questions, they blame others, and yet God provides clothing (3:21) and speaks of a coming offspring who will defeat the serpent (3:15). Christians have long read that as the first hint of the rescue story."
+    },
+    {
+     "ref": "Psalm 51",
+     "verse": "Psalm 51:10",
+     "show": "David admits his sin and asks for a clean heart.",
+     "apply": "Confess one thing plainly, without excuses.",
+     "prayer": "God, have mercy on me. Create in me a clean heart and renew a steadfast spirit within me. Amen.",
+     "insight": "David wrote this after Nathan confronted him about Bathsheba and Uriah (2 Samuel 12). He asks for mercy before he offers any excuse. \"Against You, You only, have I sinned\" (51:4) shows that sin is first of all against God."
+    },
+    {
+     "ref": "Romans 3:9-26",
+     "verse": "Romans 3:23",
+     "show": "Everyone has sinned, and God provides a way to be made right.",
+     "apply": "Notice that you cannot earn this, and thank Him that it is offered.",
+     "prayer": "Father, I cannot make myself right with You. Thank You for providing a way through Jesus. Amen.",
+     "insight": "Verses 9-20 build the case that everyone is under sin, quoting the Psalms and Isaiah. Verses 21-26 turn with the words \"But now\". \"Justified\" is a courtroom word, meaning declared right with God, as a gift through Christ."
+    },
+    {
+     "ref": "Isaiah 59:1-2; Ephesians 2:1-3",
+     "verse": "Isaiah 59:2",
+     "show": "Sin separates us from God, and we are unable to fix it ourselves.",
+     "apply": "Rest in the truth that He was not surprised by you.",
+     "prayer": "Lord, I could not fix this on my own. Thank You that You knew everything about me and still came for me. Amen.",
+     "insight": "Isaiah says God's arm is not too short to save and His ear is not too dull to hear: the problem is sin. Ephesians describes the same condition as being dead in sin before God made us alive (2:5), which is what stage 6 explores."
+    },
+    {
+     "ref": "Romans 6:23",
+     "verse": "Romans 6:23",
+     "show": "The cost of sin is death, and God's answer is a gift. This is also your review day.",
+     "apply": "Write one sentence on why you need a Saviour.",
+     "prayer": "Father, thank You that eternal life is a gift in Christ Jesus. Help me receive it with a thankful heart. Amen.",
+     "insight": "The verse is built on two contrasts: wages versus gift, and death versus eternal life. Wages are earned, but a gift can only be received. Paul ends with \"in Christ Jesus our Lord\": the gift is a person."
+    }
+   ]
+  },
+  {
+   "id": "mercy",
+   "n": 3,
+   "title": "God is merciful and faithful",
+   "question": "Where in my own story can I see God being faithful when I was not?",
+   "intro": "God is holy, but He is also merciful, slow to anger and true to His word. This stage settles the fear that He might give up on people.",
+   "memory": [
+    "Lamentations 3:22-23"
+   ],
+   "bridge": "A God who is faithful has made promises. Stage 4 looks at what they are.",
+   "days": [
+    {
+     "ref": "Exodus 34:1-9",
+     "verse": "Exodus 34:6",
+     "show": "God describes Himself: compassionate, gracious, slow to anger, abounding in love.",
+     "apply": "Say that description aloud as a prayer.",
+     "prayer": "Lord, You are compassionate and gracious, slow to anger and rich in love. Thank You for being this to me. Amen.",
+     "insight": "God passes in front of Moses and announces His own name and character. These words are repeated across the Old Testament, in Psalm 103:8, Nehemiah 9:17, Joel 2:13 and Jonah 4:2. Verse 7 also says He does not leave guilt unpunished, so mercy and justice are both true."
+    },
+    {
+     "ref": "Psalm 103",
+     "verse": "Psalm 103:8",
+     "show": "He forgives, heals, redeems and does not treat us as we deserve.",
+     "apply": "List three benefits from this psalm you have received.",
+     "prayer": "Lord, I will not forget all Your benefits. Thank You for forgiving me and for crowning me with love. Amen.",
+     "insight": "David praises the Lord for what He does: forgives, heals, redeems and crowns with love. Verse 12 says He removes our sins \"as far as the east is from the west\", and east and west never meet."
+    },
+    {
+     "ref": "Lamentations 3:19-27",
+     "verse": "Lamentations 3:22-23",
+     "show": "In deep sorrow, Jeremiah remembers God's love is new every morning.",
+     "apply": "Start tomorrow by thanking Him for fresh mercy.",
+     "prayer": "Faithful God, great is Your faithfulness. Thank You for mercies that are new every morning. Amen.",
+     "insight": "Lamentations mourns Jerusalem's fall in 586 BC, and tradition names Jeremiah as the writer. In the middle of grief he says \"Yet this I call to mind, and therefore I have hope\" (3:21), showing that hope is often a choice to remember who God is."
+    },
+    {
+     "ref": "Deuteronomy 7:6-11",
+     "verse": "Deuteronomy 7:9",
+     "show": "God keeps His covenant for a thousand generations.",
+     "apply": "Remember one time He kept a promise to you.",
+     "prayer": "Lord, You keep Your covenant of love. Thank You that You never forget what You have promised. Amen.",
+     "insight": "God chose Israel not because they were large or strong (7:7) but because He loved them. A covenant is a binding promise, and \"a thousand generations\" shows how far His faithfulness reaches."
+    },
+    {
+     "ref": "Joshua 21:43-45",
+     "verse": "Joshua 21:45",
+     "show": "Not one of His promises failed.",
+     "apply": "Write down one promise you are waiting on.",
+     "prayer": "Lord, not one of Your good promises has failed. Help me to wait with trust. Amen.",
+     "insight": "This is a summary after Israel settled in the land, promised to Abraham's family centuries earlier. The writer looks back and says that every promise has been kept."
+    },
+    {
+     "ref": "Psalm 136",
+     "verse": "Psalm 136:1",
+     "show": "His love endures forever, and the psalm repeats it in every line.",
+     "apply": "Pray the refrain over your week.",
+     "prayer": "Lord, give thanks, for You are good. Your love endures forever. Amen.",
+     "insight": "The refrain \"His love endures forever\" appears in all 26 verses. The Hebrew word is hesed, meaning loyal, steadfast love. The psalm was likely sung back and forth, with one voice singing the line and the congregation answering."
+    },
+    {
+     "ref": "Hosea 11:1-9",
+     "verse": "Hosea 11:8",
+     "show": "His compassion holds Him back from giving up on His people.",
+     "apply": "Take comfort that He does not give up on you.",
+     "prayer": "Father, You hold me with cords of kindness. Thank You for never giving up on me. Amen.",
+     "insight": "God speaks as a parent who taught a child to walk (11:3) and whose compassion grows warm when He thinks of giving up (11:8). The passage holds together His holy anger and His tender love."
+    },
+    {
+     "ref": "Micah 7:18-20; 2 Timothy 2:11-13",
+     "verse": "Micah 7:19",
+     "show": "He delights in showing mercy, and He is faithful even when we are not. This is also your review day.",
+     "apply": "Write one sentence on how God has shown mercy to you.",
+     "prayer": "Lord, who is a God like You, who pardons sin? Thank You that You are faithful even when I am not. Amen.",
+     "insight": "Micah says God will hurl all our sins into the depths of the sea. In 2 Timothy 2:13 Paul quotes an early Christian saying: if we are faithless, He remains faithful, for He cannot disown Himself."
+    }
+   ]
+  },
+  {
+   "id": "promises",
+   "n": 4,
+   "title": "God's promises",
+   "question": "Which promise am I leaning on, and what has God already done to show that it can be trusted?",
+   "intro": "This stage starts with the first great promise, to Abraham, and then walks through the promises believers rely on most. Each one is read in its own setting so no verse is pulled out of context.",
+   "memory": [
+    "Isaiah 41:10",
+    "Romans 8:28"
+   ],
+   "bridge": "Every promise points toward one person, the one in whom God keeps them all. Stage 5 is about Jesus.",
+   "days": [
+    {
+     "ref": "Genesis 12:1-3; 15:1-6",
+     "verse": "Genesis 12:2-3",
+     "show": "God promises Abraham a people, a land and a blessing for every nation.",
+     "apply": "Thank God that you are part of what He began with Abraham.",
+     "prayer": "Lord, You blessed Abraham so that all peoples would be blessed. Thank You for including me. Amen.",
+     "insight": "Verse 3 reaches beyond Abraham: through him all peoples on earth will be blessed. Paul says in Galatians 3:8 that this was the gospel announced in advance. In 15:6 Abram believes God and it is counted to him as righteousness."
+    },
+    {
+     "ref": "Genesis 22:15-18; Hebrews 6:13-18",
+     "verse": "Hebrews 6:18",
+     "show": "God swears by Himself, so His promise cannot fail.",
+     "apply": "Write down one promise and underline who made it.",
+     "prayer": "Faithful God, You cannot lie, and Your promise cannot fail. Anchor my hope in You. Amen.",
+     "insight": "After Abraham obeys at Mount Moriah, God swears an oath by Himself because there is no one greater to swear by (Hebrews 6:13). Two unchangeable things, His promise and His oath, give \"strong encouragement\" to hold on to hope."
+    },
+    {
+     "ref": "Joshua 1:1-9",
+     "verse": "Joshua 1:9",
+     "show": "He is with you wherever you go.",
+     "apply": "Take one step of obedience you have been avoiding.",
+     "prayer": "Lord, You are with me wherever I go. Give me courage to take the next step. Amen.",
+     "insight": "Moses is dead and Joshua must lead. God says \"be strong and courageous\" three times (1:6, 7, 9). Strength comes from keeping God's word close (1:8) and from knowing that He is with him."
+    },
+    {
+     "ref": "Isaiah 41:8-13",
+     "verse": "Isaiah 41:10",
+     "show": "Do not fear, for He will strengthen and help you.",
+     "apply": "Name the fear you will bring to Him today.",
+     "prayer": "Father, I bring You my fear. Strengthen me, help me, and hold me up. Amen.",
+     "insight": "God calls Israel \"my servant\" and Abraham \"my friend\" (41:8). The words \"do not fear\" are spoken often in Isaiah 40-55 to a people facing exile, and each time they rest on who God is and what He will do."
+    },
+    {
+     "ref": "Matthew 6:25-34",
+     "verse": "Matthew 6:33",
+     "show": "He provides for those who seek His kingdom first.",
+     "apply": "Pray over one need, then do the next sensible thing.",
+     "prayer": "Father, You know what I need. Help me seek Your kingdom first and trust You for the rest. Amen.",
+     "insight": "Jesus is not saying work does not matter. He is saying worry does not help (6:27). The birds and flowers show the Father's care, and the command is to seek God's kingdom first."
+    },
+    {
+     "ref": "Philippians 4:4-9; 4:19",
+     "verse": "Philippians 4:6-7",
+     "show": "He supplies every need and gives peace to those who pray.",
+     "apply": "Replace one worry with a prayer of thanks.",
+     "prayer": "God of peace, I give You my anxieties with thanksgiving. Guard my heart and mind in Christ Jesus. Amen.",
+     "insight": "Paul wrote this from prison (1:13). The \"peace of God\" will \"guard\" hearts, a word used for a soldier on watch. Verse 19 is a promise to the Philippians, who had given generously to support Paul."
+    },
+    {
+     "ref": "1 John 1:5-10",
+     "verse": "1 John 1:9",
+     "show": "He forgives and cleanses when we confess. This is also your review of the first week.",
+     "apply": "Confess something and receive forgiveness.",
+     "prayer": "Lord, I confess my sin to You. Thank You for being faithful and just to forgive and cleanse me. Amen.",
+     "insight": "John says God is light. To confess means to agree with God about our sin. The promise is that He is \"faithful and just\" to forgive, because Jesus has already paid the price (see 2:1-2)."
+    },
+    {
+     "ref": "John 14:25-31",
+     "verse": "John 14:27",
+     "show": "Jesus leaves His peace with His followers.",
+     "apply": "Pause in the middle of the day and ask for His peace.",
+     "prayer": "Jesus, thank You for leaving Your peace with me. Calm my heart and keep me from fear. Amen.",
+     "insight": "Jesus says this the night before His death. The peace He gives is not the world's version, a lack of trouble, but peace in His presence. \"Do not let your hearts be troubled\" appears in 14:1 and 14:27."
+    },
+    {
+     "ref": "Isaiah 40:28-31",
+     "verse": "Isaiah 40:31",
+     "show": "He gives strength to the weary.",
+     "apply": "Rest in one area where you are worn out.",
+     "prayer": "Lord, I am weary. Renew my strength as I wait on You. Amen.",
+     "insight": "The word \"hope\" or \"wait\" in 40:31 means to trust and expect, not only to sit still. The picture moves from soaring to running to walking. God gives strength for slow, ordinary walking too."
+    },
+    {
+     "ref": "James 1:2-8",
+     "verse": "James 1:5",
+     "show": "He gives wisdom generously to anyone who asks.",
+     "apply": "Ask for wisdom about one decision.",
+     "prayer": "Father, I lack wisdom. Thank You that You give generously without finding fault. Show me what to do. Amen.",
+     "insight": "James connects trials, endurance and wisdom. The person who asks \"in faith\" (1:6) is the one who trusts that God is generous. He gives \"without finding fault\", meaning He does not scold us for asking."
+    },
+    {
+     "ref": "Psalm 91",
+     "verse": "Psalm 91:1-2",
+     "show": "He is a refuge and protects those who trust in Him.",
+     "apply": "Thank Him for one way He has kept you safe.",
+     "prayer": "Lord, You are my refuge and my fortress. I trust in You. Amen.",
+     "insight": "The psalm uses pictures: shelter, shadow, fortress, wings. Satan quotes verses 11-12 when tempting Jesus (Matthew 4:6), which is why we read the whole psalm and not one line. It promises God's presence in trouble (91:15), not a life free of trouble."
+    },
+    {
+     "ref": "Romans 8:28-39",
+     "verse": "Romans 8:28",
+     "show": "He works all things for the good of those who love Him, and nothing can separate us from His love.",
+     "apply": "Write down one hard thing and trust Him with its outcome.",
+     "prayer": "Lord, I trust that You are working all things for good. Nothing can separate me from Your love in Christ. Amen.",
+     "insight": "The \"good\" in verse 28 is explained in verse 29: being shaped into the likeness of Jesus. Paul lists everything that might separate us from God's love and concludes that nothing can (8:38-39)."
+    },
+    {
+     "ref": "Jeremiah 29:10-14",
+     "verse": "Jeremiah 29:11",
+     "show": "He has plans for a hope and a future, spoken to exiles who had to wait.",
+     "apply": "Be patient with one thing that is taking time.",
+     "prayer": "Lord, You know the plans You have for me. Teach me to wait and to seek You with all my heart. Amen.",
+     "insight": "These words come from a letter to exiles in Babylon. They were told to build houses and seek the city's welfare (29:5-7), and that the exile would last seventy years. The promise is real, but it unfolds over a long wait."
+    },
+    {
+     "ref": "John 14:1-6; 1 Thessalonians 4:13-18",
+     "verse": "John 14:2-3",
+     "show": "He is preparing a place for us, and believers have hope beyond death. This is also your review day.",
+     "apply": "Write down the promise that means most to you right now.",
+     "prayer": "Jesus, thank You for preparing a place for me. Give me hope that lasts. Amen.",
+     "insight": "Jesus says the Father's house has many rooms. In 1 Thessalonians Paul comforts grieving believers: we do not grieve like those without hope, since Jesus rose, and those who have died in Him will be with Him."
+    }
+   ]
+  },
+  {
+   "id": "jesus",
+   "n": 5,
+   "title": "Jesus, God with us",
+   "question": "Of everything Jesus said and did, what is the one thing that most changes how I see God?",
+   "intro": "The whole path turns here. Jesus is God coming near, who lived the life we could not, died for sin, and rose again. The stage follows His life in order, from birth to the ascension.",
+   "memory": [
+    "John 1:14",
+    "John 14:6"
+   ],
+   "bridge": "Knowing what Jesus did raises the personal question of how to receive it. Stage 6 answers that.",
+   "days": [
+    {
+     "ref": "John 1:1-18",
+     "verse": "John 1:14",
+     "show": "He is the Word who was with God, became flesh and lived among us.",
+     "apply": "Thank Him for coming close.",
+     "prayer": "Lord Jesus, You became flesh and lived among us. Thank You for coming near. Amen.",
+     "insight": "John begins like Genesis 1:1, with \"In the beginning\". \"The Word\" (logos) is Jesus. In 1:14, \"made His dwelling\" literally means \"pitched His tent\", recalling the tabernacle where God lived with Israel."
+    },
+    {
+     "ref": "Luke 1:26-38; 2:1-20",
+     "verse": "Luke 2:11",
+     "show": "His birth: God's Son born to a young woman in Bethlehem.",
+     "apply": "Tell one person why Christmas matters to you.",
+     "prayer": "Father, thank You for sending a Saviour. Help me to treasure what You have done, as Mary did. Amen.",
+     "insight": "Luke gives the names of rulers (2:1-2) to show that these events happened in history. The first to hear are shepherds, ordinary working people. \"Saviour\", \"Christ\" and \"Lord\" are three titles in one verse."
+    },
+    {
+     "ref": "Matthew 3:13-4:11",
+     "verse": "Matthew 4:4",
+     "show": "At His baptism the Father is pleased with Him, and He resists every temptation.",
+     "apply": "Choose one verse to answer a temptation you face.",
+     "prayer": "Jesus, You resisted every temptation. Help me to answer with the word of God. Amen.",
+     "insight": "At the baptism the Father speaks, the Son is baptised, and the Spirit descends. In the desert Jesus answers each temptation with Scripture from Deuteronomy (8:3; 6:16; 6:13). He is faithful in the place where Israel was not."
+    },
+    {
+     "ref": "Luke 4:16-30",
+     "verse": "Luke 4:18",
+     "show": "He announces His mission: good news to the poor and freedom for captives.",
+     "apply": "Ask how you can bring good news to one person.",
+     "prayer": "Lord Jesus, You came to bring good news and freedom. Use me to share it with someone today. Amen.",
+     "insight": "Jesus reads Isaiah 61:1-2 and stops before \"the day of vengeance\", then says \"Today this scripture is fulfilled\". His hometown first admires Him, then turns angry when He speaks of God's mercy toward outsiders."
+    },
+    {
+     "ref": "Mark 2:1-12",
+     "verse": "Mark 2:10",
+     "show": "He forgives sins and heals, which shows He has authority over both.",
+     "apply": "Bring someone's need to Him in prayer.",
+     "prayer": "Jesus, You have authority to forgive and to heal. I bring You the needs I carry. Amen.",
+     "insight": "Friends cut through a roof to reach Jesus. He first forgives the man's sins, which the teachers rightly say only God can do, and then heals him to show His authority. Mark often uses the word \"immediately\", which gives his Gospel its fast pace."
+    },
+    {
+     "ref": "John 6:25-40",
+     "verse": "John 6:35",
+     "show": "\"I am the bread of life.\"",
+     "apply": "Ask Him to satisfy one hunger you have been feeding elsewhere.",
+     "prayer": "Jesus, You are the bread of life. Feed me with what truly satisfies. Amen.",
+     "insight": "This is the first of seven \"I am\" sayings in John. The crowd wanted more bread (6:26), and Jesus points to Himself as the bread from heaven. The passage looks back to the manna in Exodus 16."
+    },
+    {
+     "ref": "John 8:12-20",
+     "verse": "John 8:12",
+     "show": "\"I am the light of the world.\" This is also your review of the first week.",
+     "apply": "Bring something hidden into the light.",
+     "prayer": "Jesus, You are the light of the world. Help me to follow You and not walk in darkness. Amen.",
+     "insight": "The setting is the Feast of Tabernacles (see 7:2), when light was an important part of the celebration. Jesus claims to be the source of light and life, not just a teacher about them."
+    },
+    {
+     "ref": "John 10:1-18",
+     "verse": "John 10:11",
+     "show": "\"I am the good shepherd\" who lays down His life.",
+     "apply": "Listen for His voice and follow it in one choice.",
+     "prayer": "Good Shepherd, I want to know Your voice. Lead me today, and thank You for laying down Your life for me. Amen.",
+     "insight": "Shepherd imagery runs through the Old Testament, including Psalm 23 and Ezekiel 34, where God Himself promises to shepherd His people. Jesus says He lays down His life \"of My own accord\" (10:18)."
+    },
+    {
+     "ref": "John 11:17-44",
+     "verse": "John 11:25",
+     "show": "\"I am the resurrection and the life\"; He weeps and raises Lazarus.",
+     "apply": "Trust Him with something you think is finished.",
+     "prayer": "Lord Jesus, You are the resurrection and the life. I trust You with what looks finished to me. Amen.",
+     "insight": "Jesus weeps (11:35) even though He knows He will raise Lazarus. He delays on purpose (11:6) so that God's glory would be seen. Martha's confession in 11:27 matches John's purpose for his Gospel in 20:31."
+    },
+    {
+     "ref": "John 14:1-14",
+     "verse": "John 14:6",
+     "show": "\"I am the way, the truth and the life.\"",
+     "apply": "Pray with the confidence that the Father hears you.",
+     "prayer": "Jesus, You are the way to the Father. Thank You that I can come to Him through You. Amen.",
+     "insight": "Thomas asks \"How can we know the way?\" and Jesus answers with a person: \"I am the way.\" Philip asks to see the Father, and Jesus says that whoever has seen Him has seen the Father (14:9)."
+    },
+    {
+     "ref": "Isaiah 53; Mark 15:21-39",
+     "verse": "Isaiah 53:5",
+     "show": "The suffering servant, foretold and fulfilled at the cross.",
+     "apply": "Sit quietly and thank Him for what it cost.",
+     "prayer": "Jesus, You were pierced for my transgressions. Thank You for taking my place. Amen.",
+     "insight": "Isaiah wrote about 700 years before Jesus. In Acts 8:32-35 the Ethiopian official reads this chapter and Philip explains it of Jesus. At the cross the centurion says that Jesus was the Son of God (Mark 15:39)."
+    },
+    {
+     "ref": "John 19:16-37",
+     "verse": "John 19:30",
+     "show": "\"It is finished.\"",
+     "apply": "Release one burden you have been trying to carry yourself.",
+     "prayer": "Lord Jesus, You finished the work. Help me to rest in what You have done and not try to earn it. Amen.",
+     "insight": "\"It is finished\" is one Greek word, tetelestai, meaning completed or paid in full. John points out how details of the crucifixion match Scripture (19:24, 28, 36-37)."
+    },
+    {
+     "ref": "Luke 24:1-35",
+     "verse": "Luke 24:6",
+     "show": "He is risen, and He walks with disciples who are grieving.",
+     "apply": "Notice where He is walking with you today.",
+     "prayer": "Risen Lord, thank You for walking with me, even when I do not recognise You. Amen.",
+     "insight": "The two travellers do not recognise Jesus until He breaks bread (24:30-31). He explains from Moses and all the Prophets how the Scriptures point to Him (24:27)."
+    },
+    {
+     "ref": "Acts 1:1-11; Philippians 2:5-11",
+     "verse": "Philippians 2:10-11",
+     "show": "He ascends, and every knee will bow. This is also your review day.",
+     "apply": "Write down who Jesus is to you in one sentence.",
+     "prayer": "Lord Jesus, You are exalted above every name. I bow to You today and confess that You are Lord. Amen.",
+     "insight": "Philippians 2:5-11 may be an early hymn. It moves from Jesus' humility to His exaltation. In Acts 1:11 two men tell the disciples that Jesus will come back in the same way He went."
+    }
+   ]
+  },
+  {
+   "id": "salvation",
+   "n": 6,
+   "title": "Salvation and new life",
+   "question": "Have I responded to Jesus, and what is my response in my own words?",
+   "intro": "This stage turns what Jesus did into a personal response: faith, repentance, grace and a new beginning. It is written so a person can respond to God here, whether for the first time or as a fresh commitment.",
+   "memory": [
+    "Ephesians 2:8-9"
+   ],
+   "bridge": "New life needs power to live it, and God does not leave people to do it alone. Stage 7 is about the Holy Spirit.",
+   "days": [
+    {
+     "ref": "John 3:1-21",
+     "verse": "John 3:16",
+     "show": "New birth comes from God, and He loved the world so much that He gave His Son.",
+     "apply": "Say in your own words what John 3:16 means to you.",
+     "prayer": "Father, thank You for loving the world so much that You gave Your Son. I want to receive new life from You. Amen.",
+     "insight": "Nicodemus came at night, and Jesus told him that he must be \"born again\" (or \"born from above\"). Verses 14-15 look back to the bronze snake in Numbers 21: those who looked at it lived. Verse 17 says God sent His Son not to condemn the world, but to save it."
+    },
+    {
+     "ref": "Romans 5:1-11",
+     "verse": "Romans 5:8",
+     "show": "God showed His love while we were still sinners, and we now have peace with Him.",
+     "apply": "Thank Him that He did not wait for you to be good.",
+     "prayer": "Lord, You loved me when I was far from You. Thank You for peace with God through Jesus. Amen.",
+     "insight": "Paul says people seldom die for a good person, but Christ died for us \"while we were still sinners\". \"Peace with God\" (5:1) means that the war is over, and is more than a feeling of calm."
+    },
+    {
+     "ref": "Ephesians 2:1-10",
+     "verse": "Ephesians 2:8-9",
+     "show": "We are saved by grace through faith, not by works.",
+     "apply": "Let go of one way you try to earn God's approval.",
+     "prayer": "Father, I cannot earn Your love, and I do not have to. Thank You for saving me by grace. Amen.",
+     "insight": "Grace is undeserved favour. Paul says salvation is a gift so that no one can boast, yet it leads to good works that God prepared in advance (2:10)."
+    },
+    {
+     "ref": "Luke 15:11-32",
+     "verse": "Luke 15:20",
+     "show": "The father runs to the returning son; repentance means turning home.",
+     "apply": "Turn back to Him in one area where you drifted.",
+     "prayer": "Father, I turn back to You. Thank You for running to meet me. Amen.",
+     "insight": "This is the third of three \"lost\" parables (sheep, coin, son). A father running to meet a son was shocking in that culture. The older brother shows another way to be far from the father, with a hard heart while staying at home."
+    },
+    {
+     "ref": "Romans 10:5-13",
+     "verse": "Romans 10:9",
+     "show": "Believe in your heart and confess with your mouth.",
+     "apply": "Pray aloud, in your own words, that Jesus is Lord.",
+     "prayer": "Jesus, I believe that You are Lord and that God raised You from the dead. I put my trust in You. Amen.",
+     "insight": "Confession and belief go together. \"Lord\" was the title used for the Roman emperor, so saying \"Jesus is Lord\" was a bold claim. Verse 13 quotes Joel 2:32: everyone who calls on the name of the Lord will be saved."
+    },
+    {
+     "ref": "2 Corinthians 5:11-21",
+     "verse": "2 Corinthians 5:17",
+     "show": "In Christ a person is a new creation, and God has reconciled us to Himself.",
+     "apply": "Name one thing that is new in you since you began.",
+     "prayer": "Lord, thank You that in Christ I am a new creation. Make me Your ambassador. Amen.",
+     "insight": "Paul calls believers ambassadors for Christ (5:20). \"Reconciled\" means that a relationship is restored. Verse 21 says that Christ took our sin and we receive His righteousness."
+    },
+    {
+     "ref": "Romans 6:1-14",
+     "verse": "Romans 6:4",
+     "show": "Baptism pictures dying and rising with Christ. This is also your review day.",
+     "apply": "Write down your response to God in a few sentences.",
+     "prayer": "Lord Jesus, I want to walk in newness of life. Thank You for sharing Your death and resurrection with me. Amen.",
+     "insight": "Baptism in Romans 6 pictures going under the water as death and coming up as new life with Christ. Christians hold different views on how and when to baptise, so this passage is best read for what it says baptism means: sharing in His death and resurrection."
+    }
+   ]
+  },
+  {
+   "id": "spirit",
+   "n": 7,
+   "title": "The Holy Spirit",
+   "question": "What difference should the Spirit make in an ordinary day, and where do I most need Him?",
+   "intro": "The Spirit is God with us and in us. This stage follows the Bible's own order: promised in the Old Testament, promised again by Jesus, given at Pentecost, then explained in the letters.",
+   "memory": [
+    "John 14:26",
+    "Galatians 5:22-23"
+   ],
+   "bridge": "The Spirit helps us stay close to God. Stage 8 covers the habits of staying close: prayer, Scripture and fasting.",
+   "days": [
+    {
+     "ref": "Genesis 1:1-2; Ezekiel 36:24-28",
+     "verse": "Ezekiel 36:26-27",
+     "show": "The Spirit was at creation, and God promised to put His Spirit in His people.",
+     "apply": "Ask Him to make your heart soft toward Him.",
+     "prayer": "Lord, give me a new heart and put Your Spirit within me. Amen.",
+     "insight": "\"The Spirit of God was hovering over the waters\" (Genesis 1:2), so the Spirit is present at creation. Ezekiel records God's promise to give a new heart and put His Spirit in His people. Many Christians see a link to what Jesus tells Nicodemus about being born again in John 3."
+    },
+    {
+     "ref": "Joel 2:28-32; John 7:37-39",
+     "verse": "John 7:37-38",
+     "show": "The Spirit is promised to all who believe, like rivers of living water.",
+     "apply": "Ask for a fresh thirst for God.",
+     "prayer": "Lord Jesus, I am thirsty. Let rivers of living water flow from me by Your Spirit. Amen.",
+     "insight": "Joel promised that the Spirit would be poured out on all people, not only on prophets and kings. John says that Jesus spoke of the Spirit when He said \"rivers of living water\" (7:39), who would come after Jesus was glorified."
+    },
+    {
+     "ref": "John 14:15-31",
+     "verse": "John 14:26",
+     "show": "Jesus promises a Helper who teaches and reminds.",
+     "apply": "Ask the Spirit to help you remember what you read today.",
+     "prayer": "Holy Spirit, teach me and remind me of everything Jesus has said. Amen.",
+     "insight": "Jesus calls the Spirit the \"Advocate\" (parakletos in Greek), a helper who comes alongside. He teaches and reminds. The Spirit is also called the Spirit of truth (14:17)."
+    },
+    {
+     "ref": "John 16:5-15",
+     "verse": "John 16:13",
+     "show": "The Spirit convicts, guides into truth and points to Jesus.",
+     "apply": "Pray for guidance in one decision.",
+     "prayer": "Spirit of truth, guide me into all truth and help me follow Jesus. Amen.",
+     "insight": "Jesus says it is good for them that He is going away, so that the Spirit can come. The Spirit convicts the world about sin, righteousness and judgment (16:8) and glorifies Jesus (16:14)."
+    },
+    {
+     "ref": "Acts 1:1-11; 2:1-21",
+     "verse": "Acts 1:8",
+     "show": "The Spirit comes at Pentecost. This is also your review of the first half.",
+     "apply": "Ask Him to give you courage to speak about Jesus.",
+     "prayer": "Holy Spirit, fill me with power and courage to be a witness for Jesus. Amen.",
+     "insight": "Pentecost was a Jewish harvest festival, fifty days after Passover. People from many nations hear the message in their own languages (2:6-11), which reverses the confusion at Babel in Genesis 11. Peter explains what is happening by quoting Joel."
+    },
+    {
+     "ref": "Acts 2:22-47",
+     "verse": "Acts 2:38",
+     "show": "The Spirit brings repentance, community and generosity.",
+     "apply": "Share something with another believer this week.",
+     "prayer": "Lord, build Your church among us. Help me to share my life with other believers. Amen.",
+     "insight": "Peter's sermon points to Jesus' death and resurrection. About three thousand people were added that day (2:41). The first believers devoted themselves to teaching, fellowship, the breaking of bread and prayer (2:42)."
+    },
+    {
+     "ref": "Romans 8:1-17",
+     "verse": "Romans 8:14",
+     "show": "The Spirit gives life, frees us from condemnation and confirms we are God's children.",
+     "apply": "Remember that you are His child, and say it out loud.",
+     "prayer": "Abba, Father, thank You that I am Your child. Thank You that there is no condemnation for those in Christ Jesus. Amen.",
+     "insight": "\"No condemnation\" opens the chapter (8:1). The Spirit lets believers call God \"Abba, Father\" (8:15), an intimate word for a father, and confirms that they are His children."
+    },
+    {
+     "ref": "1 Corinthians 12:1-13",
+     "verse": "1 Corinthians 12:7",
+     "show": "The Spirit gives gifts for the good of everyone.",
+     "apply": "Ask how you can serve someone with what you have.",
+     "prayer": "Holy Spirit, show me how You have gifted me, and help me use it for the good of others. Amen.",
+     "insight": "Paul writes to a church that was proud of its spiritual gifts. The gifts differ, but the Spirit is one, and they are given \"for the common good\". Chapter 13, about love, follows directly after."
+    },
+    {
+     "ref": "Galatians 5:16-26",
+     "verse": "Galatians 5:22-23",
+     "show": "The Spirit produces fruit: love, joy, peace and more.",
+     "apply": "Choose one fruit to ask Him to grow in you this week.",
+     "prayer": "Holy Spirit, grow Your fruit in me: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness and self-control. Amen.",
+     "insight": "\"Fruit\" is singular: one fruit with nine qualities. Fruit grows slowly from a life connected to the vine, as in John 15, and is not produced by trying harder. Paul sets it against the works of the flesh in 5:19-21."
+    },
+    {
+     "ref": "Ephesians 4:29-32; 5:15-21",
+     "verse": "Ephesians 5:18",
+     "show": "Be filled with the Spirit. This is also your review day.",
+     "apply": "Write down one habit you will practise to stay close to the Spirit.",
+     "prayer": "Lord, fill me with Your Spirit today. Help me to speak with grace and live with thankfulness. Amen.",
+     "insight": "\"Be filled\" in 5:18 is a present command, meaning keep on being filled. It is set against drunkenness and results in singing, thankfulness and submitting to one another (5:19-21)."
+    }
+   ]
+  },
+  {
+   "id": "daily",
+   "n": 8,
+   "title": "Knowing God daily",
+   "question": "Which habit do I find hardest, and what is one small change that would help?",
+   "intro": "This stage teaches the habits that keep a person close to God: prayer, Scripture and fasting. It is also where the Monday fast is explained.",
+   "memory": [
+    "Psalm 119:11"
+   ],
+   "bridge": "Staying close to God is easy on a good day. Stage 9 looks at what to do when life hurts.",
+   "days": [
+    {
+     "ref": "Matthew 6:5-15",
+     "verse": "Matthew 6:9-13",
+     "show": "Jesus teaches how to pray, simply and honestly.",
+     "apply": "Pray the Lord's Prayer slowly, one line at a time.",
+     "prayer": "Our Father in heaven, hallowed be Your name. Teach me to pray. Amen.",
+     "insight": "Jesus warns against praying to be seen by others. The prayer moves from God (His name, kingdom and will) to us (bread, forgiveness and protection). It begins with \"Our\", which makes it a prayer for a family."
+    },
+    {
+     "ref": "Luke 11:1-13",
+     "verse": "Luke 11:9",
+     "show": "Keep asking, seeking and knocking, because the Father gives good gifts.",
+     "apply": "Ask for one specific thing, and keep asking.",
+     "prayer": "Father, I ask, I seek, I knock. Thank You that You give good gifts to Your children. Amen.",
+     "insight": "The disciples ask \"Lord, teach us to pray\". The story of the friend at midnight (11:5-8) teaches boldness in asking. The Father gives the Holy Spirit to those who ask (11:13)."
+    },
+    {
+     "ref": "Psalm 119:1-16",
+     "verse": "Psalm 119:11",
+     "show": "God's word guides and keeps us clean.",
+     "apply": "Copy out and memorise one verse from this passage.",
+     "prayer": "Lord, I have hidden Your word in my heart. Keep me from sinning against You. Amen.",
+     "insight": "Psalm 119 is the longest chapter in the Bible, an acrostic with 22 sections of eight verses each, one for each letter of the Hebrew alphabet. Almost every verse mentions God's word in some way."
+    },
+    {
+     "ref": "Joshua 1:8; 2 Timothy 3:14-17",
+     "verse": "2 Timothy 3:16-17",
+     "show": "Scripture is God-breathed and equips us for every good work.",
+     "apply": "Choose one time each day to read.",
+     "prayer": "Lord, thank You for Your word. Help me to read it faithfully and obey it. Amen.",
+     "insight": "\"God-breathed\" means that Scripture comes from God Himself. Timothy had known the Scriptures from childhood (3:15). The aim is to be \"equipped for every good work\"."
+    },
+    {
+     "ref": "Psalm 1",
+     "verse": "Psalm 1:2",
+     "show": "A person rooted in God's word is like a tree by water.",
+     "apply": "Decide where in your day you will put your reading.",
+     "prayer": "Lord, plant me by streams of water. Let Your word be my delight. Amen.",
+     "insight": "Psalm 1 opens the whole book of Psalms. The person who delights in God's law is like a tree planted by streams, in contrast to chaff that the wind blows away. \"Meditate\" in Hebrew means to murmur or mutter, as when repeating words quietly."
+    },
+    {
+     "ref": "Isaiah 58:1-12",
+     "verse": "Isaiah 58:6",
+     "show": "True fasting is about justice, mercy and seeking God, not display.",
+     "apply": "Fast from one meal, or from something else, and give the time to prayer.",
+     "prayer": "Lord, teach me to fast in a way that honours You and helps others. Amen.",
+     "insight": "The people fast but still oppress their workers. God says that the fast He wants is freeing the oppressed and sharing food, and then promises light, healing and guidance (58:8-11)."
+    },
+    {
+     "ref": "Matthew 6:16-18; Joel 2:12-17",
+     "verse": "Joel 2:12-13",
+     "show": "Fast quietly and return to God with all your heart.",
+     "apply": "Plan how you will fast on Monday.",
+     "prayer": "Lord, I return to You with all my heart. Help me to fast in secret, and let You alone be seen. Amen.",
+     "insight": "Jesus says \"when you fast\", assuming His followers will. In Joel the call is to return to God with fasting, weeping and mourning, but to \"rend your heart and not your garments\" (2:13). Fasting is a way of turning toward God."
+    },
+    {
+     "ref": "Psalm 63",
+     "verse": "Psalm 63:1",
+     "show": "Seeking God is a thirst that only He satisfies. This is also your review day.",
+     "apply": "Write down the one habit you will keep after day 90.",
+     "prayer": "God, You are my God, and I seek You. My soul thirsts for You. Amen.",
+     "insight": "The heading says David wrote this in the wilderness of Judah. Thirst is the picture: his soul thirsts for God like dry land that needs water."
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "n": 9,
+   "title": "Walking with God in hard times",
+   "question": "What do I tend to do when I am hurting, and what would it look like to bring that to God first?",
+   "intro": "The Bible does not promise an easy life, and this stage says so honestly. It shows people who suffered, cried out to God and found Him there.",
+   "memory": [
+    "Isaiah 43:2"
+   ],
+   "bridge": "When God has met a person in the hard places, they have something to give to others. Stage 10 is about living it out.",
+   "days": [
+    {
+     "ref": "Psalm 23",
+     "verse": "Psalm 23:4",
+     "show": "The Lord is with us even in the darkest valley.",
+     "apply": "Read it aloud, slowly, as a prayer.",
+     "prayer": "Lord, You are my shepherd. Even in the darkest valley I will not fear, for You are with me. Amen.",
+     "insight": "David, a former shepherd, speaks as a sheep. In verse 4 the psalm shifts from \"He\" to \"You\" in the dark valley: God is addressed directly when things get hard. \"Valley of the shadow of death\" can also be translated \"darkest valley\"."
+    },
+    {
+     "ref": "Psalm 42; 43",
+     "verse": "Psalm 42:11",
+     "show": "It is honest to bring sadness to God and to remind your soul of hope.",
+     "apply": "Tell God exactly how you feel, then say, \"I will still praise You.\"",
+     "prayer": "God, my soul is downcast, yet I put my hope in You. Amen.",
+     "insight": "Psalms 42 and 43 were probably one psalm, with the same refrain repeated three times (42:5, 42:11, 43:5). The writer talks to his own soul and tells it to hope."
+    },
+    {
+     "ref": "Job 1:13-22; 2:1-10",
+     "verse": "Job 1:21",
+     "show": "Job loses everything, and his first response is worship and trust.",
+     "apply": "Write down one thing you are holding on to tightly, and offer it to God.",
+     "prayer": "Lord, You give and You take away. Blessed be Your name. Help me to trust You with what I hold. Amen.",
+     "insight": "The book begins with a heavenly scene that Job never sees. He does not know why he suffers, and the book does not say that suffering is always a punishment. His friends get this wrong, and God says so (42:7)."
+    },
+    {
+     "ref": "2 Corinthians 4:7-18",
+     "verse": "2 Corinthians 4:16-17",
+     "show": "We are fragile, but God's power is shown in weakness.",
+     "apply": "Notice one way God has carried you through weakness.",
+     "prayer": "Lord, I am a jar of clay, but Your power is at work in me. Renew me day by day. Amen.",
+     "insight": "Paul calls our bodies \"jars of clay\" (4:7). The point is that the power belongs to God, not to us. He calls his troubles \"light and momentary\" next to eternal glory, though he lists severe suffering in 4:8-9 and 11:23-28."
+    },
+    {
+     "ref": "Romans 5:1-5; James 1:2-4",
+     "verse": "Romans 5:3-4",
+     "show": "Suffering builds perseverance, character and hope.",
+     "apply": "Ask God what He might be teaching you right now.",
+     "prayer": "Father, help me to endure. Build my character and my hope as I trust You. Amen.",
+     "insight": "Both passages say that suffering produces perseverance, though neither says that suffering is good in itself. Paul says hope does not disappoint because God's love has been poured into our hearts through the Spirit (5:5)."
+    },
+    {
+     "ref": "Hebrews 12:1-13",
+     "verse": "Hebrews 12:1-2",
+     "show": "Run the race, looking to Jesus, and trust God's discipline as a father's love.",
+     "apply": "Take one step you have been putting off.",
+     "prayer": "Jesus, I fix my eyes on You. Help me to run with perseverance the race marked out for me. Amen.",
+     "insight": "The \"great cloud of witnesses\" refers to the people of faith listed in chapter 11. The writer says God's discipline is a sign that we are His children (12:6-7), meaning loving training and not punishment."
+    },
+    {
+     "ref": "Isaiah 43:1-7",
+     "verse": "Isaiah 43:2",
+     "show": "He calls us by name, and goes with us through water and fire.",
+     "apply": "Say the verse aloud and put your name in it.",
+     "prayer": "Lord, You have called me by name, and I am Yours. Thank You for being with me in the water and the fire. Amen.",
+     "insight": "God says \"I have called you by name; you are Mine\". The promise is that He goes with His people through water and fire, not that they will avoid them. It was spoken to a people in exile."
+    },
+    {
+     "ref": "Revelation 21:1-7",
+     "verse": "Revelation 21:4",
+     "show": "One day He will wipe every tear away. This is also your review day.",
+     "apply": "Write a short prayer for someone who is hurting.",
+     "prayer": "Lord, thank You that one day You will wipe every tear. Comfort those who are hurting today. Amen.",
+     "insight": "\"God Himself will be with them\" (21:3) echoes the promise of Leviticus 26:12 that He would walk among His people. Tears, death, mourning, crying and pain are all named, and all removed."
+    }
+   ]
+  },
+  {
+   "id": "live",
+   "n": 10,
+   "title": "Living it out",
+   "question": "How will I keep growing after day 90, and who will I invite to walk with me?",
+   "intro": "The path ends with love, service, sharing the faith and staying rooted. The last day returns to John 15, the passage Remain is named after.",
+   "memory": [
+    "John 15:5"
+   ],
+   "bridge": "The next step is the Bible-in-a-year plan, now with a foundation in who God is and what He has done and promised.",
+   "days": [
+    {
+     "ref": "Matthew 22:34-40",
+     "verse": "Matthew 22:37-39",
+     "show": "The greatest commands are to love God and love your neighbour.",
+     "apply": "Do one kind thing for someone without being asked.",
+     "prayer": "Lord, help me to love You with all my heart and to love my neighbour as myself. Amen.",
+     "insight": "A lawyer tests Jesus. He answers with two commands, from Deuteronomy 6:5 and Leviticus 19:18, and says that all the Law and the Prophets hang on them."
+    },
+    {
+     "ref": "1 Corinthians 13",
+     "verse": "1 Corinthians 13:13",
+     "show": "Love is patient and kind, and it lasts.",
+     "apply": "Choose one person to show patience to today.",
+     "prayer": "Lord, make me patient and kind. Let love guide everything I do. Amen.",
+     "insight": "Chapter 13 sits inside Paul's teaching on spiritual gifts. Without love, even great gifts count for nothing. Verse 13 says that love is greater than faith and hope because it lasts."
+    },
+    {
+     "ref": "John 13:1-17; 13:34-35",
+     "verse": "John 13:34-35",
+     "show": "Jesus washes feet and commands us to love one another.",
+     "apply": "Do one humble job for someone else.",
+     "prayer": "Jesus, You washed Your disciples' feet. Teach me to serve others with a humble heart. Amen.",
+     "insight": "Washing feet was a servant's job. Jesus, the teacher, does it on the night before He dies. The command is \"new\" because the measure is \"as I have loved you\"."
+    },
+    {
+     "ref": "Matthew 25:31-46",
+     "verse": "Matthew 25:40",
+     "show": "Serving the least is serving Jesus.",
+     "apply": "Give your time, money or help to someone in need.",
+     "prayer": "Lord, open my eyes to people in need. Help me to serve You by serving them. Amen.",
+     "insight": "The King says that what is done for \"the least of these\" is done for Him. The sheep are surprised by this, which shows that their service was not done for reward."
+    },
+    {
+     "ref": "Matthew 28:16-20",
+     "verse": "Matthew 28:19-20",
+     "show": "The Great Commission: make disciples.",
+     "apply": "Tell one person what God has done for you.",
+     "prayer": "Lord Jesus, You have all authority. Help me to make disciples, and thank You that You are with me always. Amen.",
+     "insight": "These are Jesus' last words in Matthew. The command is to \"make disciples\", with going, baptising and teaching as the means. It begins with \"all authority\" and ends with \"I am with you always\"."
+    },
+    {
+     "ref": "Colossians 3:1-17",
+     "verse": "Colossians 3:17",
+     "show": "Live as God's chosen people, and do everything in Jesus' name.",
+     "apply": "Pick one habit to put off and one to put on.",
+     "prayer": "Lord Jesus, help me to put off the old and put on compassion, kindness, humility and love. Amen.",
+     "insight": "Paul uses clothing as a picture: take off the old self and put on compassion, kindness, humility, gentleness and patience. Love, he says, binds them all together in unity (3:14)."
+    },
+    {
+     "ref": "John 15:1-17",
+     "verse": "John 15:4",
+     "show": "Remain in Jesus, and you will bear fruit. This is also your review of the whole path.",
+     "apply": "Write your own \"How I will remain\" commitment.",
+     "prayer": "Jesus, I want to remain in You, as You remain in me. Make my life bear fruit that lasts. Amen.",
+     "insight": "\"Remain\" (menō in Greek) is the key word, used about ten times in the first ten verses. Branches do not strain to produce fruit. They stay connected to the vine. The Father is the gardener who prunes (15:2)."
+    }
+   ]
+  }
+ ]
+}

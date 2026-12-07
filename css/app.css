@@ -59,3 +59,6 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 .pn-in-r { animation: pnInR .26s cubic-bezier(.3,.7,.2,1) }
 .pn-in-l { animation: pnInL .26s cubic-bezier(.3,.7,.2,1) }
 @media (prefers-reduced-motion: reduce) { .pn-in-r, .pn-in-l { animation: none } }
+.rarrow{display:inline-grid;place-items:center}#rrow::-webkit-scrollbar{display:none}
+#prow::-webkit-scrollbar{display:none}
+#relrow::-webkit-scrollbar{display:none}
