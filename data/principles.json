@@ -1,0 +1,333 @@
+{
+ "version": 1,
+ "group": "Plan",
+ "path": {
+  "id": "principles",
+  "title": "Thirty days",
+  "blurb": "Thirty days that turn the Bible's main principles into daily practice.",
+  "heading": "Biblical principles and how to live them",
+  "listTitle": "The six stages",
+  "aria": "Six stages, scroll sideways",
+  "done": "You have finished all six stages."
+ },
+ "plans": [
+  {
+   "id": "pfound",
+   "title": "Put God First",
+   "question": "What changes when God, not my plans, is the foundation of my life?",
+   "intro": "Every principle in the Bible rests on one: God comes first. Before you ask how to work, spend, forgive or decide, you ask who is in charge. These five days build that foundation.",
+   "memory": [
+    "Matthew 6:33"
+   ],
+   "bridge": "With God in first place, the next question is what kind of person you become. Stage 2 is about character.",
+   "days": [
+    {
+     "ref": "Matthew 6:25-34",
+     "verse": "Matthew 6:33",
+     "show": "Jesus says the order matters: seek God's kingdom and righteousness first, and the things you worry about are taken care of by your Father.",
+     "apply": "Before you look at your phone tomorrow, give God the first five minutes. Notice what tries to come first.",
+     "prayer": "Father, I give You first place today. Put my day in order, and help me trust You with what I cannot control. Amen.",
+     "insight": "In the Sermon on the Mount, \"seek first\" is a present command, something you keep doing. It does not mean worldly needs do not matter. Jesus mentions food and clothing directly. It means they are not allowed to rule you."
+    },
+    {
+     "ref": "Matthew 7:24-29",
+     "verse": "Matthew 7:24",
+     "show": "Two builders hear the same words. One acts on them and stands through the storm. The other only listens and falls.",
+     "apply": "Choose one thing you have heard from Scripture and have not done. Write it down and do it today.",
+     "prayer": "Lord, let me be a builder who obeys, not only a listener. Show me one step to take today. Amen.",
+     "insight": "Both houses faced the same storm. The difference was the foundation, not the weather. Jesus ends the sermon by showing that hearing and doing belong together."
+    },
+    {
+     "ref": "Proverbs 9:1-12",
+     "verse": "Proverbs 9:10",
+     "show": "The fear of the Lord, which means reverent trust, is where wisdom begins. Without it, knowledge goes wrong.",
+     "apply": "Ask yourself where you have been trusting your own cleverness. Hand one decision to God in prayer.",
+     "prayer": "God, teach me to honour You and trust You. Begin wisdom in me today. Amen.",
+     "insight": "In Proverbs, \"fear\" is not terror. It is the awe of knowing who God is, which leads to humility and obedience. The book repeats this idea at the start (1:7) and the end of its first section."
+    },
+    {
+     "ref": "Hebrews 11:1-6",
+     "verse": "Hebrews 11:6",
+     "show": "Faith is confidence in what God has promised, even before you see it. Without faith it is impossible to please Him.",
+     "apply": "Name one situation where you are waiting to see before you believe. Tell God you will trust Him in it.",
+     "prayer": "Lord, increase my faith. Help me to take You at Your word, even when I cannot see the end. Amen.",
+     "insight": "The writer lists people who acted on what God said: Abel, Enoch, Noah. Faith in this chapter is not a feeling. It is acting on God's word."
+    },
+    {
+     "ref": "James 4:6-10",
+     "verse": "James 4:10",
+     "show": "God opposes the proud and gives grace to the humble. Drawing near to Him starts with humility.",
+     "apply": "Admit one thing to God and to someone you trust where you have been wrong, and ask for help.",
+     "prayer": "Father, I humble myself before You. Give me grace to turn from pride and draw near to You. Amen.",
+     "insight": "James quotes Proverbs 3:34. Humility is not thinking little of yourself. It is seeing yourself accurately before God and depending on His grace."
+    }
+   ],
+   "n": 1
+  },
+  {
+   "id": "pchar",
+   "title": "Build Character",
+   "question": "Who am I when no one is watching, and who does God want me to become?",
+   "intro": "Principles are only useful if they shape the person who lives them. These five days are about honesty, diligence, self-control, humility and contentment, the quiet strengths that hold a life together.",
+   "memory": [
+    "Proverbs 11:3"
+   ],
+   "bridge": "Character shows most clearly in how we treat other people. Stage 3 is about relationships and words.",
+   "days": [
+    {
+     "ref": "Proverbs 11:1-6",
+     "verse": "Proverbs 11:3",
+     "show": "The integrity of the upright guides them, but the crooked are destroyed by their own dishonesty.",
+     "apply": "Today, tell the truth even when a small lie would be easier. Notice how it feels.",
+     "prayer": "Lord, make me honest in word and deed. Guard me from shortcuts that damage my integrity. Amen.",
+     "insight": "Integrity means being whole, the same in private as in public. Proverbs treats honest scales and honest words as part of walking with God, not as business tips only."
+    },
+    {
+     "ref": "Proverbs 6:6-11",
+     "verse": "Proverbs 6:6",
+     "show": "The ant has no ruler, yet works steadily. Laziness leads quietly to lack.",
+     "apply": "Pick the task you have been delaying and do the first part of it before noon.",
+     "prayer": "Father, make me diligent. Help me to start what I have been avoiding and finish it well. Amen.",
+     "insight": "The proverb is not about overwork. It is about steady, self-directed effort. Elsewhere Proverbs says that diligent hands bring wealth and lazy ones bring poverty (10:4)."
+    },
+    {
+     "ref": "Proverbs 25:16-28",
+     "verse": "Proverbs 25:28",
+     "show": "A person without self-control is like a city with broken walls, open to every attack.",
+     "apply": "Choose one area where you give in too easily, such as time online, food or anger. Put one barrier in place today.",
+     "prayer": "Holy Spirit, grow self-control in me. Show me the walls that need repair and help me rebuild them. Amen.",
+     "insight": "In the ancient world a city without walls had no defence. Self-control protects what matters. Galatians 5 lists it as fruit of the Spirit, which means it grows with His help, not only with willpower."
+    },
+    {
+     "ref": "Philippians 2:1-11",
+     "verse": "Philippians 2:3",
+     "show": "Do nothing out of selfish ambition. In humility value others above yourselves, as Christ did.",
+     "apply": "Look for one chance today to put someone else's need or credit before your own.",
+     "prayer": "Jesus, make my attitude like Yours. Teach me to serve and to value others. Amen.",
+     "insight": "Paul grounds humility in Jesus, who had every right to hold on to His position and chose to serve and die. Humility is following His example."
+    },
+    {
+     "ref": "Philippians 4:10-13",
+     "verse": "Philippians 4:12",
+     "show": "Paul learned to be content in any situation, whether having plenty or going without.",
+     "apply": "Write down three things you already have. Thank God for them before you ask for anything.",
+     "prayer": "Lord, teach me contentment. Free me from comparing and wanting more than You have given. Amen.",
+     "insight": "Paul says contentment was learned, not natural. He wrote this from prison. The strength to do all things in verse 13 is about enduring any condition, not achieving any goal."
+    }
+   ],
+   "n": 2
+  },
+  {
+   "id": "prel",
+   "title": "Love People Well",
+   "question": "How do I treat people the way God has treated me?",
+   "intro": "Most of daily life is spent with other people: family, colleagues, friends, strangers. The Bible has clear principles for them: forgive, love, speak carefully, make peace and choose friends well.",
+   "memory": [
+    "Ephesians 4:32"
+   ],
+   "bridge": "You will use these principles at work and with money every day. Stage 4 turns to work, money and time.",
+   "days": [
+    {
+     "ref": "Ephesians 4:25-32",
+     "verse": "Ephesians 4:32",
+     "show": "Be kind and compassionate, forgiving one another, just as in Christ God forgave you.",
+     "apply": "Think of one person you have not forgiven. Tell God you choose to forgive, and take one small step, like praying for them.",
+     "prayer": "Father, You forgave me much. Help me to forgive as You have, and release the person who hurt me. Amen.",
+     "insight": "Paul gives the reason for forgiveness: you were forgiven first. He does not ask you to pretend the hurt was small. Forgiveness releases the debt, though trust may take time to rebuild."
+    },
+    {
+     "ref": "1 Corinthians 13:1-13",
+     "verse": "1 Corinthians 13:4",
+     "show": "Love is patient and kind. Without it, even great gifts and sacrifices count for nothing.",
+     "apply": "Read the description of love and choose one line, such as patience or not keeping records, to practise today.",
+     "prayer": "God, You are love. Let Your love show in how I treat people today. Amen.",
+     "insight": "This chapter sits in the middle of a letter about spiritual gifts. Paul says gifts without love are noise. Love is described by what it does, not by how it feels."
+    },
+    {
+     "ref": "James 3:1-12",
+     "verse": "James 3:9",
+     "show": "The tongue is small but steers a life. The same mouth can bless God and curse people.",
+     "apply": "Before you reply to something that irritates you today, pause for three breaths and ask whether it is true, kind and needed.",
+     "prayer": "Lord, set a guard over my mouth. Let my words build up and not tear down. Amen.",
+     "insight": "James uses a bit, a rudder and a spark to show how small things control large ones. Proverbs 15:1 gives a practical principle: a gentle answer turns away wrath."
+    },
+    {
+     "ref": "Romans 12:14-21",
+     "verse": "Romans 12:18",
+     "show": "As far as it depends on you, live at peace with everyone. Do not repay evil with evil.",
+     "apply": "Is there a tense relationship? Do one thing today that makes peace more likely, such as a kind message or an apology.",
+     "prayer": "Prince of Peace, make me a peacemaker. Show me what is mine to do and give me the courage to do it. Amen.",
+     "insight": "Notice the phrase \"as far as it depends on you.\" Paul is realistic: you cannot control the other person, but you can control your part. Verse 21 sums it up: overcome evil with good."
+    },
+    {
+     "ref": "Proverbs 13:20; 27:17; Ecclesiastes 4:9-12",
+     "verse": "Proverbs 27:17",
+     "show": "Whoever walks with the wise grows wise. As iron sharpens iron, friends sharpen each other.",
+     "apply": "Think about who is shaping you most. Reach out to someone who helps you grow, and thank them.",
+     "prayer": "Lord, give me wise friends, and make me a friend who helps others grow. Amen.",
+     "insight": "The Bible does not treat friendship as an extra. It treats it as a main influence on character. Two together can lift each other up, as Ecclesiastes says."
+    }
+   ],
+   "n": 3
+  },
+  {
+   "id": "pwork",
+   "title": "Work, Money and Time",
+   "question": "How do I manage what God has placed in my hands?",
+   "intro": "Work, money and time are the places where beliefs show up in a bank statement and a calendar. The Bible has practical principles for all three: work for God, manage what you have, give freely, plan wisely and rest.",
+   "memory": [
+    "Colossians 3:23"
+   ],
+   "bridge": "Managing resources well depends on making wise decisions. Stage 5 is about wisdom and decisions.",
+   "days": [
+    {
+     "ref": "Colossians 3:17-25",
+     "verse": "Colossians 3:23",
+     "show": "Whatever you do, work at it with all your heart, as working for the Lord and not for people.",
+     "apply": "Do one task today with extra care that nobody will check, and offer it to God.",
+     "prayer": "Lord, let my work be an offering to You. Make me faithful and excellent in what I do. Amen.",
+     "insight": "Paul wrote this to people in a hard work situation. He tells them their real employer is Christ. This turns ordinary work into worship without needing a ministry title."
+    },
+    {
+     "ref": "Matthew 25:14-30",
+     "verse": "Matthew 25:21",
+     "show": "The servants were given different amounts. The master praised those who used what they had and rebuked the one who buried it.",
+     "apply": "List what God has given you: skills, money, time, relationships. Choose one to invest in this week.",
+     "prayer": "Master, everything I have is Yours. Help me to use it well and not bury it out of fear. Amen.",
+     "insight": "The point is faithfulness with what you have, not comparison. The two servants who were faithful received the same praise despite different amounts."
+    },
+    {
+     "ref": "2 Corinthians 9:6-11",
+     "verse": "2 Corinthians 9:7",
+     "show": "God loves a cheerful giver. Giving is sowing, and God supplies both the seed and the harvest.",
+     "apply": "Decide a specific amount or act of giving. Do it cheerfully, without pressure.",
+     "prayer": "Father, You gave Your Son. Make me generous and free from fear about money. Amen.",
+     "insight": "Paul says to give what you have decided in your heart, not reluctantly or under pressure. Proverbs 11:25 says that those who refresh others will themselves be refreshed."
+    },
+    {
+     "ref": "Proverbs 21:5; 22:7; Luke 14:28-30",
+     "verse": "Proverbs 21:5",
+     "show": "The plans of the diligent lead to profit. Counting the cost before you build avoids shame, and debt makes the borrower a servant.",
+     "apply": "Write a simple budget for the month, even on paper. Plan before you spend.",
+     "prayer": "Lord, give me wisdom with money. Help me plan, avoid foolish debt and spend in a way that honours You. Amen.",
+     "insight": "Jesus used a builder who ran out of money as an example. Planning is not a lack of faith. The Bible repeatedly links wisdom with preparation."
+    },
+    {
+     "ref": "Exodus 20:8-11; Mark 2:23-28",
+     "verse": "Mark 2:27",
+     "show": "The Sabbath was made for people. God built rest into creation and into His law.",
+     "apply": "Take real rest this week, without guilt: a walk, a meal, a nap. Thank God for it.",
+     "prayer": "Lord of the Sabbath, teach me to rest in You. Free me from believing everything depends on me. Amen.",
+     "insight": "Jesus did not abolish rest. He restored its purpose: it was a gift. Rest is an act of trust that God keeps the world running while you sleep."
+    }
+   ],
+   "n": 4
+  },
+  {
+   "id": "pwise",
+   "title": "Choose with Wisdom",
+   "question": "How do I make good decisions, and how do I wait well while they unfold?",
+   "intro": "Life is a series of decisions, many of them without clear answers. The Bible gives a pattern: ask God, listen to counsel, remember that choices have consequences, wait for the right time and test what you hear.",
+   "memory": [
+    "James 1:5"
+   ],
+   "bridge": "Wise choices still meet hard days. The last stage is about standing firm and making a difference.",
+   "days": [
+    {
+     "ref": "James 1:2-8",
+     "verse": "James 1:5",
+     "show": "If you lack wisdom, ask God, who gives generously without finding fault. Ask in faith.",
+     "apply": "Name one decision you face. Pray for wisdom about it, and write down what you sense over the next few days.",
+     "prayer": "Father, I need wisdom. Give it generously, and help me to trust and follow it. Amen.",
+     "insight": "James promises that God will give wisdom to anyone who asks. The condition is not perfection but a settled trust that He is good and will answer."
+    },
+    {
+     "ref": "Proverbs 15:22; 11:14; 12:15",
+     "verse": "Proverbs 15:22",
+     "show": "Plans fail for lack of counsel, but with many advisers they succeed. The wise listen to advice.",
+     "apply": "Before your next significant decision, ask two people you respect, and listen without defending yourself.",
+     "prayer": "Lord, make me teachable. Give me wise counsellors and the humility to listen. Amen.",
+     "insight": "Proverbs repeats this principle because pride resists it. A wise person asks and listens, then still has to decide and take responsibility."
+    },
+    {
+     "ref": "Galatians 6:7-10",
+     "verse": "Galatians 6:7",
+     "show": "You reap what you sow. Do not grow weary of doing good, for in due time you will reap.",
+     "apply": "Choose one small habit you want to see fruit from, and do it daily this week. Keep going when it feels unnoticed.",
+     "prayer": "God, help me sow well and patiently. Keep me from growing weary in doing good. Amen.",
+     "insight": "The principle works both ways: the choices you make now shape later outcomes. Paul pairs it with encouragement. The harvest comes \"in due time.\""
+    },
+    {
+     "ref": "Ecclesiastes 3:1-11",
+     "verse": "Ecclesiastes 3:1",
+     "show": "There is a time for everything. God makes everything beautiful in its time.",
+     "apply": "Think of something you are rushing. Ask God what is the right time, and rest in that.",
+     "prayer": "Lord of time, teach me to recognise Your timing and to wait without panic. Amen.",
+     "insight": "The writer does not say every season is easy. He says each has its place in God's order. Wisdom includes knowing which season you are in."
+    },
+    {
+     "ref": "1 Thessalonians 5:16-22; Proverbs 14:15",
+     "verse": "1 Thessalonians 5:21",
+     "show": "Test everything and hold on to what is good. The simple believe anything, but the prudent give thought to their steps.",
+     "apply": "Before you accept a claim, a sermon quote or a social media trend, ask what Scripture says about it.",
+     "prayer": "Holy Spirit, give me discernment. Help me test everything by Your Word and hold to what is good. Amen.",
+     "insight": "Discernment is not suspicion. It is checking what you hear against what God has said. The Bereans in Acts 17:11 are praised for examining the Scriptures daily."
+    }
+   ],
+   "n": 5
+  },
+  {
+   "id": "pres",
+   "title": "Stand Firm and Shine",
+   "question": "How do I stay steady when life is hard, and make a difference where I am?",
+   "intro": "Principles are tested in difficulty and proved in how you live in front of others. These last five days are about trials, using your gifts, being a light, giving thanks and finishing well.",
+   "memory": [
+    "Matthew 5:16"
+   ],
+   "bridge": "You have finished the thirty days. Return to any day, and keep applying one principle at a time.",
+   "days": [
+    {
+     "ref": "James 1:2-4; Romans 5:1-5",
+     "verse": "Romans 5:3",
+     "show": "Trials test and strengthen faith. Suffering produces perseverance, perseverance character and character hope.",
+     "apply": "Think about a current difficulty. Ask God, \"What are You building in me through this?\"",
+     "prayer": "Father, I do not enjoy the hard season, but I trust You are working in it. Give me endurance and hope. Amen.",
+     "insight": "Neither passage says trials are good in themselves. They say God uses them. The hope that results does not disappoint, because God's love has been poured into our hearts."
+    },
+    {
+     "ref": "1 Peter 4:7-11",
+     "verse": "1 Peter 4:10",
+     "show": "Each of you has received a gift. Use it to serve others, as a faithful steward of God's grace.",
+     "apply": "Identify one gift or skill you have. Use it to help someone this week.",
+     "prayer": "Lord, thank You for the gifts You have given me. Show me how to use them for others. Amen.",
+     "insight": "Peter assumes every believer has something to offer. He ties the gift to service, not status. Even \"speaking\" and \"serving\" are named as ordinary gifts."
+    },
+    {
+     "ref": "Matthew 5:13-16",
+     "verse": "Matthew 5:16",
+     "show": "You are the salt of the earth and the light of the world. Let your light shine so people see your good deeds and glorify your Father.",
+     "apply": "Do one good thing today quietly and let the focus fall on God, not you.",
+     "prayer": "Father, let my life point people to You. Help my actions show Your goodness. Amen.",
+     "insight": "Jesus does not say, \"try to be\" salt and light. He says you are. The question is whether it is hidden. The goal is that people praise the Father, not you."
+    },
+    {
+     "ref": "1 Thessalonians 5:16-18; Psalm 100",
+     "verse": "1 Thessalonians 5:18",
+     "show": "Give thanks in all circumstances. Thanksgiving is the entrance to God's presence.",
+     "apply": "Write down five things you are thankful for today, including one that is difficult. Pray them out loud.",
+     "prayer": "Lord, I thank You. Open my eyes to see what You have already done. Amen.",
+     "insight": "Paul does not say to give thanks for everything but in everything. Gratitude changes where you look. It is also one of God's clearest instructions about what He wants."
+    },
+    {
+     "ref": "Hebrews 12:1-3; 2 Timothy 4:6-8",
+     "verse": "Hebrews 12:1",
+     "show": "Throw off what hinders, run with perseverance and fix your eyes on Jesus. Paul could say at the end, \"I have kept the faith.\"",
+     "apply": "Choose one principle from these thirty days to carry forward. Write it where you will see it every day.",
+     "prayer": "Jesus, author and finisher of my faith, help me to run my race and finish well. Amen.",
+     "insight": "The race is long and Jesus is both the example and the goal. Finishing well is a result of many small days of faithfulness, which is exactly what these principles train."
+    }
+   ],
+   "n": 6
+  }
+ ]
+}
