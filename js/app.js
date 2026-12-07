@@ -2062,7 +2062,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 29;
+const APPV = 30;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2719,6 +2719,7 @@ function route() {
   const showNav = isPhone() && r in NAVCUR && !(r === 'verse' && a != null && a !== '') && !html.includes('class="phone-nav"');
   app().innerHTML = html + (showNav ? phoneNav(NAVCUR[r]) + '<div aria-hidden="true" style="height: 92px"></div>' : '');
   if (!b || r !== 'day') window.scrollTo(0, 0);
+  document.querySelectorAll('#prow > a, #rrow > a, #relrow > a, .hrow > a, button[data-act="openweek"]').forEach((el) => el.classList.add('hcard'));
   if (after) after();
   fillVerses(); fillMins();
   if (S.onboarded && !$('#celebrate')) checkGoals();
@@ -2757,6 +2758,10 @@ const rArt = (id, h = 150) => { const a = R_ART[id] || R_ART.creator; return `<s
 const rHeroArt = '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" width="100%" height="150" aria-hidden="true" style="display: block"><defs><linearGradient id="g_hero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D9AE"/><stop offset="1" stop-color="#E9A25C"/></linearGradient></defs><rect width="400" height="150" fill="url(#g_hero)"/><circle cx="318" cy="40" r="22" fill="#FFF3D6"/><path d="M0 70h400v80H0z" fill="#6B4A2B"/><path d="M0 70c80-8 160-8 400 0" fill="none" stroke="#4F8A63" stroke-width="6"/><path d="M200 70V28M200 46c-16-4-28-14-30-28M200 38c14-2 26-12 30-26M200 54c-24-2-40-14-46-30M200 50c22-2 38-14 44-30" fill="none" stroke="#2F5F3E" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#3E2A16" stroke-width="4" stroke-linecap="round"><path d="M200 70v30M200 84c-20 6-34 18-44 40M200 84c20 6 34 18 44 40M200 96c-8 12-12 28-12 46M200 96c8 12 12 28 12 46M200 78c-34 2-60 8-84 22M200 78c34 2 60 8 84 22"/></g></svg>';
 /* ---------- Library: illustrated articles with scripture cards ---------- */
 let LIB = null;
+let LIBIMG = { cover: {}, sec: {} };
+const lPic = (n) => `<img src="img/lib/${String(n).padStart(2, '0')}.jpg" alt="" loading="lazy" style="display: block; width: 100%; height: 100%; object-fit: cover">`;
+const coverPic = (id, fb) => (LIBIMG.cover[id] ? lPic(LIBIMG.cover[id]) : fb);
+const secPic = (id, i, fb) => ((LIBIMG.sec[id] || [])[i] ? lPic(LIBIMG.sec[id][i]) : fb);
 const lib = () => (S.lib = S.lib || { read: {} });
 /* painterly finish shared by every illustration: soft vignette, grain and glow */
 const artFx = (u, w = 240, h = 150) => `<defs><radialGradient id="vg_${u}" cx=".5" cy=".42" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0B0A12" stop-opacity=".45"/></radialGradient><filter id="gn_${u}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .55 0"/></filter></defs><rect width="${w}" height="${h}" fill="url(#vg_${u})"/><rect width="${w}" height="${h}" filter="url(#gn_${u})" opacity=".11"/>`;
@@ -2800,7 +2805,7 @@ function viewLibrary() {
   const nRead = LIB.articles.filter((x) => rd[x.id]).length, shelf = 'width: 22px; height: 22px';
   const bookIco = `<svg ${shelf.replace('width: 22px; height: 22px', 'width="26" height="26"')} viewBox="0 0 24 24" fill="none" stroke="#B85C0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 6l4 1-3 13-4-1z"/></svg>`;
   const tile = (a) => `<a href="#lib/${a.id}" style="flex: 0 0 116px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #1F1D1A; min-width: 0">
-    <span style="position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: ${a.theme[0]}; box-shadow: 0 6px 14px rgba(31,29,26,.16)">${lScene(a.hero, a.theme, 'k' + a.id)}${rd[a.id] ? '<span aria-label="Read" style="position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: #4F8A63; color: #FFFFFF; display: grid; place-items: center; font-size: 14px; font-weight: 700">✓</span>' : ''}<span aria-hidden="true" style="position: absolute; inset: auto 0 0 0; height: 62%; background: linear-gradient(0deg, rgba(18,22,28,.88), rgba(18,22,28,0))"></span><span style="position: absolute; left: 9px; right: 9px; bottom: 9px; font-family: Outfit, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.12; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.5)">${esc(a.title)}</span></span></a>`;
+    <span style="position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: ${a.theme[0]}; box-shadow: 0 6px 14px rgba(31,29,26,.16)">${coverPic(a.id, lScene(a.hero, a.theme, 'k' + a.id))}${rd[a.id] ? '<span aria-label="Read" style="position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: #4F8A63; color: #FFFFFF; display: grid; place-items: center; font-size: 14px; font-weight: 700">✓</span>' : ''}<span aria-hidden="true" style="position: absolute; inset: auto 0 0 0; height: 62%; background: linear-gradient(0deg, rgba(18,22,28,.88), rgba(18,22,28,0))"></span><span style="position: absolute; left: 9px; right: 9px; bottom: 9px; font-family: Outfit, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.12; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.5)">${esc(a.title)}</span></span></a>`;
   const arr = (id, d, l) => `<button type="button" data-act="rscroll" data-t="${id}" data-d="${d}" aria-label="${l}" class="rarrow" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; cursor: pointer">${d < 0 ? '←' : '→'}</button>`;
   const sections = groups.map((g, gi) => {
     const items = LIB.articles.filter((x) => x.group === g), rid = 'lr' + gi;
@@ -2814,7 +2819,7 @@ function viewLibrary() {
 function viewArticle(id) {
   const a = LIB && LIB.articles.find((x) => x.id === id); if (!a) return viewLibrary();
   const read = !!lib().read[id], wide = !isPhone();
-  const img = (sc, uid, ratio) => `<div style="border-radius: 18px; overflow: hidden; aspect-ratio: ${ratio}; width: 100%">${lScene(sc, a.theme, uid)}</div>`;
+  const img = (sc, uid, ratio) => `<div style="border-radius: 18px; overflow: hidden; aspect-ratio: ${ratio}; width: 100%">${secPic(a.id, +uid.slice(a.id.length), lScene(sc, a.theme, uid))}</div>`;
   const body = a.sections.map((s, i) => {
     const text = `<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; line-height: 1.25"><span style="color: #B85C0E">${i + 1}.</span> ${esc(s.h)}</h2>${s.p.map((x) => `<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #2A2622">${esc(x)}</p>`).join('')}</div>`;
     const side = s.pos === 'left' || s.pos === 'right';
@@ -2827,7 +2832,7 @@ function viewArticle(id) {
   }).join('');
   const practise = `<section style="${card(12, 20, 18)}"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">How to practise this</h2><ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.6">${a.practise.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><details><summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: #8A440A">A seven-day practice</summary><ol style="margin: 6px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55">${a.practise.week.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details></section>`;
   return page(rTop('#library', 'Library') + `<article style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding-bottom: 56px">
-    <header style="position: relative; overflow: hidden; background: ${a.theme[0]}; color: #F7F5F2; min-height: ${wide ? 300 : 260}px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: ${wide ? '0 0 26px 26px' : '0 0 22px 22px'}"><div style="position: absolute; inset: 0">${lScene(a.hero, a.theme, 'h' + a.id)}</div><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.4) 60%, rgba(18,22,28,0) 100%)"></span><div style="position: relative; padding: 24px clamp(16px, 3vw, 28px) 26px; display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#F0C27A')}">${esc(a.group)} · ${a.mins} min read</span><h1 style="margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 600; line-height: 1.1">${esc(a.title)}</h1><p style="margin: 0; font-size: 17px; color: #E6E2DC">${esc(a.sub)}</p><span data-lc="${a.id}" ${libCounts[a.id] > 0 ? '' : 'hidden'} style="font-size: 13px; color: #F0C27A; font-weight: 600">${libCounts[a.id] > 0 ? readTxt(libCounts[a.id]) : ''}</span></div></header>
+    <header style="position: relative; overflow: hidden; background: ${a.theme[0]}; color: #F7F5F2; min-height: ${wide ? 300 : 260}px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: ${wide ? '0 0 26px 26px' : '0 0 22px 22px'}"><div style="position: absolute; inset: 0">${coverPic(a.id, lScene(a.hero, a.theme, 'h' + a.id))}</div><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.4) 60%, rgba(18,22,28,0) 100%)"></span><div style="position: relative; padding: 24px clamp(16px, 3vw, 28px) 26px; display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#F0C27A')}">${esc(a.group)} · ${a.mins} min read</span><h1 style="margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 600; line-height: 1.1">${esc(a.title)}</h1><p style="margin: 0; font-size: 17px; color: #E6E2DC">${esc(a.sub)}</p><span data-lc="${a.id}" ${libCounts[a.id] > 0 ? '' : 'hidden'} style="font-size: 13px; color: #F0C27A; font-weight: 600">${libCounts[a.id] > 0 ? readTxt(libCounts[a.id]) : ''}</span></div></header>
     <div style="padding: 0 clamp(16px, 3vw, 28px); display: flex; flex-direction: column; gap: 22px">
     <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #2A2622">${esc(a.intro)}</p>${body}
     <section style="${card(8, 20, 18)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Remember this</span><p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">${esc(a.remember)}</p></section>
@@ -3286,7 +3291,7 @@ function splash() {
   net.booting = true;
   const planP = fetch('data/plan.json').then((r) => r.json()).then((p) => { PLAN = p; return p; });
   net.planReady = planP;
-  fetch('data/library.json').then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
+  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) LIBIMG = im; return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
   await Promise.all([planP, splash()]);
