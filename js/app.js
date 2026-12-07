@@ -57,7 +57,8 @@ const blank = () => ({
   onboarded: false,
   profile: { name: '', startDate: iso(today()), warmup: true, translation: 'BSB', outside: 'NIV', outsideSite: 'gw', textSize: 18, theme: 'light', together: true },
   fasting: { day: 1, often: 'weekly', start: '06:00', end: '17:00', type: 'Water only' },
-  reminders: { morning: '04:45', midday: '11:45', evening: '21:00', fastEve: true },
+  reminders: { morning: '04:45', midday: '11:45', evening: '21:00', fastEve: true, goal: 20, alarms: [] },
+  god: { days: {} },
   backupEvery: 'Every Sunday', goal: '', days: {}, prayers: [], fasts: {}, fastNotes: {}, learned: {}, lastBackup: null, celebrated: {}, welcomed: '', goals: [], reviews: {}, tracks: { days: {}, started: {} }, lib: { read: {} }
 });
 let S;
@@ -381,7 +382,7 @@ ${sideNav('home')}
         </div>
       </section>
 
-      ${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit">
+      ${godCard()}${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit">
         <span style="${eyebrow('#8A440A')}">Next fast · ${fmt(nf, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <h3 style="font-size: 18px; font-weight: 600">${esc(nfWeek.fast.focus)}</h3>
         <span style="color: #4A453F; font-size: 14px">Suggested ${fmtTime(S.fasting.start)} – ${fmtTime(S.fasting.end)}. Adjust to your work and health.</span>
@@ -487,7 +488,7 @@ function viewHomePhone() {
       <a href="#verse/${wi}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
     </section>
 
-    ${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit">
+    ${godCard()}${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit">
       <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8A440A; font-weight: 600">Next fast · ${fmt(nf, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
       <span style="font-family: Outfit, sans-serif; font-size: 17px; font-weight: 600">${esc(nfWeek.fast.focus)}</span>
       <span style="font-size: 13px; color: #4A453F">${kept} ${kept === 1 ? 'fast' : 'fasts'} kept so far</span>
@@ -576,6 +577,7 @@ function viewFast() {
   </div>
 </header>
 <main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 100%">${godCard()}</div>
   <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
     <section style="background: #3B2A1E; color: #F7F5F2; border-radius: 20px; padding: 32px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
       <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
@@ -1246,7 +1248,7 @@ function viewSettings() {
     </div>
   </section>
 
-  <section style="${card(16)}">
+  ${godSettings(card, lab, inp)}  <section style="${card(16)}">
     <h2 style="font-size: 20px; font-weight: 600">Reading</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
       <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px"><span id="verLabel" style="font-weight: 600">Bible in the app</span><div role="radiogroup" aria-labelledby="verLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${VERSIONS.map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.translation === k}" data-act="version" data-v="${k}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; ${p.translation === k ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 14px; cursor: pointer; font-family: inherit">${esc(l)}</button>`).join('')}</div></div>
@@ -2062,7 +2064,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 33;
+const APPV = 34;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2230,6 +2232,7 @@ function mergeState(a, b) {
   ['learned', 'fasts', 'celebrated'].forEach((k) => { out[k] = Object.assign({}, b[k] || {}, out[k] || {}); });
   ['fastNotes', 'reviews'].forEach((k) => { out[k] = out[k] || {}; Object.keys(b[k] || {}).forEach((x) => { if (JSON.stringify(b[k][x]).length > JSON.stringify(out[k][x] || '').length) out[k][x] = b[k][x]; }); });
   mergeTracks(out, b);
+  out.god = out.god || { days: {} }; Object.keys((b.god && b.god.days) || {}).forEach((k) => { out.god.days[k] = Math.max(out.god.days[k] || 0, b.god.days[k]); });
   out.lib = out.lib || { read: {} }; out.lib.read = Object.assign({}, (b.lib && b.lib.read) || {}, out.lib.read);
   const gm = new Map((out.goals || []).map((g) => [g.id, g])); (b.goals || []).forEach((g) => { if (!gm.has(g.id)) gm.set(g.id, g); }); out.goals = [...gm.values()];
   out.games = out.games || { best: {}, missed: [] }; const bg = b.games || { best: {}, missed: [] };
@@ -3063,8 +3066,9 @@ function addStarterGoal() {
 function remindersIcs() {
   const r = S.reminders, url = appUrl(), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const d0 = iso(today() < start() ? start() : today()).replace(/-/g, '');
-  const ev = (id, title, time, desc, rule) => ['BEGIN:VEVENT', 'UID:remain-' + id + '@quojonii.github.io', 'DTSTAMP:' + stamp, 'DTSTART:' + d0 + 'T' + time.replace(':', '') + '00', 'DURATION:PT15M', 'RRULE:' + rule, 'SUMMARY:' + title, 'DESCRIPTION:' + desc + '\\n' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+  const ev = (id, title, time, desc, rule, dur) => ['BEGIN:VEVENT', 'UID:remain-' + id + '@quojonii.github.io', 'DTSTAMP:' + stamp, 'DTSTART:' + d0 + 'T' + time.replace(':', '') + '00', 'DURATION:' + (dur || 'PT15M'), 'RRULE:' + rule, 'SUMMARY:' + title, 'DESCRIPTION:' + desc + '\\n' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
   const evs = [ev('morning', 'Remain · Morning reading', r.morning, 'Time for today\u2019s reading and the six questions.', 'FREQ=DAILY'), ev('midday', 'Remain · Midday check-in', r.midday, 'Recall the memory verse without looking. Have you practised today\u2019s answer to question 6?', 'FREQ=DAILY'), ev('evening', 'Remain · Evening reflection', r.evening, 'Look back on the day and pray.', 'FREQ=DAILY')];
+  (r.alarms || []).filter((a) => a.on).forEach((a) => evs.push(ev('al' + a.id, 'Remain \u00b7 ' + a.name, a.time, 'Time with God. Your goal today: ' + (r.goal || 20) + ' minutes.', a.days.length === 7 ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + a.days.map((d) => DAY_ICS[d]).join(','), 'PT' + (r.goal || 20) + 'M')));
   if (r.fastEve && S.fasting.often !== 'off') { const days = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']; evs.push(ev('fasteve', 'Remain · Fast tomorrow', r.evening, 'Tomorrow is a fasting day. Prepare your heart and your meals.', 'FREQ=WEEKLY;BYDAY=' + days[(S.fasting.day + 6) % 7])); }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Remain//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Remain', ...evs, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
@@ -3075,6 +3079,80 @@ function addToCalendar() {
     document.body.appendChild(a); a.click(); a.remove();
     toast('Open the file to add the reminders to your calendar.');
   } catch (e) { toast('Calendar files can\u2019t be saved here.'); }
+}
+/* ---------- time with God: goal, alarms, timer ---------- */
+const GOAL_OPTS = [10, 15, 20, 30, 45, 60];
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0], DAY_LET = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], DAY_NAME = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DAY_ICS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+let alarmDays = [0, 1, 2, 3, 4, 5, 6];
+const godDays = () => ((S.god = S.god || { days: {} }).days);
+const godGoal = () => (S.reminders && S.reminders.goal) || 20;
+const godStart = () => { try { return +localStorage.getItem('remain.godt') || 0; } catch (e) { return 0; } };
+const godLiveMs = () => { const s = godStart(); return s ? Math.max(0, Date.now() - s) : 0; };
+const godMinsToday = () => (godDays()[iso(today())] || 0) + Math.floor(godLiveMs() / 60000);
+function godWeek() { let tot = 0, met = 0; for (let i = 0; i < 7; i++) { const m = godDays()[iso(addDays(today(), -i))] || 0; tot += m; if (m >= godGoal()) met++; } return { tot, met }; }
+const godClock = (ms) => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
+const RING_C = 2 * Math.PI * 26;
+function godNums() {
+  const live = godLiveMs(), g = godGoal(), m = godMinsToday(), frac = Math.min(1, m / g);
+  return { live, g, m, off: RING_C * (1 - frac), txt: live ? godClock(live) : m + ' min' };
+}
+function godCard() {
+  const n = godNums(), running = n.live > 0 || !!godStart(), w = godWeek();
+  return `<section data-godcard style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+    <span style="position: relative; width: 64px; height: 64px; flex: 0 0 auto"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#F1EEE9" stroke-width="7"/><circle data-godring cx="32" cy="32" r="26" fill="none" stroke="#B85C0E" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RING_C.toFixed(1)}" stroke-dashoffset="${n.off.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><span data-godtxt style="position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #8A440A; line-height: 1">${n.txt}</span></span>
+    <span style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 160px; min-width: 0"><span style="font-weight: 600">Time with God</span><span style="font-size: 13px; color: #6B655D">Goal ${n.g} min a day${w.tot ? ' · ' + w.tot + ' min this week' : ''}${w.met ? ' · goal met ' + w.met + (w.met === 1 ? ' day' : ' days') : ''}</span><a href="#settings/timewithgod" style="font-size: 13px; color: #8A440A; font-weight: 600; text-decoration: none">Set alarms</a></span>
+    <button type="button" data-act="${running ? 'godstop' : 'godstart'}" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: ${running ? '#2B2723' : '#B85C0E'}; color: #FFFFFF; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit">${running ? 'Stop' : 'Start'}</button>
+  </section>`;
+}
+function godTick() {
+  const cards = document.querySelectorAll('[data-godcard]'); if (!cards.length) return;
+  const n = godNums();
+  cards.forEach((c) => { const t = c.querySelector('[data-godtxt]'), r = c.querySelector('[data-godring]'); if (t) t.textContent = n.txt; if (r) r.setAttribute('stroke-dashoffset', n.off.toFixed(1)); });
+}
+setInterval(godTick, 1000);
+function godStop() {
+  const s = godStart(); if (!s) return;
+  const ms = Date.now() - s; try { localStorage.removeItem('remain.godt'); } catch (e) { /* ignore */ }
+  const mins = ms >= 30000 ? Math.max(1, Math.round(ms / 60000)) : 0;
+  if (mins) { const k = iso(new Date(s)), d = godDays(); d[k] = (d[k] || 0) + mins; save(true); toast(mins + (mins === 1 ? ' minute' : ' minutes') + ' with God saved.'); } else toast('Too short to count. Try again when you are ready.');
+}
+const alDays = (days) => (days.length === 7 ? 'Every day' : DAY_ORDER.filter((d) => days.includes(d)).map((d) => DAY_NAME[d]).join(', '));
+const dayChip = (d) => `<button type="button" role="checkbox" aria-checked="${alarmDays.includes(d)}" aria-label="${DAY_NAME[d]}" data-act="aldays" data-d="${d}" style="width: 40px; height: 40px; border-radius: 50%; padding: 0; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ${alarmDays.includes(d) ? 'border: 2px solid #B85C0E; background: #FFFBF6; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #6B655D'}">${DAY_LET[d]}</button>`;
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+function godSettings(card, lab, inp) {
+  const goal = godGoal(), als = (S.reminders.alarms || []);
+  const chips = GOAL_OPTS.map((g) => `<button type="button" role="radio" aria-checked="${goal === g}" data-act="godgoal" data-v="${g}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; cursor: pointer; font-family: inherit; ${goal === g ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}">${g} min</button>`).join('');
+  const rows = als.map((a) => `<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid #F1EEE9; ${a.on ? '' : 'opacity: .6'}">
+      <span style="display: flex; flex-direction: column; flex: 1 1 160px; min-width: 0"><span style="font-weight: 600">${esc(a.name)}</span><span style="font-size: 13px; color: #6B655D">${fmtTimeLong(a.time)} · ${alDays(a.days)}</span></span>
+      <span style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" data-act="alarmtoggle" data-id="${a.id}" aria-pressed="${a.on}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; color: ${a.on ? '#2F5F3E' : '#6B655D'}">${a.on ? 'On' : 'Off'}</button>
+        ${isAndroid() ? `<button type="button" data-act="alarmclock" data-id="${a.id}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; cursor: pointer; font-family: inherit; color: #1F1D1A">Open in Clock</button>` : ''}
+        <button type="button" data-act="alarmdel" data-id="${a.id}" aria-label="Remove ${esc(a.name)}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; cursor: pointer; font-family: inherit; color: #A33B1F">Remove</button>
+      </span></div>`).join('');
+  return `<section id="timewithgod" style="${card(16)}; scroll-margin-top: 16px">
+    <h2 style="font-size: 20px; font-weight: 600">Time with God</h2>
+    <p style="margin: 0; color: #4A453F; font-size: 14px">Choose how long you want to spend with God each day, and set alarms to call you to it.</p>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span id="godGoalLabel" style="font-weight: 600">Daily goal</span><div role="radiogroup" aria-labelledby="godGoalLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${chips}</div></div>
+    <div style="display: flex; flex-direction: column"><span style="font-weight: 600; padding-bottom: 8px">Your alarms</span>${rows || '<span style="font-size: 14px; color: #6B655D; padding-bottom: 4px">No alarms yet. Add one below.</span>'}</div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: #FBFAF8; border: 1px solid #EDE8E1">
+      <span style="font-weight: 600">Add an alarm</span>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px">
+        <label for="alName" style="${lab}">Name<input id="alName" type="text" maxlength="40" placeholder="e.g. Morning with God" style="${inp}"></label>
+        <label for="alTime" style="${lab}">Time<input id="alTime" type="time" value="05:00" style="${inp}"></label>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span id="alDaysLabel" style="font-weight: 600">Repeat on</span><div role="group" aria-labelledby="alDaysLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${DAY_ORDER.map(dayChip).join('')}</div></div>
+      <button type="button" data-act="addalarm" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit">Add alarm</button>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; cursor: pointer; font-family: inherit">Add alarms to my calendar</button></div>
+    <p style="margin: 0; color: #6B655D; font-size: 13px">Alarms arrive as a notification from Remain, within about 15 minutes of the time you set. For a real alarm sound, add them to your calendar, where your phone plays its own alert. Remain cannot set the phone’s Clock alarm by itself${isAndroid() ? ', but Open in Clock fills it in for you' : ''}.</p>
+  </section>
+
+  `;
+}
+function godClockLink(a) {
+  const [h, m] = a.time.split(':').map(Number);
+  const days = a.days.length === 7 ? '' : ';' + 'S.dummy=1';
+  location.href = 'intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=' + h + ';i.android.intent.extra.alarm.MINUTES=' + m + ';S.android.intent.extra.alarm.MESSAGE=' + encodeURIComponent(a.name) + ';B.android.intent.extra.alarm.SKIP_UI=false' + days.replace(';S.dummy=1', '') + ';end';
 }
 /* ---------- events ---------- */
 function setPath(path, value) { const parts = path.split('.'); if (parts.length === 1) S[parts[0]] = value; else S[parts[0]][parts[1]] = value; save(); }
@@ -3140,6 +3218,14 @@ document.addEventListener('click', async (e) => {
   else if (act === 'image') { shareImage(n); }
   else if (act === 'fday') { S.fasting.day = +t.dataset.v; if (S.fasting.often === 'off') S.fasting.often = 'weekly'; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
   else if (act === 'foften') { S.fasting.often = t.dataset.v; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'godstart') { try { localStorage.setItem('remain.godt', String(Date.now())); } catch (e) { toast('Could not start the timer here.'); return; } rerender(); }
+  else if (act === 'godstop') { godStop(); rerender(); }
+  else if (act === 'godgoal') { S.reminders.goal = +t.dataset.v; save(true); pushReminderInfo(); rerender(); }
+  else if (act === 'aldays') { const d = +t.dataset.d; alarmDays = alarmDays.includes(d) ? alarmDays.filter((x) => x !== d) : [...alarmDays, d]; t.outerHTML = dayChip(d); }
+  else if (act === 'addalarm') { const time = ($('#alTime') || {}).value, name = (($('#alName') || {}).value || '').trim() || 'Time with God'; if (!time) { toast('Choose a time for the alarm.'); return; } if (!alarmDays.length) { toast('Choose at least one day.'); return; } (S.reminders.alarms = S.reminders.alarms || []).push({ id: Date.now().toString(36), name, time, days: [...alarmDays], on: true }); save(true); pushReminderInfo(); rerender(); toast('Alarm added.'); }
+  else if (act === 'alarmtoggle') { const a = (S.reminders.alarms || []).find((x) => x.id === t.dataset.id); if (a) { a.on = !a.on; save(true); pushReminderInfo(); rerender(); } }
+  else if (act === 'alarmdel') { S.reminders.alarms = (S.reminders.alarms || []).filter((x) => x.id !== t.dataset.id); save(true); pushReminderInfo(); rerender(); }
+  else if (act === 'alarmclock') { const a = (S.reminders.alarms || []).find((x) => x.id === t.dataset.id); if (a) godClockLink(a); }
   else if (act === 'version') { S.profile.translation = t.dataset.v; save(); rerender(); }
   else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
   else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }

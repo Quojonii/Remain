@@ -49,6 +49,12 @@ for (const doc of users.docs) {
     const [h, m] = time.split(':').map(Number), diff = L.mins - (h * 60 + m);
     if (diff >= 0 && diff < 60 && sent[key] !== L.date) { sentCount += await send(doc.ref, u.tokens, { title, body, url: app + hash, tag: key }); upd['sent.' + key] = L.date; }
   }
+  const wd = new Date(Date.parse(L.date)).getUTCDay();
+  for (const a of (u.reminders.alarms || [])) {
+    if (!a || !a.on || !a.time || !(a.days || []).includes(wd)) continue;
+    const [h, m] = a.time.split(':').map(Number), diff = L.mins - (h * 60 + m), key = 'al_' + a.id;
+    if (diff >= 0 && diff < 30 && sent[key] !== L.date) { sentCount += await send(doc.ref, u.tokens, { title: a.name || 'Time with God', body: `Time with God. Your goal today: ${u.reminders.goal || 20} minutes.`, url: app + '#home', tag: key }); upd['sent.' + key] = L.date; }
+  }
   if (Object.keys(upd).length) await doc.ref.update(upd);
 }
 
