@@ -62,3 +62,4 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 .rarrow{display:inline-grid;place-items:center}#rrow::-webkit-scrollbar{display:none}
 #prow::-webkit-scrollbar{display:none}
 #relrow::-webkit-scrollbar{display:none}
+.hrow::-webkit-scrollbar{display:none}
