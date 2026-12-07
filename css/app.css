@@ -15,7 +15,10 @@ button:disabled { cursor: default }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .rowlink { text-decoration: none; color: inherit }
 .rowlink:hover { background: #FBFAF8 }
-textarea:focus, input:focus, select:focus { outline: 2px solid #E0B88E; outline-offset: 0 }
+textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]), select { transition: border-color .15s ease, box-shadow .15s ease }
+textarea:focus, input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:focus { outline: none !important; border-color: #B85C0E !important; box-shadow: 0 0 0 4px rgba(184,92,14,.18) !important }
+select { -webkit-appearance: none; appearance: none; padding-right: 40px !important; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B655D' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 16px !important }
+select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B85C0E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important }
 
 /* toast */
 .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #24211D; color: #F7F5F2; padding: 12px 18px; border-radius: 12px; font-size: 14px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: calc(100% - 32px) }
@@ -59,7 +62,7 @@ html.dark svg.layer, html.dark .keep-colour { filter: invert(1) hue-rotate(180de
 .pn-in-r { animation: pnInR .26s cubic-bezier(.3,.7,.2,1) }
 .pn-in-l { animation: pnInL .26s cubic-bezier(.3,.7,.2,1) }
 @media (prefers-reduced-motion: reduce) { .pn-in-r, .pn-in-l { animation: none } }
-.rarrow{display:inline-grid;place-items:center}#rrow::-webkit-scrollbar{display:none}
+.rarrow{display:inline-grid;place-items:center;padding:0;line-height:0}.rarrow svg{display:block}#rrow::-webkit-scrollbar{display:none}
 #prow::-webkit-scrollbar{display:none}
 #relrow::-webkit-scrollbar{display:none}
 .hrow::-webkit-scrollbar{display:none}

@@ -1,3 +1,4 @@
+import { motifKey, motifHeroes } from './motifs.js';
 // Hero pictures: three illustrated scenes per week, in the style of the approved mockup (viewBox 900 x 340, subject on the right)
 const sky = (id, stops) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="900" height="340" fill="url(#${id})"/>`;
 const stars = (n, x0, c = '#F7F5F2') => Array.from({ length: n }, (_, i) => `<circle cx="${x0 + ((i * 97) % (900 - x0))}" cy="${12 + ((i * 53) % 170)}" r="${i % 5 === 0 ? 1.8 : 1.1}" fill="${c}" opacity="${i % 3 === 0 ? .9 : .55}"/>`).join('');
@@ -82,5 +83,5 @@ const generated = {};
 export function heroFor(weekId, week) {
   if (HEROES[weekId]) return HEROES[weekId];
   if (!week) return NOAH;
-  return generated[weekId] || (generated[weekId] = genericHeroes(week));
+  return generated[weekId] || (generated[weekId] = (() => { const k = motifKey(week); return k ? motifHeroes(week, k) : genericHeroes(week); })());
 }
