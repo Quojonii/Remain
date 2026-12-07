@@ -1249,7 +1249,7 @@ function viewSettings() {
   <section style="${card(16)}">
     <h2 style="font-size: 20px; font-weight: 600">Reading</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
-      <label for="sVersion" style="${lab}">Bible in the app<select id="sVersion" data-set="profile.translation" style="${inp}; background: #FFFFFF">${VERSIONS.map(([k, l]) => `<option value="${k}" ${p.translation === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px"><span id="verLabel" style="font-weight: 600">Bible in the app</span><div role="radiogroup" aria-labelledby="verLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${VERSIONS.map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.translation === k}" data-act="version" data-v="${k}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; ${p.translation === k ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 14px; cursor: pointer; font-family: inherit">${esc(l)}</button>`).join('')}</div></div>
       <label for="sOutside" style="${lab}">Version to open outside<select id="sOutside" data-act="outsidepick" style="${inp}; background: #FFFFFF">${outsideOpts.map(([k, l]) => `<option value="${k}" ${outsideVal === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label for="sSize" style="${lab}">Text size<input id="sSize" type="range" min="14" max="24" value="${p.textSize}" data-act="textsize" style="min-height: 44px; accent-color: #B85C0E"></label>
     </div>
@@ -2062,7 +2062,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 32;
+const APPV = 33;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3140,6 +3140,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'image') { shareImage(n); }
   else if (act === 'fday') { S.fasting.day = +t.dataset.v; if (S.fasting.often === 'off') S.fasting.often = 'weekly'; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
   else if (act === 'foften') { S.fasting.often = t.dataset.v; save(); S.onboarded ? rerender() : (app().innerHTML = viewSetup()); }
+  else if (act === 'version') { S.profile.translation = t.dataset.v; save(); rerender(); }
   else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
   else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }
   else if (act === 'pickgoal') { S.goal = t.dataset.v; save(); app().innerHTML = viewSetup(); }
