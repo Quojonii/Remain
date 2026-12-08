@@ -733,8 +733,6 @@ function viewDay(n) {
       </div>
     </section>
 
-    ${commBox('story', w.id + '|' + d.day.ref)}
-
     <section id="questions" style="${card(22)}; scroll-margin-top: 16px">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
         <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="font-size: 20px; font-weight: 600"><span style="color: #B85C0E">E</span> · Encounter: questions on today's reading</h2><span style="font-size: 14px; color: #6B655D">Answer from ${esc(pretty(d.day.ref))}, the passage above</span></div>
@@ -742,6 +740,8 @@ function viewDay(n) {
       </div>
       ${q}
     </section>
+
+    ${commBox('story', w.id + '|' + d.day.ref)}
 
     <section id="connection" style="${unlocked ? 'border: 1px solid #CFE2D4; background: #F2F7F3' : 'border: 1px dashed #D9D2C8'}; border-radius: 18px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
       <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; min-width: 0">
@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 47;
+const APPV = 48;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3062,8 +3062,8 @@ function viewRDay(id, k) {
     <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="padding: 10px 18px; background: #FBFAF8; border-bottom: 1px solid #F1EEE9; font-size: 13px; color: #6B655D">Read in ${esc(S.profile.translation)}</div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div></section>
     <section style="${card(6, 16, 14)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Key verse · ${esc(pretty(d.verse))}</span><p data-verse="${esc(d.verse)}" style="margin: 0; font-family: Literata, Georgia, serif; font-size: 17px">…</p></section>
     <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Go deeper (optional)</summary><p style="margin: 0; padding: 0 18px 16px; color: #3A352F">${esc(d.insight)}</p></details>
+    <section id="questions" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px"><h2 style="margin: 0; font-size: 18px">Questions</h2>${q}</section>
     ${commBox(rSet(p) === PRIN ? 'prin' : 'roots', id + '.' + k)}
-    <section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-size: 18px">Questions</h2>${q}</section>
     <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Apply it today</span><p style="margin: 0">${esc(d.apply)}</p></section>
     <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic">${esc(d.prayer)}</p></section>
     <button type="button" data-act="rdone" data-id="${id}" data-k="${k}" aria-pressed="${r.done}" style="min-height: 52px; border-radius: 12px; border: ${r.done ? '2px solid #4F8A63' : '0'}; background: ${r.done ? '#E3EFE6' : '#B85C0E'}; color: ${r.done ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${r.done ? '✓ Day done (tap to undo)' : 'Mark day ' + k + ' done'}</button>
@@ -3343,6 +3343,21 @@ document.addEventListener('change', (e) => {
     if (!S.onboarded) app().innerHTML = viewSetup(); else rerender();
   }
 });
+/* opening the insight before the questions are answered: explain why, and take them to the questions */
+document.addEventListener('click', (e) => {
+  const sm = e.target.closest('details[data-comm] > summary'); if (!sm) return;
+  const d = sm.parentElement; if (d.open) return;
+  const parts = location.hash.slice(1).split('/'), story = parts[0] === 'day';
+  const done = story ? answeredCount(+parts[1]) : (rRec(parts[1], +parts[2]).answers || []).filter((a) => a && a.trim()).length;
+  if (done >= 6 || d.dataset.ok) return;
+  e.preventDefault();
+  const old = document.getElementById('insightgate'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'insightgate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('style', 'position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(31,29,26,.5)');
+  const btn = 'min-height: 48px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer';
+  el.innerHTML = `<div style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 24px; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 40px rgba(31,29,26,.25)"><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8A440A">${done} of 6 answered</span><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; line-height: 1.25">Answer first, then compare</h2><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A3530">The questions are how you find what the passage says for yourself, and what you find on your own is what stays with you. Today’s insight helps most after you have tried, because then you can see what you caught and what you missed.</p><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A3530">Answer the questions, then come back and open it.</p><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px"><button type="button" data-act="insightgo" style="${btn}; border: 0; background: #B85C0E; color: #FFFFFF">Go to the questions</button><button type="button" data-act="insightlater" style="${btn}; border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A">Not now</button></div></div>`;
+  document.body.appendChild(el);
+});
 /* a new visitor who taps a related plan signs in or sets up first, then lands on that plan */
 document.addEventListener('click', async (e) => {
   const rc = e.target.closest('#relrow a[href]'); if (!rc || S.onboarded || e.defaultPrevented) return;
@@ -3420,6 +3435,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
   else if (act === 'friendsoon' || act === 'friends') { closeSheets(); if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
+  else if (act === 'insightlater') { const g = document.getElementById('insightgate'); if (g) g.remove(); }
+  else if (act === 'insightgo') { const g = document.getElementById('insightgate'); if (g) g.remove(); const q = document.getElementById('questions'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'joinclose') { const p = document.getElementById('joinpop'); if (p) p.remove(); }
   else if (act === 'joinread') { const jp = document.getElementById('joinpop'); if (jp) jp.remove(); goAfter = t.dataset.go || '#home'; if (S.onboarded) { location.hash = goAfter; return; } if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
   else if (act === 'signin' || act === 'sync') { closeSheets(); if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
