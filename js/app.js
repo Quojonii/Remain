@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 45;
+const APPV = 46;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3342,6 +3342,14 @@ document.addEventListener('change', (e) => {
     if (!structural) return;
     if (!S.onboarded) app().innerHTML = viewSetup(); else rerender();
   }
+});
+/* a new visitor who taps a related plan signs in or sets up first, then lands on that plan */
+document.addEventListener('click', async (e) => {
+  const rc = e.target.closest('#relrow a[href]'); if (!rc || S.onboarded || e.defaultPrevented) return;
+  e.preventDefault();
+  goAfter = rc.getAttribute('href') || '#home';
+  if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
+  await needSignIn('Sign in to keep your place and start this plan.', 'login');
 });
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]'); if (!t) return;
