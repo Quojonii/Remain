@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 49;
+const APPV = 51;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2879,7 +2879,7 @@ function viewLibrary() {
     const items = LIB.articles.filter((x) => x.group === g), rid = 'lr' + gi;
     return `<section style="${card(14, 18, 20)}; background: rgba(255,255,255,.9)"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; color: #6E3A0E">${esc(g)}</h2><span style="display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F3EEE6; color: #6B655D">${items.length} ${items.length === 1 ? 'article' : 'articles'}</span></div><div style="display: flex; gap: 6px; flex: 0 0 auto">${arr(rid, -1, 'Scroll back')}${arr(rid, 1, 'Scroll forward')}</div></div><div id="${rid}" class="hrow" tabindex="0" aria-label="${esc(g)} articles, scroll sideways" style="display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 2px 18px 8px; scroll-padding-left: 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch">${items.map(tile).join('')}</div></section>`;
   }).join('');
-  return page(`<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 20px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, #FBEEE2 0%, rgba(247,245,242,0) 260px)">
+  return page(rTop(S.onboarded ? '#plans' : '#home', S.onboarded ? 'Back to Plans' : 'Back') + `<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 20px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, #FBEEE2 0%, rgba(247,245,242,0) 260px)">
     <h1 style="margin: 12px 0 0; text-align: center; font-family: Outfit, sans-serif; font-size: 38px; font-weight: 700; color: #6E3A0E">Library</h1>
     <section style="${card(6, 18, 20)}; background: rgba(255,255,255,.92)"><div style="display: flex; align-items: center; gap: 10px">${bookIco}<span style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 700; color: #6E3A0E">${LIB.articles.length} articles</span></div><span style="font-size: 17px; color: #6B655D">${nRead} read · ${LIB.articles.length - nRead} to go</span><p style="margin: 4px 0 0; color: #4A453F; font-size: 15px">Short illustrated articles with the scriptures right in them. Read one at a time, whenever you like.</p></section>
     ${sections}</main>`);
