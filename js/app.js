@@ -2062,7 +2062,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 40;
+const APPV = 41;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2796,14 +2796,17 @@ const R_ART = {
   hard: ['#2B2F3A', '#8FA6C2', '<path d="M54 84a26 26 0 0 1 8-50 36 36 0 0 1 66-6 28 28 0 0 1 52 14 22 22 0 0 1-6 42z" fill="#58607A"/><g stroke="#FFE9A8" stroke-width="4" stroke-linecap="round"><path d="M96 98l-14 36M126 98v40M156 98l14 36"/></g><path d="M0 144c60-8 120-8 240 0v6H0z" fill="#1E212A"/>'],
   live: ['#2E4A2A', '#F2B35E', '<circle cx="176" cy="46" r="20" fill="#FFE9A8"/><path d="M0 110c60-24 120-30 240-10v50H0z" fill="#3D6B36"/><path d="M96 150c10-24 40-30 50-48s-14-24-4-30" fill="none" stroke="#F6E7C1" stroke-width="16" stroke-linecap="round"/><path d="M0 140c70-14 150-14 240 0v10H0z" fill="#2A4A25"/>'],
 };
-const rArt = (id, h = 150) => { const a = R_ART[id] || R_ART.creator; return `<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice" width="100%" height="${h}" role="img" aria-hidden="true" style="display: block"><defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient></defs><rect width="240" height="150" fill="url(#g_${id})"/>${a[2]}${haze('r' + id, 96, 54)}${artFx('r' + id)}</svg>`; };
-const rHeroArt = '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" width="100%" height="150" aria-hidden="true" style="display: block"><defs><linearGradient id="g_hero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D9AE"/><stop offset="1" stop-color="#E9A25C"/></linearGradient></defs><rect width="400" height="150" fill="url(#g_hero)"/><circle cx="318" cy="40" r="22" fill="#FFF3D6"/><path d="M0 70h400v80H0z" fill="#6B4A2B"/><path d="M0 70c80-8 160-8 400 0" fill="none" stroke="#4F8A63" stroke-width="6"/><path d="M200 70V28M200 46c-16-4-28-14-30-28M200 38c14-2 26-12 30-26M200 54c-24-2-40-14-46-30M200 50c22-2 38-14 44-30" fill="none" stroke="#2F5F3E" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#3E2A16" stroke-width="4" stroke-linecap="round"><path d="M200 70v30M200 84c-20 6-34 18-44 40M200 84c20 6 34 18 44 40M200 96c-8 12-12 28-12 46M200 96c8 12 12 28 12 46M200 78c-34 2-60 8-84 22M200 78c34 2 60 8 84 22"/></g></svg>';
+const rArt = (id, h = 150) => { if (R_IMG[id]) return `<div style="height: ${h}px; overflow: hidden; background: #E8E3DC">${lPic(R_IMG[id])}</div>`; const a = R_ART[id] || R_ART.creator; return `<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice" width="100%" height="${h}" role="img" aria-hidden="true" style="display: block"><defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient></defs><rect width="240" height="150" fill="url(#g_${id})"/>${a[2]}${haze('r' + id, 96, 54)}${artFx('r' + id)}</svg>`; };
+const rHeroArt = '<img src="img/roots.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 210px; object-fit: cover; object-position: 50% 50%">';
 /* ---------- Library: illustrated articles with scripture cards ---------- */
 const ARR_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const ARR_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let LIB = null, goAfter = null;
 let LIBIMG = { cover: {}, sec: {} };
-const lPic = (n) => `<img src="img/lib/${String(n).padStart(2, '0')}.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">`;
+const NPOS = { n01: '50% 55%', n02: '60% 55%', n03: '50% 50%', n04: '40% 55%', n05: '40% 62%', n06: '50% 60%', n07: '50% 72%', n08: '60% 82%', n09: '50% 60%', n10: '50% 65%', n11: '40% 50%', n12: '35% 50%', n13: '50% 45%', n14: '60% 50%', n15: '50% 55%' };
+const lPic = (n) => { const nn = typeof n === 'string' && /^n\d\d$/.test(n); return `<img src="img/lib/${nn ? n : String(n).padStart(2, '0')}.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover${nn ? '; object-position: ' + NPOS[n] : ''}">`; };
+/* hand-made artwork for plan stages (falls back to the drawn scenes) */
+const R_IMG = { jesus: 'n03', salvation: 'n12', mercy: 'n14', holy: 'n04', promises: 'n10', spirit: 'n15', daily: 'n01', hard: 'n11', live: 'n07', pfound: 'n09', pchar: 'n13', prel: 'n02', pwork: 'n06', pwise: 'n05', pres: 'n08' };
 const coverPic = (id, fb) => (LIBIMG.cover[id] ? lPic(LIBIMG.cover[id]) : fb);
 const secPic = (id, i, fb) => ((LIBIMG.sec[id] || [])[i] ? lPic(LIBIMG.sec[id][i]) : fb);
 const lib = () => (S.lib = S.lib || { read: {} });
@@ -2864,10 +2867,12 @@ function viewLibrary() {
 /* shown near the end of an article to anyone who has not signed in yet */
 function joinCard(a) {
   if (net.user) return '';
-  const rel = (a.related || [])[0], btn = 'min-height: 50px; padding: 0 20px; border-radius: 12px; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center';
-  const head = rel ? 'Ready to go deeper?' : 'Keep going with Christ';
-  const line = rel ? 'You have just read one article. Sign in to start a journey on “' + rel.label + '”, keep your progress and read more like this.' : 'Sign in to read more like this, keep your place and start a journey with Christ.';
-  return `<section style="background: #1F2A26; color: #F7F5F2; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px"><span style="${eyebrow('#F0C27A')}">Before you go</span><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; line-height: 1.2">${esc(head)}</h2><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #E6E2DC">${esc(line)}</p><button type="button" data-act="joinread" data-go="${esc(rel ? rel.href : '#home')}" style="${btn}; border: 0; background: #E39A4A; color: #1F1D1A">${esc(rel ? 'Start a journey on ' + rel.label : 'Start a journey with Christ')}</button><button type="button" data-act="joinread" data-go="#library" style="${btn}; border: 1px solid #5C6B64; background: transparent; color: #F7F5F2">Sign in to read more like this</button></section>`;
+  const rel = (a.related || [])[0], rid = rel ? (rel.href.split('/')[1] || 'creator') : '';
+  const btn = 'min-height: 46px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center';
+  const art = `<div style="position: relative; height: 170px; overflow: hidden; background: #F7F0EA"><img src="img/lib/n16.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%"><span aria-hidden="true" style="position: absolute; inset: auto 0 0 0; height: 46px; background: linear-gradient(0deg, #FFFFFF, rgba(255,255,255,0))"></span></div>`;
+  const title = rel ? 'Walk this out for real' : 'Keep going with Christ';
+  const line = rel ? 'Start the related journey, keep your place and get more like this.' : 'Sign in to keep your place and read more like this.';
+  return `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 24px rgba(31,29,26,.08)">${art}<div style="padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 20px; line-height: 1.25">${esc(title)}</h2><p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #5A544C; max-width: 30ch">${esc(line)}</p><div style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap"><button type="button" data-act="joinread" data-go="#library" style="${btn}; flex: 1 1 120px; border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A">Sign in</button><button type="button" data-act="joinread" data-go="${esc(rel ? rel.href : '#home')}" style="${btn}; flex: 1 1 150px; border: 0; background: #B85C0E; color: #FFFFFF">${rel ? 'Start journey' : 'Begin'}</button></div></div></section>`;
 }
 function viewArticle(id) {
   const a = LIB && LIB.articles.find((x) => x.id === id); if (!a) return viewLibrary();
@@ -2916,8 +2921,8 @@ document.addEventListener('click', (e) => {
 });
 /* ---------- Plans: the front door to every main plan ---------- */
 const PLANS_HUB = [
-  { id: 'roots', title: 'Roots: Start Here', line: 'Ten short stages, in order, from who God is to living with Him every day.', stages: '10 stages', days: 90, href: '#roots', art: () => rHeroArt },
-  { id: 'story', title: 'The Whole Story', line: 'Read the Bible from Genesis to the Gospel of John, one story at a time.', stages: '52 weeks', days: 385, href: '#plan', art: () => { const h = heroFor('y-1', null)[0]; return `<svg viewBox="0 0 900 340" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" style="display: block">${h.svg('hub1')}</svg>`; } },
+  { id: 'roots', title: 'Roots: Start Here', line: 'Ten short stages, in order, from who God is to living with Him every day.', stages: '10 stages', days: 90, href: '#roots', art: () => '<img src="img/roots.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">' },
+  { id: 'story', title: 'The Whole Story', line: 'Read the Bible from Genesis to the Gospel of John, one story at a time.', stages: '52 weeks', days: 385, href: '#plan', art: () => '<img src="img/lib/n06.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%">' },
   { id: 'prin', title: 'Biblical Principles', line: 'Thirty days of the Bible\'s main principles, and how to live each one.', stages: '6 stages', days: 30, href: '#prin', art: () => '<img src="img/prin.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%">' },
   { id: 'library', title: 'Library', line: 'Illustrated articles with scriptures, daily examples and how to practise. Read one at a time.', stages: 'Articles', days: 0, href: '#library', art: () => '<img src="img/lib/library.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">' }
 ];
