@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 43;
+const APPV = 44;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2731,6 +2731,7 @@ function celebrate(n) {
 function route() {
   const h = location.hash.slice(1) || 'home';
   const [r, a, b] = h.split('/');
+  if (r !== 'lib' && readSt) { clearTimeout(readSt.timer); readSt = null; }
   applyTheme();
   clearInterval(heroTimer);
   if (!S.onboarded && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); armJoin(a); armRead(a); return; }
@@ -2894,12 +2895,13 @@ function joinCard(a) {
   const line = rel ? 'Start the related journey, keep your place and get more like this.' : 'Sign in to keep your place and read more like this.';
   return `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 24px rgba(31,29,26,.08)">${art}<div style="padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 20px; line-height: 1.25">${esc(title)}</h2><p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #5A544C; max-width: 30ch">${esc(line)}</p><div style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap"><button type="button" data-act="joinread" data-go="#library" style="${btn}; flex: 1 1 120px; border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A">Sign in</button><button type="button" data-act="joinread" data-go="${esc(rel ? rel.href : '#home')}" style="${btn}; flex: 1 1 150px; border: 0; background: #B85C0E; color: #FFFFFF">${rel ? 'Start journey' : 'Begin'}</button></div></div></section>`;
 }
-/* an article counts as read once the reader reaches the end after a real read (about 20 seconds on the page) */
+/* an article counts as read once the reader reaches the end after a real read (about 40% of its reading time on the page) */
 let readIO = null, readSt = null;
 function armRead(id) {
   if (readIO) { readIO.disconnect(); readIO = null; }
   if (!readSt || readSt.id !== id) { if (readSt) clearTimeout(readSt.timer); readSt = { id, t0: Date.now(), atEnd: false, timer: null }; }
   const st = readSt, sent = document.querySelector('[data-joinsent]');
+  const art = LIB && LIB.articles.find((x) => x.id === id), need = Math.max(60, Math.round(((art && art.mins) || 10) * 60 * 0.4)) * 1000;
   if (!sent || lib().read[id] || !('IntersectionObserver' in window)) return;
   const mark = () => {
     if (location.hash !== '#lib/' + id || lib().read[id]) return;
@@ -2911,7 +2913,7 @@ function armRead(id) {
   if (st.atEnd) return;
   readIO = new IntersectionObserver((en) => {
     if (st.atEnd || !en.some((x) => x.isIntersecting)) return;
-    st.atEnd = true; st.timer = setTimeout(mark, Math.max(1500, 20000 - (Date.now() - st.t0)));
+    st.atEnd = true; st.timer = setTimeout(mark, Math.max(1500, need - (Date.now() - st.t0)));
   });
   readIO.observe(sent);
 }
