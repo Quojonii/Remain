@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 42;
+const APPV = 43;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2733,7 +2733,7 @@ function route() {
   const [r, a, b] = h.split('/');
   applyTheme();
   clearInterval(heroTimer);
-  if (!S.onboarded && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); return; }
+  if (!S.onboarded && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); armJoin(a); armRead(a); return; }
   if (!S.onboarded && r === 'library') { app().innerHTML = viewLibrary(); window.scrollTo(0, 0); loadLibCounts(); return; }
   if (!S.onboarded) { app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
   buildPlan();
@@ -2753,7 +2753,7 @@ function route() {
   else if (r === 'goals') html = viewGoals();
   else if (r === 'plans') { html = viewPlans(); after = () => { if (C && C.joinPlan && net.user) C.joinPlan('story'); loadPlanCounts(); }; }
   else if (r === 'library') { html = viewLibrary(); after = loadLibCounts; }
-  else if (r === 'lib') { html = viewArticle(a); after = () => { fillVerses(); loadLibCounts(); }; }
+  else if (r === 'lib') { html = viewArticle(a); after = () => { fillVerses(); loadLibCounts(); armJoin(a); armRead(a); }; }
   else if (r === 'roots') html = viewRoots();
   else if (r === 'prin') html = viewRoots(PRIN);
   else if (r === 'root') html = viewRoot(a);
@@ -2894,6 +2894,48 @@ function joinCard(a) {
   const line = rel ? 'Start the related journey, keep your place and get more like this.' : 'Sign in to keep your place and read more like this.';
   return `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 24px rgba(31,29,26,.08)">${art}<div style="padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 20px; line-height: 1.25">${esc(title)}</h2><p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #5A544C; max-width: 30ch">${esc(line)}</p><div style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap"><button type="button" data-act="joinread" data-go="#library" style="${btn}; flex: 1 1 120px; border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A">Sign in</button><button type="button" data-act="joinread" data-go="${esc(rel ? rel.href : '#home')}" style="${btn}; flex: 1 1 150px; border: 0; background: #B85C0E; color: #FFFFFF">${rel ? 'Start journey' : 'Begin'}</button></div></div></section>`;
 }
+/* an article counts as read once the reader reaches the end after a real read (about 20 seconds on the page) */
+let readIO = null, readSt = null;
+function armRead(id) {
+  if (readIO) { readIO.disconnect(); readIO = null; }
+  if (!readSt || readSt.id !== id) { if (readSt) clearTimeout(readSt.timer); readSt = { id, t0: Date.now(), atEnd: false, timer: null }; }
+  const st = readSt, sent = document.querySelector('[data-joinsent]');
+  if (!sent || lib().read[id] || !('IntersectionObserver' in window)) return;
+  const mark = () => {
+    if (location.hash !== '#lib/' + id || lib().read[id]) return;
+    lib().read[id] = iso(today()); save(true); toast('Marked as read');
+    if (C && C.joinPlan && net.user) C.joinPlan('lib_' + id).then(() => { delete libCounts[id]; });
+    const b = document.querySelector('[data-act="libread"]');
+    if (b) { b.setAttribute('aria-pressed', 'true'); b.textContent = '\u2713 Read (tap to undo)'; b.style.background = '#E3EFE6'; b.style.color = '#2F5F3E'; b.style.border = '2px solid #4F8A63'; }
+  };
+  if (st.atEnd) return;
+  readIO = new IntersectionObserver((en) => {
+    if (st.atEnd || !en.some((x) => x.isIntersecting)) return;
+    st.atEnd = true; st.timer = setTimeout(mark, Math.max(1500, 20000 - (Date.now() - st.t0)));
+  });
+  readIO.observe(sent);
+}
+/* the sign-in invitation pops up when a signed-out reader reaches the end of an article */
+let joinIO = null;
+function armJoin(id) {
+  if (joinIO) { joinIO.disconnect(); joinIO = null; }
+  const old = document.getElementById('joinpop'); if (old) old.remove();
+  if (net.user || S.onboarded) return;
+  const a = LIB && LIB.articles.find((x) => x.id === id), sent = document.querySelector('[data-joinsent]');
+  if (!a || !sent || !('IntersectionObserver' in window)) return;
+  try { if (sessionStorage.getItem('remain.join.' + id)) return; } catch (e) { /* ignore */ }
+  joinIO = new IntersectionObserver((en) => {
+    if (!en.some((x) => x.isIntersecting)) return;
+    joinIO.disconnect(); joinIO = null;
+    try { sessionStorage.setItem('remain.join.' + id, '1'); } catch (e) { /* ignore */ }
+    const el = document.createElement('div'); el.id = 'joinpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.setAttribute('style', 'position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(31,29,26,.5); opacity: 0; transition: opacity .25s ease');
+    el.innerHTML = `<div style="position: relative; width: 100%; max-width: 420px; transform: translateY(24px); transition: transform .25s ease"><button type="button" data-act="joinclose" aria-label="Close" style="position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 22px; line-height: 1; cursor: pointer; color: #1F1D1A">×</button>${joinCard(a)}</div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.firstElementChild.style.transform = 'none'; });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  joinIO.observe(sent);
+}
 function viewArticle(id) {
   const a = LIB && LIB.articles.find((x) => x.id === id); if (!a) return viewLibrary();
   const read = !!lib().read[id], wide = !isPhone();
@@ -2922,7 +2964,7 @@ function viewArticle(id) {
     ${practise}
     <section style="${card(8, 20, 18)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic; line-height: 1.7">${esc(a.prayer)}</p></section>
     ${(a.related || []).length ? `<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">Continue with a plan</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways.</p></div><div style="display: flex; gap: 8px"><button type="button" data-act="rscroll" data-t="relrow" data-d="-1" aria-label="Previous" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-act="rscroll" data-t="relrow" data-d="1" aria-label="Next" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div id="relrow" tabindex="0" aria-label="Related plans, scroll sideways" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(16px, 3vw, 28px)); padding: 4px clamp(16px, 3vw, 28px) 12px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${a.related.map((r) => { const rid = (r.href.split('/')[1] || 'creator'); return `<a href="${esc(r.href)}" style="flex: 0 0 min(230px, 66vw); scroll-snap-align: start; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(31,29,26,.07)"><div style="position: relative">${rArt(rid, 110)}<span style="position: absolute; left: 10px; top: 10px; ${eyebrow('#FFFFFF')}; background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px">Related plan</span></div><div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; line-height: 1.25">${esc(r.label)}</strong><span style="color: #4A453F; font-size: 13px">${esc(r.line)}</span></div></a>`; }).join('')}</div></section>` : ''}
-    ${joinCard(a)}
+    <div data-joinsent aria-hidden="true" style="height: 1px"></div>
     <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Questions to think about (optional)</summary><ul style="margin: 0; padding: 0 18px 16px 38px; display: flex; flex-direction: column; gap: 8px">${a.reflect.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <button type="button" data-act="libread" data-id="${a.id}" aria-pressed="${read}" style="min-height: 52px; border-radius: 12px; border: ${read ? '2px solid #4F8A63' : '0'}; background: ${read ? '#E3EFE6' : '#B85C0E'}; color: ${read ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${read ? '✓ Read (tap to undo)' : 'Mark as read'}</button>
     </div></article>`);
@@ -3368,7 +3410,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
   else if (act === 'friendsoon' || act === 'friends') { closeSheets(); if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
-  else if (act === 'joinread') { goAfter = t.dataset.go || '#home'; if (S.onboarded) { location.hash = goAfter; return; } if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
+  else if (act === 'joinclose') { const p = document.getElementById('joinpop'); if (p) p.remove(); }
+  else if (act === 'joinread') { const jp = document.getElementById('joinpop'); if (jp) jp.remove(); goAfter = t.dataset.go || '#home'; if (S.onboarded) { location.hash = goAfter; return; } if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
   else if (act === 'signin' || act === 'sync') { closeSheets(); if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'navmore') { setNavMore(true); }
   else if (act === 'navback') { setNavMore(false); }
@@ -3481,7 +3524,7 @@ function splash() {
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/principles.json').then((r) => r.json()).then((j) => { PRIN = j; if (/^#(prin|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
-  await Promise.all([planP, splash()]);
+  await Promise.all([planP, /^#lib\//.test(location.hash) ? null : splash()]);
   net.booting = false;
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
