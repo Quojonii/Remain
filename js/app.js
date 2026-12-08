@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 44;
+const APPV = 45;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2923,7 +2923,7 @@ function armJoin(id) {
   if (joinIO) { joinIO.disconnect(); joinIO = null; }
   const old = document.getElementById('joinpop'); if (old) old.remove();
   if (net.user || S.onboarded) return;
-  const a = LIB && LIB.articles.find((x) => x.id === id), sent = document.querySelector('[data-joinsent]');
+  const a = LIB && LIB.articles.find((x) => x.id === id), sent = document.querySelector('[data-joinat]') || document.querySelector('[data-joinsent]');
   if (!a || !sent || !('IntersectionObserver' in window)) return;
   try { if (sessionStorage.getItem('remain.join.' + id)) return; } catch (e) { /* ignore */ }
   joinIO = new IntersectionObserver((en) => {
@@ -2935,7 +2935,7 @@ function armJoin(id) {
     el.innerHTML = `<div style="position: relative; width: 100%; max-width: 420px; transform: translateY(24px); transition: transform .25s ease"><button type="button" data-act="joinclose" aria-label="Close" style="position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 22px; line-height: 1; cursor: pointer; color: #1F1D1A">×</button>${joinCard(a)}</div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.opacity = '1'; el.firstElementChild.style.transform = 'none'; });
-  }, { rootMargin: '0px 0px -10% 0px' });
+  }, { rootMargin: '0px 0px -40% 0px' });
   joinIO.observe(sent);
 }
 function viewArticle(id) {
@@ -2961,9 +2961,9 @@ function viewArticle(id) {
   return page(rTop('#library', 'Library') + `<article style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding-bottom: 56px">
     <header style="position: relative; overflow: hidden; background: ${a.theme[0]}; color: #F7F5F2; min-height: ${wide ? 300 : 260}px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: ${wide ? '0 0 26px 26px' : '0 0 22px 22px'}"><div style="position: absolute; inset: 0">${coverPic(a.id, lScene(a.hero, a.theme, 'h' + a.id))}</div><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.4) 60%, rgba(18,22,28,0) 100%)"></span><div style="position: relative; padding: 24px clamp(16px, 3vw, 28px) 26px; display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#F0C27A')}">${esc(a.group)} · ${a.mins} min read</span><h1 style="margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 600; line-height: 1.1">${esc(a.title)}</h1><p style="margin: 0; font-size: 17px; color: #E6E2DC">${esc(a.sub)}</p><span data-lc="${a.id}" ${libCounts[a.id] > 0 ? '' : 'hidden'} style="font-size: 13px; color: #F0C27A; font-weight: 600">${libCounts[a.id] > 0 ? readTxt(libCounts[a.id]) : ''}</span></div></header>
     <div style="padding: 0 clamp(16px, 3vw, 28px); display: flex; flex-direction: column; gap: 22px">
-    <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #2A2622">${esc(a.intro)}</p>${shareBtn}${storyHtml}${body}${notHtml}${throughHtml}
+    <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #2A2622">${esc(a.intro)}</p>${shareBtn}${storyHtml}${body}${a.notlike ? '<div data-joinat aria-hidden="true" style="height: 1px; margin-top: -22px"></div>' : ''}${notHtml}${throughHtml}
     <section style="${card(8, 20, 18)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Remember this</span><p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">${esc(a.remember)}</p></section>
-    ${practise}
+    ${a.notlike ? '' : '<div data-joinat aria-hidden="true" style="height: 1px; margin-top: -22px"></div>'}${practise}
     <section style="${card(8, 20, 18)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic; line-height: 1.7">${esc(a.prayer)}</p></section>
     ${(a.related || []).length ? `<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">Continue with a plan</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways.</p></div><div style="display: flex; gap: 8px"><button type="button" data-act="rscroll" data-t="relrow" data-d="-1" aria-label="Previous" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-act="rscroll" data-t="relrow" data-d="1" aria-label="Next" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div id="relrow" tabindex="0" aria-label="Related plans, scroll sideways" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(16px, 3vw, 28px)); padding: 4px clamp(16px, 3vw, 28px) 12px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${a.related.map((r) => { const rid = (r.href.split('/')[1] || 'creator'); return `<a href="${esc(r.href)}" style="flex: 0 0 min(230px, 66vw); scroll-snap-align: start; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(31,29,26,.07)"><div style="position: relative">${rArt(rid, 110)}<span style="position: absolute; left: 10px; top: 10px; ${eyebrow('#FFFFFF')}; background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px">Related plan</span></div><div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; line-height: 1.25">${esc(r.label)}</strong><span style="color: #4A453F; font-size: 13px">${esc(r.line)}</span></div></a>`; }).join('')}</div></section>` : ''}
     <div data-joinsent aria-hidden="true" style="height: 1px"></div>
@@ -3526,7 +3526,7 @@ function splash() {
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/principles.json').then((r) => r.json()).then((j) => { PRIN = j; if (/^#(prin|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
-  await Promise.all([planP, /^#lib\//.test(location.hash) ? null : splash()]);
+  await Promise.all([planP, (!S.onboarded && /^#lib\//.test(location.hash)) ? null : splash()]);
   net.booting = false;
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {
