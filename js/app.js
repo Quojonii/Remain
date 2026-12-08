@@ -1822,7 +1822,7 @@ function viewGames() {
         <span data-shade="1" aria-hidden="true" style="position: absolute; inset: 0; background: #1A0E05; opacity: 0; z-index: 3; pointer-events: none; will-change: opacity"></span>
         <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 238px; overflow: visible">${art.svg}</svg>
         <span style="position: absolute; left: 18px; right: 74px; top: 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Outfit, Inter, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.25)">${name}</span><span style="font-size: 12px; color: rgba(255,246,230,.85)">${on ? 'Online · discuss' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span></span>
-        <span style="position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px 0 5px; border-radius: 999px; background: rgba(20,14,8,.5); font-size: 12px; font-weight: 700"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #F2B05E; color: #2A1606; display: grid; place-items: center; font-size: 11px">★</span>${bt || 'New'}</span>
+        <span style="position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 9px 0 4px; justify-content: center; line-height: 1; border-radius: 999px; background: rgba(20,14,8,.5); font-size: 12px; font-weight: 700"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; background: #F2B05E; color: #2A1606; display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-size: 11px; padding-bottom: 1px; box-sizing: border-box">★</span><span style="line-height: 1">${bt || 'New'}</span></span>
       </a>`; }).join('')}
     </div>
   </div>
@@ -2081,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 51;
+const APPV = 53;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3055,11 +3055,13 @@ function viewRoot(id) {
 function viewRDay(id, k) {
   const p = rPlan(id); if (!p || !p.days[k - 1]) return viewRoots();
   const d = p.days[k - 1], r = rRec(id, k), last = k === p.days.length, set = rSet(p), nxt = set.plans[p.n] || null;
+  const RL = outsideLinks(d.ref.split(';')[0], S.profile.outside);
+  if (readerState.n !== 'r' + id + k) { readerState.n = 'r' + id + k; readerState.all = false; readerState.chapter = false; }
   const nextHref = !last ? `#rday/${id}/${k + 1}` : nxt ? `#root/${nxt.id}` : rBase(set);
   const nextLabel = !last ? 'Day ' + (k + 1) + ' →' : nxt ? 'Next stage: ' + nxt.title + ' →' : 'All stages';
   const q = QUESTIONS.map((qq, i) => `<div style="display: flex; flex-direction: column; gap: 6px"><label for="ra${i}" style="font-weight: 600">${i + 1}. ${esc(qq)}</label><textarea id="ra${i}" data-rans="${i}" placeholder="Write your answer…" style="min-height: 72px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; font-size: 16px; font-family: inherit">${esc(r.answers[i])}</textarea></div>`).join('');
   return page(rTop('#root/' + id, p.title) + rWrap(`<div style="border-radius: 16px; overflow: hidden">${rArt(p.id, 96)}</div><section style="display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#8A440A')}">Stage ${p.n} · ${esc(p.title)} · Day ${k} of ${p.days.length}${last ? ' · Review day' : ''}</span><h1 style="margin: 0; font-size: 30px; font-weight: 600; line-height: 1.15">${esc(pretty(d.ref))}</h1><p style="margin: 0; color: #4A453F; font-size: 17px"><strong>Look for:</strong> ${esc(d.show)}</p></section>
-    <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="padding: 10px 18px; background: #FBFAF8; border-bottom: 1px solid #F1EEE9; font-size: 13px; color: #6B655D">Read in ${esc(S.profile.translation)}</div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div></section>
+    <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #F1EEE9; background: #FBFAF8"><div style="display: flex; align-items: center; gap: 10px"><label for="version" style="font-size: 13px; color: #6B655D; font-weight: 500">Read in</label><select id="version" data-act="translation" style="min-height: 40px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([kk, l]) => `<option value="${kk}" ${S.profile.translation === kk ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div style="display: flex; align-items: center; gap: 6px"><button type="button" data-act="size-" aria-label="Smaller text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button><button type="button" data-act="size+" aria-label="Larger text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button><button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: ${readerState.chapter ? '2px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button></div></div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-top: 1px solid #F1EEE9; background: #FBFAF8"><span style="font-size: 14px; color: #4A453F; flex: 1 1 200px">Prefer another version? Opens ${esc(pretty(d.ref))} directly.</span><label for="outside" style="${SR}">Other version</label><select id="outside" data-act="outside" style="min-height: 44px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP'].map((v) => `<option ${S.profile.outside === v ? 'selected' : ''}>${v}</option>`).join('')}</select><a href="${RL.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a><a href="${RL.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a></div></section>
     <section style="${card(6, 16, 14)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Key verse · ${esc(pretty(d.verse))}</span><p data-verse="${esc(d.verse)}" style="margin: 0; font-family: Literata, Georgia, serif; font-size: 17px">…</p></section>
     <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Go deeper (optional)</summary><p style="margin: 0; padding: 0 18px 16px; color: #3A352F">${esc(d.insight)}</p></details>
     <section id="questions" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px"><h2 style="margin: 0; font-size: 18px">Questions</h2>${q}</section>
@@ -3072,7 +3074,9 @@ function viewRDay(id, k) {
 async function fillRDay() {
   const el = $('#rpassage'); if (!el) return;
   try {
-    const segs = await getPassage(S.profile.translation, el.dataset.ref);
+    let ref = el.dataset.ref;
+    if (readerState.chapter) ref = parseRef(ref).map((q) => BOOKS[q.b][0] + ' ' + q.c1 + (q.c2 > q.c1 ? '-' + q.c2 : '')).join('; ');
+    const segs = await getPassage(S.profile.translation, ref);
     if (!$('#rpassage')) return;
     const sup = (v) => `<sup style="font-family: Inter, sans-serif; font-size: 11px; color: #A9530C; font-weight: 600; margin-right: 3px">${v}</sup>`;
     el.innerHTML = segs.map((s) => `<p style="margin: 0">${s.verses.map((v) => sup(v.v) + esc(v.text)).join(' ')}</p>`).join('');
@@ -3320,7 +3324,7 @@ document.addEventListener('change', (e) => {
   if (act === 'read') { dayRec(n).read = t.checked; save(); rerender(); }
   else if (act === 'prayed') { dayRec(n).prayed = t.checked; save(); rerender(); }
   else if (act === 'myprayer') { rerender(); }
-  else if (act === 'translation') { S.profile.translation = t.value; save(); fillPassage(n); fillVerses(); }
+  else if (act === 'translation') { S.profile.translation = t.value; save(); if ($('#rpassage')) rerender(); else { fillPassage(n); fillVerses(); } }
   else if (act === 'outside') { S.profile.outside = t.value; save(); rerender(); }
   else if (act === 'outsidepick') { const [site, ver] = t.value.split(':'); S.profile.outsideSite = site; S.profile.outside = ver; save(); }
   else if (act === 'warmup') { S.profile.warmup = t.checked; save(); }
@@ -3372,7 +3376,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'slide') { clearInterval(heroTimer); showSlide(+t.dataset.i); }
   else if (act === 'jump') { e.preventDefault(); const el = $('#' + t.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'done') { const r = dayRec(n); r.done = !r.done; if (r.done) { r.doneAt = iso(today()); r.read = true; } save(true); rerender(); if (r.done) { toast('Day ' + n + ' complete'); celebrate(n); } }
-  else if (act === 'size+' || act === 'size-') { S.profile.textSize = Math.min(26, Math.max(14, S.profile.textSize + (act === 'size+' ? 1 : -1))); save(); const p = $('#passage'); if (p) p.style.fontSize = S.profile.textSize + 'px'; }
+  else if (act === 'size+' || act === 'size-') { S.profile.textSize = Math.min(26, Math.max(14, S.profile.textSize + (act === 'size+' ? 1 : -1))); save(); const p = $('#passage') || $('#rpassage'); if (p) p.style.fontSize = S.profile.textSize + 'px'; }
   else if (act === 'chapter') { readerState.chapter = !readerState.chapter; rerender(); }
   else if (act === 'showall') { readerState.all = !readerState.all; fillPassage(n); }
   else if (act === 'wa') { updateWa(); }
