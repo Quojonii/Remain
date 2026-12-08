@@ -639,6 +639,23 @@ function stepStates(n) {
   const r = dayRec(n), a = r.answers.map((x) => !!(x && x.trim()));
   return [r.read, a[0] && a[1], a[2], a[3] && a[5], a[4] && (r.prayed || !!(r.prayer || '').trim()), r.done];
 }
+
+/* commentary: short notes on each day's reading, loaded only when a day page is open */
+const COMM = {};
+function commBox(set, key) {
+  return `<details data-comm="${set}" data-key="${esc(key)}" style="${card(0, 0, 14)}; padding: 0; border-color: #E5D3BE; background: #FFFBF6" hidden><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center; gap: 10px; color: #8A440A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Today’s insight</summary><div data-comm-body style="padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px"></div></details>`;
+}
+async function fillComm() {
+  for (const el of document.querySelectorAll('[data-comm]')) {
+    const set = el.dataset.comm;
+    try {
+      if (!COMM[set]) COMM[set] = await fetch('data/comm/' + set + '.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      const c = COMM[set][el.dataset.key]; if (!c) continue;
+      el.querySelector('[data-comm-body]').innerHTML = c.p.map((x) => `<p style="margin: 0; font-size: 16px; line-height: 1.7; color: #2A2622">${esc(x)}</p>`).join('') + (c.c ? `<p style="margin: 4px 0 0; padding: 12px 14px; border-left: 4px solid #B85C0E; background: #FBEEE2; border-radius: 0 12px 12px 0; font-size: 15px; line-height: 1.55; font-weight: 600; color: #5A2E06">${esc(c.c)}</p>` : '');
+      el.hidden = false;
+    } catch (e) { /* offline: leave hidden */ }
+  }
+}
 function viewDay(n) {
   n = Math.min(Math.max(n, 1), DAYS.length);
   if (readerState.n !== n) { readerState.n = n; readerState.all = false; readerState.chapter = false; }
@@ -715,6 +732,8 @@ function viewDay(n) {
         <a href="${L.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a>
       </div>
     </section>
+
+    ${commBox('story', w.id + '|' + d.day.ref)}
 
     <section id="questions" style="${card(22)}; scroll-margin-top: 16px">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
@@ -2062,7 +2081,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 41;
+const APPV = 42;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2755,6 +2774,7 @@ function route() {
   if (!b || r !== 'day') window.scrollTo(0, 0);
   document.querySelectorAll('#prow > a, #rrow > a, #relrow > a, .hrow > a, button[data-act="openweek"]').forEach((el) => el.classList.add('hcard'));
   if (after) after();
+  fillComm();
   fillVerses(); fillMins();
   if (S.onboarded && !$('#celebrate')) checkGoals();
 }
@@ -2803,10 +2823,10 @@ const ARR_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const ARR_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let LIB = null, goAfter = null;
 let LIBIMG = { cover: {}, sec: {} };
-const NPOS = { n01: '50% 55%', n02: '60% 55%', n03: '50% 50%', n04: '40% 55%', n05: '40% 62%', n06: '50% 60%', n07: '50% 72%', n08: '60% 82%', n09: '50% 60%', n10: '50% 65%', n11: '40% 50%', n12: '35% 50%', n13: '50% 45%', n14: '60% 50%', n15: '50% 55%' };
-const lPic = (n) => { const nn = typeof n === 'string' && /^n\d\d$/.test(n); return `<img src="img/lib/${nn ? n : String(n).padStart(2, '0')}.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover${nn ? '; object-position: ' + NPOS[n] : ''}">`; };
+const NPOS = { n01: '50% 55%', n02: '60% 55%', n03: '50% 50%', n04: '40% 55%', n05: '40% 62%', n06: '50% 60%', n07: '50% 72%', n08: '60% 82%', n09: '50% 60%', n10: '50% 65%', n11: '40% 50%', n12: '35% 50%', n13: '50% 45%', n14: '60% 50%', n15: '50% 55%', n18: '45% 55%', n19: '50% 50%', n20: '50% 78%' };
+const lPic = (n) => { const nn = typeof n === 'string' && /^n\d\d$/.test(n); return `<img src="img/lib/${nn ? n : String(n).padStart(2, '0')}.jpg" alt="" loading="lazy" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover${nn ? '; object-position: ' + NPOS[n] : ''}">`; };
 /* hand-made artwork for plan stages (falls back to the drawn scenes) */
-const R_IMG = { jesus: 'n03', salvation: 'n12', mercy: 'n14', holy: 'n04', promises: 'n10', spirit: 'n15', daily: 'n01', hard: 'n11', live: 'n07', pfound: 'n09', pchar: 'n13', prel: 'n02', pwork: 'n06', pwise: 'n05', pres: 'n08' };
+const R_IMG = { creator: 'n18', jesus: 'n03', salvation: 'n12', mercy: 'n14', holy: 'n04', promises: 'n10', spirit: 'n15', daily: 'n01', hard: 'n11', live: 'n07', pfound: 'n09', pchar: 'n13', prel: 'n02', pwork: 'n06', pwise: 'n05', pres: 'n08' };
 const coverPic = (id, fb) => (LIBIMG.cover[id] ? lPic(LIBIMG.cover[id]) : fb);
 const secPic = (id, i, fb) => ((LIBIMG.sec[id] || [])[i] ? lPic(LIBIMG.sec[id][i]) : fb);
 const lib = () => (S.lib = S.lib || { read: {} });
@@ -2998,6 +3018,7 @@ function viewRDay(id, k) {
     <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="padding: 10px 18px; background: #FBFAF8; border-bottom: 1px solid #F1EEE9; font-size: 13px; color: #6B655D">Read in ${esc(S.profile.translation)}</div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div></section>
     <section style="${card(6, 16, 14)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Key verse · ${esc(pretty(d.verse))}</span><p data-verse="${esc(d.verse)}" style="margin: 0; font-family: Literata, Georgia, serif; font-size: 17px">…</p></section>
     <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Go deeper (optional)</summary><p style="margin: 0; padding: 0 18px 16px; color: #3A352F">${esc(d.insight)}</p></details>
+    ${commBox(rSet(p) === PRIN ? 'prin' : 'roots', id + '.' + k)}
     <section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-size: 18px">Questions</h2>${q}</section>
     <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Apply it today</span><p style="margin: 0">${esc(d.apply)}</p></section>
     <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic">${esc(d.prayer)}</p></section>
@@ -3430,7 +3451,7 @@ function splash() {
     const wordStyle = (on) => desk ? 'font-family:Outfit,sans-serif;font-size:17px;font-weight:600;transition:color .35s ease;color:' + (on ? '#1F1D1A' : '#B3AAA0') : 'font-family:Outfit,sans-serif;font-size:11px;font-weight:600;line-height:1.2;text-align:center;transition:color .35s ease;color:' + (on ? '#1F1D1A' : '#B3AAA0');
     const logo = desk
       ? `<div style="display: flex; align-items: center; gap: 24px"><span style="width: 120px; height: 120px; border-radius: 30px; background: #B85C0E; display: grid; place-items: center; flex: 0 0 auto">${LOGO(72)}</span><div style="display: flex; flex-direction: column; gap: 4px"><h1 style="font-size: 64px; font-weight: 700; letter-spacing: -.02em; line-height: 1">Remain</h1><span style="font-size: 20px; line-height: 1.3; color: #6B655D">Rooted in the Word.</span></div></div>`
-      : `<div style="display: flex; flex-direction: column; align-items: center; gap: 16px"><span style="width: 92px; height: 92px; border-radius: 23px; background: #B85C0E; display: grid; place-items: center">${LOGO(56)}</span><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center"><h1 style="font-size: 36px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05">Remain</h1><span style="font-size: 15px; line-height: 1.3; color: #6B655D">Rooted in the Word.</span></div></div>`;
+      : `<div style="display: flex; flex-direction: column; align-items: center; gap: 16px"><span style="width: 92px; height: 92px; border-radius: 23px; background: #B85C0E; display: grid; place-items: center">${LOGO(56)}</span><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center"><h1 style="font-size: 36px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05">Remain</h1><span style="font-size: 15px; line-height: 1.3; color: #6B655D">Rooted in the Word.</span><span style="font-size: 15px; line-height: 1.4; color: #1F1D1A; max-width: 300px; margin-top: 10px">Always know where to start. One clear step with God each day.</span></div></div>`;
     el.innerHTML = `${logo}
     <div style="width: 100%; ${desk ? 'max-width: 900px; gap: 32px' : 'gap: 22px'}; display: flex; flex-direction: column; align-items: center">
       <div role="progressbar" aria-label="Opening Remain" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" style="width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: ${desk ? 16 : 6}px">
@@ -3456,7 +3477,7 @@ function splash() {
   net.booting = true;
   const planP = fetch('data/plan.json').then((r) => r.json()).then((p) => { PLAN = p; return p; });
   net.planReady = planP;
-  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) { LIBIMG = im; const ns = new Set(Object.values(im.cover || {})); Object.values(im.sec || {}).forEach((a) => a.forEach((n) => ns.add(n))); ns.add('library'); setTimeout(() => ns.forEach((n) => { const i = new Image(); i.src = 'img/lib/' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '.jpg'; }), 600); } return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && (!net.booting || !S.onboarded)) route(); }).catch(() => {});
+  fetch('data/lib-images.json').then((r) => r.json()).catch(() => null).then((im) => { if (im) { LIBIMG = im; const ns = new Set(Object.values(im.cover || {})); Object.values(im.sec || {}).forEach((a) => a.forEach((n) => ns.add(n))); ns.add('library');  } return fetch('data/library.json'); }).then((r) => r.json()).then((j) => { LIB = j; if (/^#(library|lib)/.test(location.hash) && (!net.booting || !S.onboarded)) route(); }).catch(() => {});
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/principles.json').then((r) => r.json()).then((j) => { PRIN = j; if (/^#(prin|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
