@@ -166,3 +166,8 @@ input.vb[type=text]:focus{border-bottom-color:#B85C0E!important;box-shadow:none!
 input.vb.wob{animation:vwob .5s ease forwards;border-bottom-color:#C2410C!important;background:#FCE8E1}
 @keyframes vwob{0%{transform:none}15%{transform:translateX(-6px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px);color:#C2410C}100%{transform:none;color:transparent;opacity:.4}}
 @media (prefers-reduced-motion:reduce){.vb.wob,.vok{animation:none}}
+input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
+
+.gw{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#clock.gw{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#fvbody .vok{text-shadow:none}

@@ -10,6 +10,7 @@ import { MORE3 } from './questions3b.js';
 import { MORE4 } from './questions3c.js';
 import { MORE5 } from './questions3d.js';
 import { openRidge } from './ridge.js';
+import { makeRound, roundHtml, countBlanks, fvScore, FV_LEVELS, FV_DESC } from './fillverse.js';
 import { openClimb } from './journey.js';
 import { GREET as JGREET, RETURN as JRETURN } from './journey-msgs.js';
 const GQ = GQ0.concat(GQ1, MORE2, MORE3, MORE4, MORE5);
@@ -151,6 +152,7 @@ const topbar = (max, right) => `<header style="background: #FFFFFF; border-botto
   <div style="max-width: ${max}px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
     <a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #1F1D1A; font-weight: 500">${BACK_SVG}Back to today</a>${right || ''}</div></header>`;
 const page = (inner) => `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">${inner}</div>`;
+const flat = (gap) => `display: flex; flex-direction: column; gap: ${gap}px; padding: 18px 0 6px; border-top: 1px solid #E8E3DC`;
 const card = (gap, pad = 24, r = 18) => `background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: ${r}px; padding: ${pad}px; display: flex; flex-direction: column; gap: ${gap}px`;
 const eyebrow = (color = '#6B655D') => `font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: ${color}; font-weight: 600`;
 const chipBase = 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;';
@@ -1270,7 +1272,7 @@ function viewSettings() {
 <main style="max-width: 1000px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-direction: column; gap: 22px">
   <h1 style="font-size: 36px; font-weight: 600">Settings</h1>
 
-  <section style="background: #FBEEE2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+  <section style="padding: 18px 0 6px; border-top: 1px solid #E8E3DC; display: flex; flex-direction: column; gap: 18px">
     <div style="display: flex; flex-direction: column; gap: 4px">
       <h2 style="font-size: 20px; font-weight: 600">Fasting</h2>
       <span style="font-size: 14px; color: #6B4A2C">Choose the day and pattern that suit your work and health. Your plan, reminders and home page follow it.</span>
@@ -1288,22 +1290,22 @@ function viewSettings() {
       <label for="fEnd" style="${lab}">End<input id="fEnd" type="time" data-set="fasting.end" value="${f.end}" style="min-height: 44px; padding: 0 12px; border: 1px solid #E0C3A6; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A"></label>
       <label for="fType" style="${lab}">Type of fast<select id="fType" data-set="fasting.type" style="min-height: 44px; padding: 0 12px; border: 1px solid #E0C3A6; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A">${['Water only', 'One simple meal', 'Non-food fast (social media, TV)'].map((x) => `<option ${f.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
     </div>
-    <div style="padding: 14px 16px; border-radius: 12px; background: #FFFFFF; font-size: 14px; color: #3A2A1C">${summary}</div>
+    <div style="padding: 4px 0; font-size: 14px; color: #3A2A1C">${summary}</div>
     <span style="font-size: 13px; color: #6B4A2C">If you have a medical condition, take medication with food or are pregnant, speak to a health professional first, or choose a non-food fast.</span>
   </section>
 
-  <section id="reminders" style="${card(16)}; scroll-margin-top: 16px">
+  <section id="reminders" style="${flat(16)}; scroll-margin-top: 16px">
     <h2 style="font-size: 20px; font-weight: 600">Reminders</h2>
     ${(() => { const rh = rhythmOf(); const row = (st) => { const c = rh.steps[st.k]; return `<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #EFE7DC; ${rh.on ? '' : 'opacity: .5'}"><label style="display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer"><input type="checkbox" data-act="rhstep" data-k="${st.k}" ${c.on ? 'checked' : ''} style="width: 18px; height: 18px; flex: none; accent-color: #B85C0E"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px">${esc(st.label)}</span><span style="font-size: 13px; color: #6B655D">${esc(st.hint)}</span></span></label><input type="time" aria-label="${esc(st.label)} time" data-set="reminders.rhythm.steps.${st.k}.t" value="${c.t}" style="${inp}; width: 128px"></div>`; };
       return `<div style="display: flex; flex-direction: column; gap: 4px"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer"><input type="checkbox" data-act="rhon" ${rh.on ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E"><span style="font-weight: 600">Daily rhythm: nudges through your day</span></label><span style="font-size: 13px; color: #6B655D; margin: -2px 0 8px 28px">Short, personal nudges drawn from today\u2019s reading, your prayers and your goals. They work for every plan, every day.</span><label for="rhStart" style="${lab}">My day starts at<input id="rhStart" type="time" data-set="reminders.rhythm.start" value="${rh.start}" style="${inp}; max-width: 200px"></label><div style="margin-top: 6px">${RSTEPS.map(row).join('')}</div></div>`; })()}
     <label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" data-act="fasteve" ${r.fastEve ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">Remind me the evening before a fast</label>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid #EDE8E1">
       <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Get these reminders on your phone</span><span style="font-size: 13px; color: #6B655D">${net.push ? 'Notifications are on for this device. Reminders, invites and game results arrive even when Remain is closed.' : net.user ? 'Turn on notifications to get reminders, invites and game results even when Remain is closed. On iPhone, add Remain to your Home Screen first.' : 'Sign in to turn on notifications, or add the reminders to your phone\u2019s calendar.'}</span></span>
       <span style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600">${PUSHSW('pushSet')}<span>${net.push ? 'On' : 'Off'}</span></span><button type="button" data-act="ics" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Add to my calendar</button></span>
     </div>
   </section>
 
-  ${godSettings(card, lab, inp)}  <section style="${card(16)}">
+  ${godSettings(card, lab, inp)}  <section style="${flat(16)}">
     <h2 style="font-size: 20px; font-weight: 600">Reading</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
       <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px"><span id="verLabel" style="font-weight: 600">Bible in the app</span><div role="radiogroup" aria-labelledby="verLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${VERSIONS.map(([k, l]) => `<button type="button" role="radio" aria-checked="${p.translation === k}" data-act="version" data-v="${k}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; ${p.translation === k ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 14px; cursor: pointer; font-family: inherit">${esc(l)}</button>`).join('')}</div></div>
@@ -1316,7 +1318,7 @@ function viewSettings() {
     </div>
   </section>
 
-  <section style="${card(16)}">
+  <section style="${flat(16)}">
     <div style="display: flex; flex-direction: column; gap: 4px">
       <h2 style="font-size: 20px; font-weight: 600">Your journal backup</h2>
       <span style="font-size: 14px; color: #6B655D">Your answers and prayers are saved on this device. Keep a copy so nothing is lost.</span>
@@ -1327,14 +1329,14 @@ function viewSettings() {
       <span style="font-size: 13px; color: #6B655D">${S.lastBackup ? 'Last backup: ' + fmt(parseIso(S.lastBackup)) : 'No backup yet'}</span>
     </div>
     <label for="bEvery" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600">Remind me to back up<select id="bEvery" data-set="backupEvery" style="min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A">${['Every Sunday', 'Every month', 'Never'].map((x) => `<option ${S.backupEvery === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FBFAF8; border: 1px solid #F1EEE9">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid #EDE8E1">
       <span style="display: flex; flex-direction: column; flex: 1 1 280px; min-width: 0"><span style="font-weight: 600">Sync between Mac and phone</span><span style="font-size: 13px; color: #6B655D">${net.user ? (syncOn() ? 'On' : 'Off on this device') + ' · signed in as ' + esc(net.user.email || net.user.name) + (syncOn() && net.lastSync ? ' · synced ' + new Date(net.lastSync).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) : '') : 'Sign in to keep one journal on all your devices.'}</span></span>
       ${net.user ? SWITCH('syncSet', syncOn(), 'Sync between Mac and phone') : ''}
       <button type="button" data-act="${net.user ? 'signout' : 'signin'}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${net.user ? 'Sign out' : 'Turn on sync'}</button>
     </div>
   </section>
 
-  <section id="profileinfo" style="${card(14)}; scroll-margin-top: 16px">
+  <section id="profileinfo" style="${flat(14)}; scroll-margin-top: 16px">
     <h2 style="font-size: 20px; font-weight: 600">Profile and plan</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px">
       <label for="pName" style="${lab}">Your name<input id="pName" type="text" data-set="profile.name" value="${esc(p.name)}" style="${inp}"></label>
@@ -1883,17 +1885,17 @@ function viewGames() {
     </div>
 
     <aside style="min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start">
-      <section style="${card(12, 20)}">
+      <section style="${flat(12)}">
         <h3 style="font-size: 16px; font-weight: 600">Questions to try again</h3>
         <span style="font-size: 14px; color: #4A453F">${missed ? `${missed} ${missed === 1 ? 'question' : 'questions'} you missed will come back in your next games until you've got them.` : 'Questions you miss will come back in your next games until you’ve got them.'}</span>
         ${missed ? '<a href="#game/missed" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Practise missed questions</a>' : ''}
       </section>
-      <section style="${card(10, 20)}">
+      <section style="${flat(10)}">
         <h3 style="font-size: 16px; font-weight: 600">Head to head</h3>
         ${net.friends.filter((f) => h2hWith(f.uid).some((x) => x)).map((f) => { const [w, l] = h2hWith(f.uid); return `<div style="display: flex; justify-content: space-between; font-size: 14px; padding-top: 8px; border-top: 1px solid #F1EEE9"><span>You vs ${esc(f.name)}</span><span><strong>${w}</strong> – ${l}</span></div>`; }).join('') || '<span style="font-size: 14px; color: #4A453F; padding-top: 8px; border-top: 1px solid #F1EEE9">Play a friend and your record together will show here.</span>'}
         <span style="font-size: 12px; color: #6B655D">Wins and losses across all games with each friend</span>
       </section>
-      <section style="${card(10, 20)}">
+      <section style="${flat(10)}">
         <h3 style="font-size: 16px; font-weight: 600">Group challenges</h3>
         ${ch.map(([n, s2, both]) => `<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding-top: 8px; border-top: 1px solid #F1EEE9"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 14px">${n}</span><span style="font-size: 12px; color: #6B655D">${s2}</span></span><span style="${both ? BADGE_BOTH : BADGE_ONLINE}">${both ? 'Both' : 'Online'}</span></div>`).join('')}
       </section>
@@ -1901,38 +1903,57 @@ function viewGames() {
   </div>
 </main>`);
 }
-const gs = { gid: null, scope: 1, who: 0, qi: 1, tsec: 60, tno: false, lvl: 1, tab: 0 };
-function phoneCol(inner) { return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center"><div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">${inner}</div></div>`; }
+const gs = { gid: null, scope: 1, who: 0, qi: 1, tsec: 60, tno: false, lvl: 1, tab: 0, fmode: 0 };
+const FVN = [1, 2, 3, 5];
+const BGA = [0.32, 0.46, 0.26, 0.06, 0.05, 0.05, 0.22, 0.06, 0.22, 0.12, 0.09, 0.5, 0.39, 0.19, 0.05, 0.05, 0.16, 0.31, 0.6, 0.05]; // dark tint per picture: brighter pictures get more, so the white text stays readable
+const BGN = 20; let gbg = Math.floor(Math.random() * BGN) + 1, prevRoute = '';
+const hashN = (x) => { let h = 7; for (const c of String(x)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// One picture per game: chosen when a game is opened, kept through play and results. Friend games use the game id, so everyone sees the same one.
+function newGameBg() { let n; do { n = Math.floor(Math.random() * BGN) + 1; } while (n === gbg); gbg = n; }
+function gameBgNow() {
+  const h = location.hash.slice(1).split('/');
+  if (['lobby', 'wait', 'mpresults'].includes(h[0]) && h[1]) return hashN(h[1]) % BGN + 1;
+  if (game && game.mp) return hashN(game.mp) % BGN + 1;
+  return gbg;
+}
+function phoneCol(inner) {
+  const h0 = location.hash.slice(1).split('/')[0], playing = h0 === 'play', inGame = playing || h0 === 'results' || h0 === 'wait';
+  const bgd = inGame ? `<div aria-hidden="true" style="position: fixed; inset: 0; background: ${playing ? `linear-gradient(180deg, rgba(16,13,10,${BGA[gameBgNow() - 1]}), rgba(16,13,10,${Math.min(.7, BGA[gameBgNow() - 1] + .25)}))` : 'linear-gradient(180deg, rgba(247,245,242,.82), rgba(247,245,242,.92))'}, url(img/bg/b${gameBgNow()}.jpg) center / cover; pointer-events: none"></div>` : '';
+  return `<div style="position: relative; min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center">${bgd}<div style="position: relative; width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">${inner}</div></div>`;
+}
 function viewGameSetup(gid) {
   const info = gameInfo(gid); if (!info) return viewGames();
-  if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, tsec: 60, tno: false, lvl: MATURE.includes(gid) ? 1 : 0 });
-  const counts = [5, 10, 15, 20];
+  if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, tsec: gid === 'fillverse' ? 90 : 60, tno: false, lvl: gid === 'fillverse' ? 1 : MATURE.includes(gid) ? 1 : 0, fmode: 0 });
+  const counts = [5, 10, 15, 20], fv = gid === 'fillverse';
   if (gs.who !== 0) gs.tno = false;
-  const cardS = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:10px 14px;border-radius:12px;cursor:pointer;color:#1F1D1A;font-size:14px;font-family:inherit;' + (on ? 'border:2px solid #B85C0E;background:#FFFBF6' : 'border:1px solid #E1DBD2;background:#FFFFFF');
-  const seg = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
-  const segWrap = (n) => `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#EDE8E1`;
+  const row = (on) => 'display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 0;border:0;border-bottom:1px solid #EDE8E1;background:transparent;cursor:pointer;color:#1F1D1A;font-size:15px;font-family:inherit';
+  const dot = (on) => `<span aria-hidden="true" style="flex:0 0 18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid ${on ? '#B85C0E' : '#C9C1B6'};display:grid;place-items:center">${on ? '<span style="width:8px;height:8px;border-radius:50%;background:#B85C0E"></span>' : ''}</span>`;
+  const chip = (on) => 'min-height:36px;padding:0 18px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit;' + (on ? 'border:0;background:#2B2723;color:#FFFFFF;font-weight:600' : 'border:1px solid #D9D2C8;background:transparent;color:#4A453F');
+  const seg = (on) => 'min-height:32px;border:0;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
+  const segWrap = (n) => `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:3px;padding:3px;border-radius:10px;background:#EDE8E1`;
+  const lab = (t) => `<span style="font-weight: 600">${t}</span>`;
   const cw = WEEKS[weekOfN(curN())];
   const scopes = [['This week', shortTitle(cw)], ['This week + earlier weeks', 'Everything you’ve read so far · ' + Math.max(1, Math.min(todayN(), DAYS.length)) + ' days'], ['The whole Bible', 'Includes parts you haven’t read yet']];
   const whos = [['Alone', 'Works offline'], ['With friends, live', 'Online · invite friends in the app'], ['With friends, in your own time', 'Online · results when everyone’s done']];
-  const group = (label, key, cur, list, from = 0) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="display: flex; flex-direction: column; gap: 6px">${list.map((x, i) => i < from ? '' : `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${cardS(i === cur)}"><span style="font-weight: 600">${x[0]}</span><span style="font-size: 12px; color: #6B655D">${x[1]}</span></button>`).join('')}</div></div>`;
+  const group = (label, key, cur, list, from = 0) => `<div style="display: flex; flex-direction: column; gap: 2px">${lab(label)}<div role="radiogroup" aria-label="${label}" style="display: flex; flex-direction: column">${list.map((x, i) => i < from ? '' : `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${row(i === cur)}">${dot(i === cur)}<span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:${i === cur ? 600 : 500}">${x[0]}</span><span style="font-size: 12px; color: #6B655D">${x[1]}</span></span></button>`).join('')}</div></div>`;
   const segs = (label, key, cur, list) => `<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 600">${label}</span><div role="radiogroup" aria-label="${label}" style="${segWrap(list.length)}">${list.map((x, i) => `<button type="button" role="radio" aria-checked="${i === cur}" data-act="gset" data-k="${key}" data-v="${i}" style="${seg(i === cur)}">${x}</button>`).join('')}</div></div>`;
   const tLabel = gs.tno ? 'No timer' : tName(gs.tsec), friends = gs.who > 0;
-  const summary = counts[gs.qi] + ' questions · ' + (tLabel === 'No timer' ? 'take as long as you like' : '<span id="tsum">' + tLabel + '</span> for the whole game, one countdown') + '. Tap an answer and the next question appears. Your score and all the answers, with explanations and where they’re found, show at the end.';
+  const summary = fv ? FVN[gs.qi] + (FVN[gs.qi] === 1 ? ' verse · ' : ' verses · ') + (tLabel === 'No timer' ? 'take as long as you like' : '<span id="tsum">' + tLabel + '</span> for the whole game') + '. Type the missing ' + (gs.fmode ? 'letters' : 'words') + '. Right ones turn green and stay. Wrong ones shake and clear. Most correct wins; with friends, everyone agrees the time first.' : counts[gs.qi] + ' questions · ' + (tLabel === 'No timer' ? 'take as long as you like' : '<span id="tsum">' + tLabel + '</span> for the whole game, one countdown') + '. Tap an answer and the next question appears. Your score and all the answers, with explanations and where they’re found, show at the end.';
   return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
     <a href="#games" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
     <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${gid === 'missed' ? 'Practice' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span><h1 style="font-size: 21px; font-weight: 600">${esc(info[1])}</h1></div>
   </div>
-  ${gid === 'missed' ? '' : group('Questions from', 'scope', gs.scope, scopes)}
+  ${gid === 'missed' ? '' : group(fv ? 'Verses from' : 'Questions from', 'scope', gs.scope, scopes)}
   ${group('Play', 'who', gs.who, whos, info[3] ? 1 : 0)}
-  ${segs('Number of questions', 'qi', gs.qi, counts.map(String))}
+  ${fv ? segs('Fill in', 'fmode', gs.fmode, ['Words', 'Letters']) + `<span style="margin-top: -8px; font-size: 13px; color: #6B655D">${FV_DESC[gs.fmode][1]}</span>` + segs('Verses in this game', 'qi', gs.qi, FVN.map(String)) : segs('Number of questions', 'qi', gs.qi, counts.map(String))}
   <div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-weight: 600">Time for the whole game</span><span id="tread" style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; color: #B85C0E; font-variant-numeric: tabular-nums">${gs.tno ? 'No timer' : tName(gs.tsec)}</span></div>
-    <div style="padding: 12px 14px; border-radius: 12px; background: #EDE8E1; display: flex; flex-direction: column; gap: 8px; ${gs.tno ? 'opacity: .45' : ''}"><input id="tslide" type="range" min="10" max="600" step="5" value="${gs.tsec}" ${gs.tno ? 'disabled' : ''} aria-label="Time for the whole game, in seconds" style="width: 100%; height: 36px; accent-color: #B85C0E"><div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B655D"><span>10 sec</span><span>5 min</span><span>10 min</span></div></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; ${gs.tno ? 'opacity: .45' : ''}"><input id="tslide" type="range" min="10" max="600" step="5" value="${gs.tsec}" ${gs.tno ? 'disabled' : ''} aria-label="Time for the whole game, in seconds" style="width: 100%; height: 36px; accent-color: #B85C0E"><div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B655D"><span>10 sec</span><span>5 min</span><span>10 min</span></div></div>
     ${gs.who === 0 ? `<button type="button" role="switch" aria-checked="${gs.tno}" data-act="tno" style="min-height: 44px; border-radius: 12px; font-size: 14px; font-family: inherit; cursor: pointer; ${gs.tno ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; color: #1F1D1A">No timer, take as long as you like</button>` : ''}</div>
-  ${segs('Difficulty', 'lvl', gs.lvl, LEVELS)}
+  ${segs('Difficulty', 'lvl', gs.lvl, fv ? FV_LEVELS : LEVELS)}${fv ? `<span style="margin-top: -8px; font-size: 13px; color: #6B655D">${['About a quarter', 'About half', 'About two thirds'][gs.lvl]} of the ${gs.fmode ? 'letters' : 'words'} are hidden. Never all of them.</span>` : ''}
   <div style="padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC; font-size: 13px; color: #3A3530">${summary}</div>
   ${friends && !net.user ? '<div style="padding: 12px 14px; border-radius: 12px; background: #FBEEE2; font-size: 13px; color: #5A3410">Sign in to play with friends. It\u2019s free and keeps your journal synced too.</div>' : ''}
   ${info[3] && !friends ? '' : ''}
-  <button type="button" data-act="${friends ? (net.user ? 'toinvite' : 'signin') : 'gstart'}" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">${friends ? (net.user ? 'Choose friends to invite' : 'Sign in to play with friends') : 'Start game'}</button>`);
+  <button type="button" data-act="${friends ? (net.user ? 'toinvite' : 'signin') : 'gstart'}" style="margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">${friends ? (net.user ? 'Choose friends to invite' : 'Sign in to play with friends') : 'Start game'}</button>`);
 }
 let game = null, gameTimer = null;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1974,7 +1995,19 @@ async function genVerseQs(weeks, gid, want) {
   });
   return shuffle(out).slice(0, want);
 }
+async function buildFill() {
+  const cw = weekOfN(curN()), cur = WEEKS[cw], want = FVN[gs.qi] || 2;
+  const reached = WEEKS.slice(0, cw + 1), earlier = shuffle(reached.filter((w) => w !== cur));
+  let order = gs.scope === 0 ? [cur] : gs.scope === 1 ? [cur, ...earlier] : shuffle(WEEKS.slice());
+  let note = '';
+  if (order.length < want) { order = order.concat(earlier.filter((w) => !order.includes(w))); note = 'This week has one memory verse, so the rest come from earlier weeks.'; }
+  const pick = order.slice(0, want);
+  const texts = await Promise.all(pick.map((w) => verseText(w.verse)));
+  const qs = pick.map((w, k) => (texts[k] ? makeRound(pretty(w.verse), texts[k], gs.fmode, gs.lvl) : null)).filter(Boolean);
+  return { qs, note };
+}
 async function buildQuestions() {
+  if (gs.gid === 'fillverse') return buildFill();
   const counts = [5, 10, 15, 20], want = counts[gs.qi], gid = gs.gid, lvl = gs.lvl + 1;
   const cw = weekOfN(curN()), reached = WEEKS.slice(0, cw + 1).map((w) => w.id), all = WEEKS.map((w) => w.id);
   const inScope = (q) => gs.scope === 0 ? q.w === WEEKS[cw].id : gs.scope === 1 ? reached.includes(q.w) : (q.w == null || all.includes(q.w));
@@ -2024,16 +2057,18 @@ async function startGame() {
   const counts = [5, 10, 15, 20];
   const limit = gs.tno ? 0 : gs.tsec;
   game = { gid: gs.gid, qs, note, i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
+  if (gs.gid === 'fillverse') Object.assign(game, { fmode: gs.fmode, flvl: gs.lvl, slips: 0, okSet: {}, total: countBlanks(qs) });
   location.hash = '#play';
 }
 function viewPlay() {
   if (!game) return viewGames();
+  if (game.gid === 'fillverse') return viewFillPlay();
   const g = game, info = gameInfo(g.gid), q = g.qs[Math.min(g.i, g.qs.length - 1)];
   const low = g.limit && g.left <= 20;
   return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-    <span style="font-size: 13px; font-weight: 600">Question ${g.i + 1} of ${g.qs.length}</span>
-    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: ${g.mp ? '#E4ECF4' : '#E3EFE6'}; color: ${g.mp ? '#2C4A66' : '#2F5F3E'}; font-weight: 600">${g.mp ? ((gameById(g.mp) || {}).mode === 'live' ? 'Live' : 'Own time') + ' · ' + LEVELS[(gameById(g.mp) || gs).lvl] : 'Solo · ' + LEVELS[gs.lvl]}</span>
-    <span id="clock" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:${low ? '#C2410C' : '#1F1D1A'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(g.left) : mmss(g.used)}</span></span>
+    <span class="gw" style="font-size: 13px; font-weight: 600">Question ${g.i + 1} of ${g.qs.length}</span>
+    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: ${g.mp ? '#E4ECF4' : '#E3EFE6'}; color: ${g.mp ? '#2C4A66' : '#2F5F3E'}; font-weight: 600">${g.mp ? ((gameById(g.mp) || {}).mode === 'live' ? 'Live' : 'Own time') + ' · ' + LEVELS[(gameById(g.mp) || gs).lvl] : 'Solo · ' + (gs.gid === 'fillverse' ? FV_LEVELS : LEVELS)[gs.lvl]}</span>
+    <span id="clock" class="gw" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:${low ? '#C2410C' : '#1F1D1A'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(g.left) : mmss(g.used)}</span></span>
   </div>
   <div style="height: 6px; border-radius: 3px; background: #EDE8E1; overflow: hidden"><div id="timebar" style="height:100%;transition:width 1s linear;width:${g.limit ? g.left / g.limit * 100 : g.i / g.qs.length * 100}%;background:${low ? '#C2410C' : '#C9650F'}"></div></div>
   <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
@@ -2043,8 +2078,90 @@ function viewPlay() {
       <h1 style="font-size: 20px; font-weight: 600; line-height: 1.35">${esc(q.q)}</h1>
     </section>
     <div style="display: flex; flex-direction: column; gap: 8px">${q.opts.map((t, k) => `<button type="button" data-act="gpick" data-k="${k}" style="display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:14px;font-size:15px;color:#1F1D1A;cursor:pointer;font-family:inherit;transition:background .15s;${g.flash === k ? 'border:2px solid #B85C0E;background:#FBEEE2' : 'border:1px solid #E1DBD2;background:#FFFFFF'}"><span style="flex: 0 0 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; background: #F1EEE9; color: #4A453F">${'ABC'[k]}</span><span style="flex: 1; text-align: left">${esc(t)}</span></button>`).join('')}</div>
-    <span style="margin-top: auto; text-align: center; font-size: 12px; color: #6B655D">Answers and scores are shown when the game ends</span>
-    <button type="button" data-act="gquit" style="align-self: center; min-height: 36px; border: 0; background: transparent; font-size: 13px; color: #6B655D; text-decoration: underline">End game</button>
+    <span class="gw" style="margin-top: auto; text-align: center; font-size: 12px; color: #6B655D">Answers and scores are shown when the game ends</span>
+    <button type="button" data-act="gquit" class="gw" style="align-self: center; min-height: 36px; border: 0; background: transparent; font-size: 13px; color: #6B655D; text-decoration: underline">End game</button>
+  </div>`);
+}
+const fvRight = (g) => (g.picks || []).reduce((n, x) => n + (x || 0), 0);
+function viewFillPlay() {
+  const g = game, r = g.qs[Math.min(g.i, g.qs.length - 1)], low = g.limit && g.left <= 20, left = r.hid.length - Object.keys(g.okSet || {}).length;
+  const modeTxt = g.mp ? ((gameById(g.mp) || {}).mode === 'live' ? 'Live' : 'Own time') : 'Solo';
+  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span class="gw" style="font-size: 13px; font-weight: 600">Verse ${g.i + 1} of ${g.qs.length}</span>
+    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: ${g.mp ? '#E4ECF4' : '#E3EFE6'}; color: ${g.mp ? '#2C4A66' : '#2F5F3E'}; font-weight: 600">${modeTxt} · ${FV_LEVELS[g.flvl]} · ${g.fmode ? 'Letters' : 'Words'}</span>
+    <span id="clock" class="gw" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:${low ? '#C2410C' : '#1F1D1A'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(g.left) : mmss(g.used)}</span></span>
+  </div>
+  <div style="height: 6px; border-radius: 3px; background: #EDE8E1; overflow: hidden"><div id="timebar" style="height:100%;transition:width 1s linear;width:${g.limit ? g.left / g.limit * 100 : g.i / g.qs.length * 100}%;background:${low ? '#C2410C' : '#C9650F'}"></div></div>
+  <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+    <div style="display: flex; gap: 6px">${g.qs.map((_, k) => `<span style="flex:1;height:6px;border-radius:3px;background:${k < g.i ? '#2B2723' : k === g.i ? '#C9650F' : '#E1DBD2'}"></span>`).join('')}</div>
+    <span class="gw" style="font-size: 13px; font-weight: 600">${esc(r.ref)}</span>
+    <p id="fvbody" class="gw" style="margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 21px; line-height: 1.9; word-break: normal">${roundHtml(r, g.okSet)}</p>
+    <span id="fvnote" class="gw" role="status" style="font-size: 13px; color: #6B655D">${g.fmode ? 'Type each missing letter.' : 'Type each missing word.'} <span id="fvleft">${left}</span> to go in this verse.</span>
+    <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between">
+      <button type="button" data-act="fvskip" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">${g.i + 1 >= g.qs.length ? 'Finish' : 'Skip this verse'}</button>
+      <button type="button" data-act="gquit" class="gw" style="min-height: 36px; border: 0; background: transparent; font-size: 13px; color: #6B655D; text-decoration: underline">End game</button>
+    </div>
+  </div>`);
+}
+function fvNext() {
+  if (!game || game.done || game.adv) return;
+  game.adv = true;
+  game.picks[game.i] = game.picks[game.i] || 0;
+  game.i++; game.okSet = {};
+  if (game.mp && C) C.setPlayer(game.mp, { i: game.i, picks: game.picks }).catch(() => {});
+  const last = game.i >= game.qs.length;
+  setTimeout(() => {
+    game.adv = false;
+    if (!game || game.done) return;
+    if (last) { endGame(); return; }
+    app().innerHTML = viewPlay(); window.scrollTo(0, 0);
+    const f = document.querySelector('#fvbody input.fv'); if (f && !isPhone()) f.focus();
+  }, 650);
+}
+function fvCheck(inp, force) {
+  if (!game || game.done || game.gid !== 'fillverse' || !inp || inp.dataset.busy || game.adv) return;
+  const v = vnorm(inp.value), t = vnorm(inp.dataset.a);
+  if (!v) return;
+  if (v === t) {
+    inp.dataset.busy = '1'; game.okSet[+inp.dataset.k] = true; game.picks[game.i] = (game.picks[game.i] || 0) + 1;
+    const sp = document.createElement('span'); sp.className = 'vok'; sp.textContent = inp.dataset.a; inp.replaceWith(sp);
+    const nx = document.querySelector('#fvbody input.fv'), n = document.getElementById('fvleft'), nt = document.getElementById('fvnote');
+    if (n) n.textContent = document.querySelectorAll('#fvbody input.fv').length;
+    if (nt) nt.style.removeProperty('color');
+    if (nx) nx.focus(); else { if (nt) { nt.innerHTML = '<strong style="color:#2F5F3E">Verse complete</strong>'; } fvNext(); }
+  } else if (force || v.length >= t.length) {
+    inp.dataset.busy = '1'; game.slips = (game.slips || 0) + 1; inp.classList.add('wob');
+    const nt = document.getElementById('fvnote'); if (nt) { nt.textContent = 'Not quite. Type the correct ' + (game.fmode ? 'letter.' : 'word.'); nt.style.setProperty('color', '#FFB4A0', 'important'); }
+    setTimeout(() => { inp.value = ''; inp.classList.remove('wob'); delete inp.dataset.busy; if (document.activeElement !== inp) inp.focus(); }, 520);
+  }
+}
+document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('fv')) fvCheck(e.target, false); });
+document.addEventListener('keydown', (e) => { const t = e.target; if (t.classList && t.classList.contains('fv') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fvCheck(t, true); } });
+function fvFinishNums(g) {
+  g.right = fvRight(g); g.total = countBlanks(g.qs);
+  const finished = g.i >= g.qs.length;
+  g.score = fvScore(g.right, g.slips || 0, g.limit ? g.limit - g.used : 0, finished);
+}
+function viewFillResults() {
+  const g = game, best = gstore().best.fillverse, pct = g.total ? g.right / g.total : 0;
+  const title = pct === 1 ? 'Every blank right!' : g.newBest && g.prevBest ? 'A new personal best!' : 'You filled ' + g.right + ' of ' + g.total;
+  const cell = (n, l) => `<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 24px; font-variant-numeric: tabular-nums">${n}</span><span style="font-size: 12px; color: #CFC8BE">${l}</span></div>`;
+  return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">Fill the Verse · ${FV_LEVELS[g.flvl]} · ${g.fmode ? 'Letters' : 'Words'} · ${g.limit ? mmss(g.limit) : 'no timer'}</span>
+      <h1 style="font-size: 26px; font-weight: 700">${title}</h1>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">${cell(g.right + '/' + g.total, 'right')}${cell(g.slips || 0, 'slips')}${cell(mmss(g.used), 'time')}${cell(g.score, 'score')}</div>
+    <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = 100 per blank, minus 30 per slip, plus a bonus for time left when you finish every verse</span>
+  </section>
+  ${best ? `<span style="font-size: 13px; color: #6B655D; text-align: center">${g.newBest ? (g.prevBest ? 'You beat your old best of ' + g.prevBest.score + '.' : 'Your first score in this game.') : 'Personal best: ' + best.score + ' on ' + dm(parseIso(best.date)) + '.'}</span>` : ''}
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="font-size: 17px; font-weight: 600">The verses</h2>
+    ${g.qs.map((r, i) => `<article style="padding: 12px 0; border-top: 1px solid #E8E3DC; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #6B655D">${esc(r.ref)} · ${g.picks[i] || 0} of ${r.hid.length} filled</span><span style="font-size: 15px; line-height: 1.55">${esc(r.text)}</span></article>`).join('')}
+  </section>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+    <a href="#game/fillverse" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px">Play again</a>
+    <a href="#games" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; text-decoration: none; font-size: 15px">Back to games</a>
   </div>`);
 }
 function tickGame() {
@@ -2067,6 +2184,12 @@ function endGame() {
   game.used = Math.min(game.limit || 1e9, Math.round((Date.now() - game.started) / 1000));
   if (game.mp) { endMp(); return; }
   const st = gstore();
+  if (game.gid === 'fillverse') {
+    fvFinishNums(game);
+    const b = st.best.fillverse; game.prevBest = b; game.newBest = !b || game.score > b.score;
+    if (game.newBest) st.best.fillverse = { score: game.score, right: game.right, total: game.total, time: game.used, date: iso(today()) };
+    save(true); location.hash = '#results'; return;
+  }
   game.right = game.qs.filter((q, i) => game.picks[i] === q.right).length;
   game.score = game.right * 1000 + (game.limit ? Math.max(0, game.limit - game.used) * 10 : 0);
   game.qs.forEach((q, i) => { if (q.gen) return; const id = qid(GQ.find((x) => x.q === q.q && x.g === q.g)); if (id < 0) return; if (game.picks[i] === q.right) st.missed = st.missed.filter((x) => x !== id); else if (!st.missed.includes(id)) st.missed.push(id); });
@@ -2079,6 +2202,7 @@ function endGame() {
 }
 function viewResults() {
   if (!game || !game.done) return viewGames();
+  if (game.gid === 'fillverse') return viewFillResults();
   const g = game, info = gameInfo(g.gid), best = gstore().best[g.gid];
   const tag = `${info[1]} · ${g.qs.length} questions · ${g.limit ? mmss(g.limit) : 'no timer'}`;
   const title = g.right === g.qs.length ? 'Perfect score!' : g.newBest && g.prevBest ? 'A new personal best!' : 'You got ' + g.right + ' of ' + g.qs.length;
@@ -2124,7 +2248,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 59;
+const APPV = 60;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2521,7 +2645,7 @@ function viewInvite() {
   const n = Object.keys(inv.sel).filter((k) => inv.sel[k]).length;
   return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
     <a href="#game/${gs.gid}" aria-label="Back to setup" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(info[1])} · ${gs.who === 1 ? 'Live' : 'In your own time'} · ${LEVELS[gs.lvl]}</span><h1 style="font-size: 21px; font-weight: 600">Invite friends to play</h1></div>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(info[1])} · ${gs.who === 1 ? 'Live' : 'In your own time'} · ${(gs.gid === 'fillverse' ? FV_LEVELS : LEVELS)[gs.lvl]}</span><h1 style="font-size: 21px; font-weight: 600">Invite friends to play</h1></div>
   </div>
   <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
     <div style="display: flex; flex-direction: column; gap: 6px">
@@ -2546,11 +2670,42 @@ function playerRows(g, mode) {
     let st, label;
     if (mode === 'lobby') { st = !p ? 'invited' : p.declined ? 'not now' : 'joined'; label = id === g.host ? 'Ready' : !p ? 'Invited…' : p.declined ? 'Not now' : 'Joined'; }
     else { st = p && p.done ? 'done' : p && p.declined ? 'not now' : 'playing'; label = p && p.done ? 'Done' : p && p.declined ? 'Not now' : !p ? 'Invited' : (p.i || 0) + '/' + g.qs.length; }
-    const sub = mode === 'lobby' ? '' : p && p.done ? 'Finished in ' + mmss(p.used || 0) : p && !p.declined ? 'On question ' + Math.min((p.i || 0) + 1, g.qs.length) + ' of ' + g.qs.length : p && p.declined ? 'Not playing this time' : 'Hasn’t joined yet';
-    return `<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E3DC">
+    const sub = mode === 'lobby' ? '' : p && p.done ? 'Finished in ' + mmss(p.used || 0) : p && !p.declined ? 'On ' + (g.gid === 'fillverse' ? 'verse ' : 'question ') + Math.min((p.i || 0) + 1, g.qs.length) + ' of ' + g.qs.length : p && p.declined ? 'Not playing this time' : 'Hasn’t joined yet';
+    return `<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EDE8E1">
           <span style="width: 40px; height: 40px; border-radius: 50%; background: #2B2723; color: #F7F5F2; display: grid; place-items: center; font-weight: 600">${initial(id === myId() ? (S.profile.name || 'Y') : g.names[id])}</span>
           <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600">${esc(name)}</span>${sub ? `<span style="font-size: 12px; color: #6B655D">${sub}</span>` : ''}</span>
           <span style="${pchip(st)}">${label}</span></div>`; }).join('');
+}
+const lob = { open: false, sec: 90 };
+// The time on the table is the most recent suggestion. Everyone who has joined must have agreed to it before anyone plays.
+function wantOf(g) {
+  let best = null;
+  activePlayers(g).forEach((u) => { const p = g.players[u]; if (p.want != null && (!best || (p.wantAt || 0) >= best.at)) best = { sec: p.want, by: u, at: p.wantAt || 0 }; });
+  return best || { sec: g.limit, by: g.host, at: 0 };
+}
+const timeReady = (g) => { if (!g.negot) return true; const ac = activePlayers(g), pr = wantOf(g); return ac.length >= 2 && ac.every((u) => g.players[u].want === pr.sec); };
+const lockedTime = (g) => g.status === 'live' || activePlayers(g).some((u) => g.players[u].started);
+async function sendWant(g, sec) {
+  const prev = wantOf(g);
+  try { await C.setPlayer(g.id, { want: sec, wantAt: Date.now() }); } catch (e) { toast('Couldn’t send that. Check your connection.'); return; }
+  if (sec !== prev.sec) {
+    toast('Sent. Waiting for the others to agree.');
+    activePlayers(g).filter((u) => u !== myId()).forEach((u) => C.notify(u, { type: 'game', game: g.id, title: (S.profile.name || 'A friend') + ' suggested ' + tName(sec), body: g.title + ': agree to the time or suggest another.' }).catch(() => {}));
+  }
+}
+function timeBlock(g) {
+  const pr = wantOf(g), ready = timeReady(g), locked = lockedTime(g), me = (g.players || {})[myId()] || {}, mine = me.want === pr.sec;
+  const chip = (u) => { const p = g.players[u], w = p.want; const on = w === pr.sec; return `<span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid #F1EEE9"><span>${esc(u === myId() ? 'You' : g.names[u] || 'Friend')}</span><span style="font-weight: 600; color: ${on ? '#2F5F3E' : '#8A4A12'}">${on ? 'Agreed' : w == null ? 'Not yet' : 'Wants ' + tName(w)}</span></span>`; };
+  const pill = 'display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-family: inherit; cursor: pointer;';
+  return `<section style="display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid #E8E3DC; border-bottom: 1px solid #E8E3DC">
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-weight: 600">Time for the game</span><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 22px">${tName(pr.sec)}</span></div>
+    <span style="font-size: 13px; color: #6B655D">${locked ? 'The time is set, the game has started.' : ready ? 'Everyone has agreed.' : (pr.by === myId() ? 'You suggested this. Waiting for the others to agree.' : esc(g.names[pr.by] || 'A friend') + ' suggested this time.')}</span>
+    ${activePlayers(g).map(chip).join('')}
+    ${locked ? '' : `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 6px">
+      ${mine ? '' : `<button type="button" data-act="agreetime" data-id="${g.id}" style="${pill} border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600">Agree to ${tName(pr.sec)}</button>`}
+      <button type="button" data-act="timeopen" data-id="${g.id}" style="border: 0; background: transparent; padding: 6px 0; font-size: 14px; color: #8A440A; text-decoration: underline; font-family: inherit; cursor: pointer">${lob.open ? 'Cancel' : 'Suggest another time'}</button></div>
+    ${lob.open ? `<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><div style="display: flex; justify-content: space-between"><span style="font-size: 13px; color: #6B655D">Your suggestion</span><strong id="cread">${tName(lob.sec)}</strong></div><input id="ctime" type="range" min="10" max="600" step="5" value="${lob.sec}" aria-label="Suggested time" style="width: 100%; accent-color: #B85C0E"><div><button type="button" data-act="sendtime" data-id="${g.id}" style="${pill} border: 0; background: #2B2723; color: #FFFFFF; font-weight: 600">Send ${'suggestion'}</button></div></div>` : ''}`}
+  </section>`;
 }
 function viewLobby(id) {
   const g = gameById(id);
@@ -2559,30 +2714,40 @@ function viewLobby(id) {
   const host = g.host === myId();
   return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
     <a href="#games" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(g.title)} · ${g.mode === 'live' ? 'Live' : 'In your own time'} · ${LEVELS[g.lvl]}</span><h1 style="font-size: 21px; font-weight: 600">${host ? 'Waiting for friends' : 'Waiting for ' + esc(g.names[g.host]) + ' to start'}</h1></div>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B655D">${esc(g.title)} · ${g.mode === 'live' ? 'Live' : 'In your own time'} · ${lvlName(g)}</span><h1 style="font-size: 21px; font-weight: 600">${host ? 'Waiting for friends' : g.mode === 'live' || !g.negot ? 'Waiting for ' + esc(g.names[g.host]) + ' to start' : 'Agree on the time'}</h1></div>
   </div>
   <div style="display: flex; flex-direction: column; gap: 12px; flex: 1">
-    <span style="color: #3A3530">${host ? 'Invites sent. Friends see them in the app and get a notification.' : 'You’ve joined. The game starts when ' + esc(g.names[g.host]) + ' is ready.'}</span>
+    <span style="color: #3A3530">${host ? 'Invites sent. Friends see them in the app and get a notification.' : (g.mode === 'live' || !g.negot ? 'You’ve joined. The game starts when ' + esc(g.names[g.host]) + ' is ready.' : 'You’ve joined. Agree on the time, then play whenever you like.')}</span>
     ${playerRows(g, 'lobby')}
-    <span style="font-size: 13px; color: #6B655D">${joined} of ${g.invited.length} joined. ${host ? 'Start whenever you’re ready; anyone who joins late can still play.' : ''}</span>
-    ${host ? `<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
-      <button type="button" data-act="mpstart" data-id="${g.id}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 700; font-size: 16px">Start game</button>
-      <a href="#invite" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; text-decoration: none">Invite more friends</a>
+    <span style="font-size: 13px; color: #6B655D">${joined} of ${g.invited.length} joined. ${host && g.mode === 'live' ? 'Start when everyone has agreed on the time; anyone who joins late can still play.' : ''}</span>
+    ${g.negot ? timeBlock(g) : ''}
+    ${g.negot && g.mode !== 'live' ? `<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">${(timeReady(g) || lockedTime(g)) ? `<button type="button" data-act="mpplay" data-id="${g.id}" style="display: flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 44px; padding: 0 26px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Play now · ${tName(wantOf(g).sec)}</button>` : '<span style="text-align: center; font-size: 14px; color: #6B655D">You can play as soon as everyone agrees on the time.</span>'}${host ? '<a href="#invite" style="align-self: center; font-size: 14px; color: #8A440A">Invite more friends</a>' : ''}</div>` : ''}
+    ${host && !(g.negot && g.mode !== 'live') ? `<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <button type="button" data-act="mpstart" data-id="${g.id}" ${g.negot && !timeReady(g) ? 'disabled' : ''} style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 26px; border-radius: 999px; border: 0; background: ${g.negot && !timeReady(g) ? '#EDE8E1' : '#B85C0E'}; color: ${g.negot && !timeReady(g) ? '#8A8178' : '#FFFFFF'}; font-weight: 600; font-size: 15px">${g.negot && !timeReady(g) ? 'Waiting for everyone to agree on the time' : 'Start game'}</button>
+      <a href="#invite" style="align-self: flex-start; font-size: 14px; color: #8A440A">Invite more friends</a>
     </div>` : ''}
   </div>`);
 }
 function playMp(g) {
-  const limit = g.limit || 0;
+  const limit = g.negot ? wantOf(g).sec : (g.limit || 0);
   game = { gid: g.gid, mp: g.id, qs: g.qs, note: '', i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
+  if (g.gid === 'fillverse') Object.assign(game, { fmode: g.fmode || 0, flvl: g.lvl, slips: 0, okSet: {}, total: g.total || countBlanks(g.qs) });
   location.hash = '#play';
 }
 async function endMp() {
+  if (game.gid === 'fillverse') {
+    const g = game; fvFinishNums(g);
+    try { await C.setPlayer(g.mp, { done: true, i: g.i, picks: g.picks.map((x) => x || 0), right: g.right, score: g.score, used: g.used, slips: g.slips || 0 }); } catch (e) { toast('Couldn’t send your score. Check your connection.'); }
+    location.hash = '#wait/' + g.mp; return;
+  }
   const g = game, right = g.qs.filter((q, i) => g.picks[i] === q.right).length;
   const score = right * 1000 + (g.limit ? Math.max(0, g.limit - g.used) * 10 : 0);
   g.right = right; g.score = score;
   try { await C.setPlayer(g.mp, { done: true, i: g.qs.length, picks: g.picks, right, score, used: g.used }); } catch (e) { toast('Couldn’t send your score. Check your connection.'); }
   location.hash = '#wait/' + g.mp;
 }
+const lvlName = (g) => (g.gid === 'fillverse' ? FV_LEVELS : LEVELS)[g.lvl];
+const qTot = (g) => (g.gid === 'fillverse' ? (g.total || 0) : g.qs.length);
 const activePlayers = (g) => [g.host, ...g.invited].filter((u) => g.players && g.players[u] && !g.players[u].declined);
 const allDone = (g) => activePlayers(g).every((u) => g.players[u].done);
 function viewWait(id) {
@@ -2591,12 +2756,12 @@ function viewWait(id) {
   const waitingOn = activePlayers(g).filter((u) => !g.players[u].done && u !== myId()).map((u) => g.names[u]);
   const done = allDone(g);
   if (done && g.status !== 'done') { C.updateGame(g.id, { status: 'done' }).catch(() => {}); activePlayers(g).filter((u) => u !== myId()).forEach((u) => C.notify(u, { type: 'game', game: g.id, title: 'Results are in', body: g.title + ': everyone has finished. See who won.' }).catch(() => {})); }
-  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600">Game over</span><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E4ECF4; color: #2C4A66; font-weight: 600">${g.mode === 'live' ? 'Live' : 'Own time'} · ${LEVELS[g.lvl]}</span><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 17px">${mmss(me.used || 0)}</span></div>
+  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600">Game over</span><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E4ECF4; color: #2C4A66; font-weight: 600">${g.mode === 'live' ? 'Live' : 'Own time'} · ${lvlName(g)}</span><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 17px">${mmss(me.used || 0)}</span></div>
   <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
     <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
       <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${g.limit && (me.used || 0) >= g.limit ? 'Time’s up' : 'You finished in ' + mmss(me.used || 0)}</span>
       <h1 style="font-size: 24px; font-weight: 700">${done ? 'Everyone has finished!' : 'Waiting for ' + esc(waitingOn.join(', ')) + ' to finish…'}</h1>
-      <span style="font-size: 14px; color: #E6DED3">${(me.picks || []).filter((x) => x != null).length} of ${g.qs.length} answered. Your score and the answers appear when everyone is done.</span>
+      <span style="font-size: 14px; color: #E6DED3">${g.gid === 'fillverse' ? (me.right || 0) + ' of ' + qTot(g) + ' blanks filled' : (me.picks || []).filter((x) => x != null).length + ' of ' + g.qs.length + ' answered'}. Your score and the answers appear when everyone is done.</span>
     </section>
     ${playerRows(g, 'play')}
     <a href="#winners/${g.id}" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;text-decoration:none;font-weight:700;font-size:16px;margin-top:auto;${done ? 'background:#B85C0E;color:#FFFFFF' : 'background:#EDE8E1;color:#8A8178;pointer-events:none'}">${done ? 'See the winners' : 'Results open when ' + esc(waitingOn[0] || 'everyone') + ' finishes'}</a>
@@ -2632,7 +2797,7 @@ function viewWinners(id) {
   const second = rk[1], third = rk[2];
   let line = '';
   if (me === 1 && second) line = second.right === first.right ? `${esc(second.name)} also got ${second.right} right, but you finished ${Math.max(1, second.used - first.used)} seconds faster.` : `You got ${first.right} right, ${first.right - second.right} more than ${esc(second.name)}.`;
-  else if (me > 1) line = `You came ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][me] || me + 'th'} with ${rk[me - 1].right} of ${g.qs.length}. ${esc(first.name)} won with ${first.right}.`;
+  else if (me > 1) line = `You came ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][me] || me + 'th'} with ${rk[me - 1].right} of ${qTot(g)}. ${esc(first.name)} won with ${first.right}.`;
   if (first && first.uid !== myId()) { const [w, l] = h2hWith(first.uid); line += ` You’ve won ${w} and lost ${l} against ${esc(first.name)} so far.`; }
   else if (second) { const [w, l] = h2hWith(second.uid); line += w === 1 && l > 0 ? ` That’s your first win against ${esc(second.name)} in ${w + l} games.` : ` You’ve now won ${w} of ${w + l} against ${esc(second.name)}.`; }
   return `<div style="min-height: 100vh; background: #1E1B18; display: flex; justify-content: center"><div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #F7F5F2; font-size: 14px; line-height: 1.5">
@@ -2641,10 +2806,10 @@ function viewWinners(id) {
     <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
       <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${esc(g.scopeLabel || '')}</span>
       <h1 style="font-size: 34px; font-weight: 800; line-height: 1.1">${me === 1 ? 'You win! 🥇' : esc(first ? first.name : '') + ' wins!'}</h1>
-      <span style="font-size: 15px; color: #E6DED3">${me === 1 ? `Gold with ${first.right} out of ${g.qs.length}${second && first.used <= second.used ? ', and the fastest finish: ' + mmss(first.used) : ''}` : me ? (MEDALS[me] ? MEDALS[me].name + ' for you with ' : 'You got ') + rk[me - 1].right + ' out of ' + g.qs.length : ''}</span>
+      <span style="font-size: 15px; color: #E6DED3">${me === 1 ? `Gold with ${first.right} out of ${qTot(g)}${second && first.used <= second.used ? ', and the fastest finish: ' + mmss(first.used) : ''}` : me ? (MEDALS[me] ? MEDALS[me].name + ' for you with ' : 'You got ') + rk[me - 1].right + ' out of ' + qTot(g) : ''}</span>
     </div>
     <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; padding-top: 10px">${P(second, 2)}${P(first, 1)}${P(third, 3)}</div>
-    ${rk.slice(3).map((r, i) => `<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #2B2723"><span style="flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #CFC8BE; border: 1px solid #4A443D">${i + 4}</span><span style="flex: 1; font-weight: 600">${esc(r.name)}</span><span style="font-size: 13px; color: #CFC8BE">${r.right}/${g.qs.length} · ${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
+    ${rk.slice(3).map((r, i) => `<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #2B2723"><span style="flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #CFC8BE; border: 1px solid #4A443D">${i + 4}</span><span style="flex: 1; font-weight: 600">${esc(r.name)}</span><span style="font-size: 13px; color: #CFC8BE">${r.right}/${qTot(g)} · ${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
     <div style="padding: 14px 16px; border-radius: 14px; background: #3B2A1E; display: flex; flex-direction: column; gap: 2px">
       <span style="font-weight: 700; color: #F0B878">${me === 1 ? 'Well done' : 'Good game'}${S.profile.name ? ', ' + esc(S.profile.name) : ''}!</span>
       <span style="font-size: 14px; color: #F3E9DC">${line}</span>
@@ -2658,8 +2823,24 @@ function viewWinners(id) {
     </div>
   </div></div></div>`;
 }
+function viewFillMpResults(g) {
+  const rk = ranking(g), mine = g.players[myId()] || { picks: [] };
+  return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">Fill the Verse · ${FV_LEVELS[g.lvl]} · ${g.fmode ? 'Letters' : 'Words'} · ${g.limit ? mmss(wantOf(g).sec) : 'no timer'}</span><h1 style="font-size: 24px; font-weight: 700">${rk.length ? (rk[0].uid === myId() ? 'You win!' : esc(rk[0].name) + ' wins!') : 'Results'}</h1></div>
+    ${rk.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;${r.uid === myId() ? 'background:#3B352F' : ''}"><span style="flex: 0 0 24px; font-weight: 700">${i + 1}</span><span style="flex: 1">${esc(r.name)}</span><span style="font-size: 12px; color: #CFC8BE">${r.right}/${qTot(g)} · ${r.slips || 0} slips · ${mmss(r.used || 0)}</span><strong style="font-variant-numeric: tabular-nums">${r.score}</strong></div>`).join('')}
+    <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = 100 per blank, minus 30 per slip, plus a bonus for time left if you finish</span>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 10px"><h2 style="font-size: 17px; font-weight: 600">The verses</h2>
+    ${g.qs.map((r, i) => `<article style="padding: 12px 0; border-top: 1px solid #E8E3DC; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #6B655D">${esc(r.ref)} · you filled ${(mine.picks || [])[i] || 0} of ${r.hid.length}</span><span style="font-size: 15px; line-height: 1.55">${esc(r.text)}</span></article>`).join('')}
+  </section>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+    <button type="button" data-act="rematch" data-id="${g.id}" style="min-height: 44px; padding: 0 22px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Rematch</button>
+    <a href="#games" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; text-decoration: none; font-size: 15px">Back to games</a>
+  </div>`);
+}
 function viewMpResults(id) {
   const g = gameById(id); if (!g) return phoneCol('<span style="color: #6B655D">Loading…</span>');
+  if (g.gid === 'fillverse') return viewFillMpResults(g);
   const rk = ranking(g), mine = g.players[myId()] || { picks: [] };
   const medal = (r) => MEDALS[r] ? `<span aria-label="${MEDALS[r].name} medal, place ${r}" style="position:relative;flex:0 0 32px;height:32px;margin-top:8px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:${MEDALS[r].fill};color:${MEDALS[r].ink};box-shadow:inset 0 0 0 3px ${MEDALS[r].ring}"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" style="position:absolute;top:-9px;left:9px"><path d="M1 0h4l2 5 2-5h4l-4 10H5Z" fill="${MEDALS[r].ring}"></path></svg>${r}</span>` : `<span style="flex:0 0 32px;height:32px;display:grid;place-items:center;font-weight:700;color:#CFC8BE">${r}</span>`;
   const title = rk.length ? (rk[0].uid === myId() ? 'You win gold!' : esc(rk[0].name) + ' wins gold!') + (rk[1] ? ' ' + (rk[1].uid === myId() ? 'You take' : esc(rk[1].name) + ' takes') + ' silver' : '') : 'Results';
@@ -2667,8 +2848,8 @@ function viewMpResults(id) {
   const ok = 'font-size:13px;font-weight:600;color:#2F5F3E', bad = 'font-size:13px;font-weight:600;color:#9A3412';
   const right = g.qs.filter((q, i) => mine.picks[i] === q.right).length;
   return phoneCol(`<section style="background: #24211D; color: #F7F5F2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${g.qs.length} questions · ${g.limit ? mmss(g.limit) : 'no timer'}</span><h1 style="font-size: 26px; font-weight: 700">${title}</h1></div>
-    ${rk.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;${r.uid === myId() ? 'background:#3B352F' : ''}">${medal(i + 1)}<span style="flex: 1">${esc(r.name)}</span><span style="font-size: 12px; color: #CFC8BE">${r.right}/${g.qs.length} · ${mmss(r.used)}</span><span style="font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums">${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #F0B878; font-weight: 600">${esc(g.title)} · ${qTot(g)} questions · ${g.limit ? mmss(g.limit) : 'no timer'}</span><h1 style="font-size: 26px; font-weight: 700">${title}</h1></div>
+    ${rk.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;${r.uid === myId() ? 'background:#3B352F' : ''}">${medal(i + 1)}<span style="flex: 1">${esc(r.name)}</span><span style="font-size: 12px; color: #CFC8BE">${r.right}/${qTot(g)} · ${mmss(r.used)}</span><span style="font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums">${r.score.toLocaleString('en-GB')}</span></div>`).join('')}
     <span style="font-size: 13px; color: #CFC8BE; text-align: center">Score = correct answers, with a bonus for time left</span>
   </section>
   ${others.length ? `<section style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
@@ -2676,7 +2857,7 @@ function viewMpResults(id) {
     ${others.map((u) => { const [w, l] = h2hWith(u); return `<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">You vs ${esc(g.names[u])}</span><span style="font-variant-numeric: tabular-nums"><strong>${w}</strong> won · ${l} lost</span></div><div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #E1DBD2"><span style="display:block;height:100%;background:#B85C0E;width:${w + l ? Math.round(w / (w + l) * 100) : 0}%"></span></div></div>`; }).join('')}
   </section>` : ''}
   <section style="display: flex; flex-direction: column; gap: 10px">
-    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 18px; font-weight: 600">Your answers</h2><span style="font-size: 13px; font-weight: 600; color: #2F5F3E">${right} of ${g.qs.length} right</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-size: 18px; font-weight: 600">Your answers</h2><span style="font-size: 13px; font-weight: 600; color: #2F5F3E">${right} of ${qTot(g)} right</span></div>
     ${g.qs.map((q, i) => { const pk = mine.picks[i], r2 = pk === q.right; return `<article style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;${r2 ? 'border:1px solid #E8E3DC' : 'border:2px solid #F0C9B4'}">
         <span style="font-size: 12px; font-weight: 600; color: #6B655D">Question ${i + 1}</span><span style="font-weight: 600">${esc(q.q)}</span>
         <span style="${r2 ? ok : bad}">${r2 ? '✓ You said: ' : '✗ You said: '}${esc(pk == null ? 'No answer' : q.opts[pk])}</span>
@@ -2701,7 +2882,7 @@ function gameBanners() {
     return `<section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
     <div style="display: flex; align-items: center; gap: 14px; flex: 1 1 360px; min-width: 0">
       <span aria-hidden="true" style="flex: 0 0 48px; height: 48px; border-radius: 50%; background: #F0B878; color: #2A1E14; display: grid; place-items: center; font-weight: 700; font-size: 18px">${initial(g.names[g.host])}</span>
-      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(g.names[g.host])} invited you to play ${esc(g.title)}</span><span style="font-size: 14px; color: #CFC8BE">${g.mode === 'live' ? 'Live' : 'In your own time'} · ${esc(g.scopeLabel || '')} · ${LEVELS[g.lvl]} · ${waiting} ${waiting === 1 ? 'friend' : 'friends'} waiting</span></div>
+      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">${esc(g.names[g.host])} invited you to play ${esc(g.title)}</span><span style="font-size: 14px; color: #CFC8BE">${g.mode === 'live' ? 'Live' : 'In your own time'} · ${esc(g.scopeLabel || '')} · ${lvlName(g)} · ${waiting} ${waiting === 1 ? 'friend' : 'friends'} waiting</span></div>
     </div>
     <div style="display: flex; gap: 10px"><button type="button" data-act="declinegame" data-id="${g.id}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #5A524A; background: transparent; color: #F7F5F2; font-size: 14px">Not now</button><button type="button" data-act="joingame" data-id="${g.id}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 10px; border: 0; background: #F0B878; color: #2A1E14; font-weight: 700; font-size: 14px">Join</button></div>
   </section>`; });
@@ -2718,11 +2899,11 @@ async function sendInvites() {
   const limit = gs.tno ? 0 : gs.tsec;
   const names = { [myId()]: S.profile.name || 'Friend' }; ids.forEach((u) => { const f = net.friends.find((x) => x.uid === u); names[u] = f ? f.name : 'Friend'; });
   const cw = WEEKS[weekOfN(curN())];
-  const g = { gid: gs.gid, title: gameInfo(gs.gid)[1], lvl: gs.lvl, limit, mode: gs.who === 1 ? 'live' : 'async', scopeLabel: ['This week: ' + shortTitle(cw), 'Everything read so far', 'The whole Bible'][gs.scope], invited: ids, names, qs: qs.map((q) => ({ q: q.q, opts: q.opts, right: q.right, why: q.why, ref: q.ref, g: q.g })), status: gs.who === 1 ? 'lobby' : 'live', players: { [myId()]: { joined: true, i: 0, picks: [], done: false } } };
+  const g = { gid: gs.gid, title: gameInfo(gs.gid)[1], lvl: gs.lvl, limit, mode: gs.who === 1 ? 'live' : 'async', scopeLabel: ['This week: ' + shortTitle(cw), 'Everything read so far', 'The whole Bible'][gs.scope], invited: ids, names, qs: gs.gid === 'fillverse' ? qs : qs.map((q) => ({ q: q.q, opts: q.opts, right: q.right, why: q.why, ref: q.ref, g: q.g })), status: 'lobby', negot: true, ...(gs.gid === 'fillverse' ? { fmode: gs.fmode, total: countBlanks(qs) } : {}), players: { [myId()]: { joined: true, i: 0, picks: [], done: false, want: limit, wantAt: Date.now() } } };
   try {
     const id = await C.createGame(g); inv.gameId = id; inv.sel = {};
-    ids.forEach((u) => C.notify(u, { type: 'game', game: id, title: (S.profile.name || 'A friend') + ' invited you to play', body: g.title + ' · ' + (g.mode === 'live' ? 'Live' : 'Play in your own time') }).catch(() => {}));
-    if (g.mode === 'live') location.hash = '#lobby/' + id; else { playMp({ ...g, id }); }
+    ids.forEach((u) => C.notify(u, { type: 'game', game: id, title: (S.profile.name || 'A friend') + ' invited you to play', body: g.title + ' · ' + (g.mode === 'live' ? 'Live' : 'Play in your own time') + ' · ' + tName(limit) + ' suggested' }).catch(() => {}));
+    location.hash = '#lobby/' + id;
   } catch (e) { toast('Couldn’t send invites: ' + (e.code || e.message)); }
 }
 
@@ -2785,6 +2966,7 @@ function celebrate(n) {
 function route() {
   const h = location.hash.slice(1) || 'home';
   const [r, a, b] = h.split('/');
+  const prevR = prevRoute; prevRoute = r;
   if (r !== 'lib' && readSt) { clearTimeout(readSt.timer); readSt = null; }
   applyTheme();
   clearInterval(heroTimer);
@@ -2816,7 +2998,7 @@ function route() {
   else if (r === 'root') html = viewRoot(a);
   else if (r === 'rday') { html = viewRDay(a, +b); after = fillRDay; }
   else if (r === 'games') { html = viewGames(); after = focusCars; }
-  else if (r === 'game') html = viewGameSetup(a);
+  else if (r === 'game') { if (prevR !== 'game') newGameBg(); html = viewGameSetup(a); }
   else if (r === 'play') { html = viewPlay(); after = () => { if (game && !game.done) tickGame(); }; }
   else if (r === 'results') html = viewResults();
   else if (r === 'invite') html = viewInvite();
@@ -3505,12 +3687,12 @@ function godSettings(card, lab, inp) {
         ${isAndroid() ? `<button type="button" data-act="alarmclock" data-id="${a.id}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; cursor: pointer; font-family: inherit; color: #1F1D1A">Open in Clock</button>` : ''}
         <button type="button" data-act="alarmdel" data-id="${a.id}" aria-label="Remove ${esc(a.name)}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; cursor: pointer; font-family: inherit; color: #A33B1F">Remove</button>
       </span></div>`).join('');
-  return `<section id="timewithgod" style="${card(16)}; scroll-margin-top: 16px">
+  return `<section id="timewithgod" style="${flat(16)}; scroll-margin-top: 16px">
     <h2 style="font-size: 20px; font-weight: 600">Time with God</h2>
     <p style="margin: 0; color: #4A453F; font-size: 14px">Choose how long you want to spend with God each day, and set alarms to call you to it.</p>
     <div style="display: flex; flex-direction: column; gap: 8px"><span id="godGoalLabel" style="font-weight: 600">Daily goal</span><div role="radiogroup" aria-labelledby="godGoalLabel" style="display: flex; flex-wrap: wrap; gap: 8px">${chips}</div></div>
     <div style="display: flex; flex-direction: column"><span style="font-weight: 600; padding-bottom: 8px">Your alarms</span>${rows || '<span style="font-size: 14px; color: #6B655D; padding-bottom: 4px">No alarms yet. Add one below.</span>'}</div>
-    <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: #FBFAF8; border: 1px solid #EDE8E1">
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; border-top: 1px solid #EDE8E1">
       <span style="font-weight: 600">Add an alarm</span>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px">
         <label for="alName" style="${lab}">Name<input id="alName" type="text" maxlength="40" placeholder="e.g. Morning with God" style="${inp}"></label>
@@ -3534,6 +3716,7 @@ function godClockLink(a) {
 function setPath(path, value) { const parts = path.split('.'); let o = S; for (let i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; } o[parts[parts.length - 1]] = value; save(); }
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (t.id === 'ctime') { lob.sec = +t.value; const r = $('#cread'); if (r) r.textContent = tName(lob.sec); return; }
   if (t.id === 'tslide') { gs.tsec = +t.value; const r = $('#tread'), u = $('#tsum'); if (r) r.textContent = tName(gs.tsec); if (u) u.textContent = tName(gs.tsec); return; }
   if (t.dataset.ans != null) {
     const n = curDayFromHash(), before = answeredCount(n); dayRec(n).answers[+t.dataset.ans] = t.value; save();
@@ -3694,6 +3877,7 @@ document.addEventListener('click', async (e) => {
     setTimeout(() => { if (!game || game.done) return; game.picks[game.i] = game.flash; game.flash = null; game.i++; if (game.mp && C) C.setPlayer(game.mp, { i: game.i, picks: game.picks }).catch(() => {}); if (game.i >= game.qs.length) endGame(); else { app().innerHTML = viewPlay(); window.scrollTo(0, 0); } }, 250);
   }
   else if (act === 'gquit') { endGame(); }
+  else if (act === 'fvskip') { fvNext(); }
   else if (act === 'gshare') { shareTextOut('Remain', 'I scored ' + game.right + '/' + game.qs.length + ' in ' + gameInfo(game.gid)[1] + ' on Remain. Can you beat it? ' + appUrl()); }
   else if (act === 'friendsoon' || act === 'friends') { closeSheets(); if (await needSignIn('Sign in to add friends and play together.')) openFriends(); }
   else if (act === 'invites') { if (!(await needSignIn('Sign in to see invites from friends.'))) return; const b = $('#banners'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else toast('No invites right now.'); }
@@ -3727,11 +3911,15 @@ document.addEventListener('click', async (e) => {
   else if (act === 'toinvite') { location.hash = '#invite'; }
   else if (act === 'invpick') { inv.sel[t.dataset.id] = !inv.sel[t.dataset.id]; rerender(); }
   else if (act === 'invsend') { await sendInvites(); }
-  else if (act === 'mpstart') { const g = gameById(t.dataset.id); await C.updateGame(g.id, { status: 'live', startedAt: Date.now() }); playMp(g); }
-  else if (act === 'joingame') { const g = gameById(t.dataset.id); await C.setPlayer(g.id, { joined: true, i: 0, picks: [], done: false }); if (g.status === 'live') playMp(g); else location.hash = '#lobby/' + g.id; }
+  else if (act === 'mpstart') { const g = gameById(t.dataset.id); if (g.negot && !timeReady(g)) { toast('Everyone needs to agree on the time first.'); return; } await C.updateGame(g.id, { status: 'live', startedAt: Date.now() }); playMp(g); }
+  else if (act === 'mpplay') { const g = gameById(t.dataset.id); if (g.negot && !timeReady(g) && !lockedTime(g)) { toast('Everyone needs to agree on the time first.'); return; } await C.setPlayer(g.id, { started: true }).catch(() => {}); playMp(g); }
+  else if (act === 'agreetime') { const g = gameById(t.dataset.id); await sendWant(g, wantOf(g).sec); }
+  else if (act === 'timeopen') { lob.open = !lob.open; const g = gameById(t.dataset.id); lob.sec = wantOf(g).sec; rerender(); }
+  else if (act === 'sendtime') { const g = gameById(t.dataset.id); lob.open = false; await sendWant(g, lob.sec); }
+  else if (act === 'joingame') { const g = gameById(t.dataset.id); await C.setPlayer(g.id, { joined: true, i: 0, picks: [], done: false, ...(g.negot ? { want: null } : {}) }); if (g.status === 'live' && !g.negot) playMp(g); else location.hash = '#lobby/' + g.id; }
   else if (act === 'declinegame') { await C.setPlayer(t.dataset.id, { declined: true }); toast('No problem. Maybe next time.'); }
   else if (act === 'opengame') { location.hash = t.dataset.to; }
-  else if (act === 'rematch') { const g = gameById(t.dataset.id); Object.assign(gs, { gid: g.gid, lvl: g.lvl, who: g.mode === 'live' ? 1 : 2, scope: 1 }); inv.sel = {}; [g.host, ...g.invited].filter((u) => u !== myId()).forEach((u) => { inv.sel[u] = true; }); location.hash = '#invite'; }
+  else if (act === 'rematch') { const g = gameById(t.dataset.id); Object.assign(gs, { gid: g.gid, lvl: g.lvl, who: g.mode === 'live' ? 1 : 2, scope: 1, fmode: g.fmode || 0, tsec: (g.negot ? wantOf(g).sec : g.limit) || gs.tsec, qi: g.gid === 'fillverse' ? Math.max(0, FVN.indexOf(g.qs.length)) : gs.qi }); inv.sel = {}; [g.host, ...g.invited].filter((u) => u !== myId()).forEach((u) => { inv.sel[u] = true; }); location.hash = '#invite'; }
   else if (act === 'celebagain') { winRun++; rerender(); }
   else if (act === 'mpshare') { const g = gameById(t.dataset.id), rk = ranking(g); shareTextOut('Remain', g.title + ' on Remain: ' + rk.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.right + '/' + g.qs.length).join(', ') + '. ' + appUrl()); }
   else if (act === 'delopen') { delOpen = true; rerender(); const b = $('#delbox'); if (b) b.scrollIntoView({ block: 'center' }); }

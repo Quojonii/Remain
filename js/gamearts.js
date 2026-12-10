@@ -45,6 +45,6 @@ function remain(P) {
   };
 }
 export function gameArt(gid, idx = 0) {
-  const a = A[gid] || A.quiz, P = PALS[idx % PALS.length];
+  const a = A[gid] || (gid === 'fillverse' ? A.race : A.quiz), P = PALS[idx % PALS.length];
   return { pal: P, svg: a[2]('ga' + gid + idx).replace(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g, remain(P)) };
 }

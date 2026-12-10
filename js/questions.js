@@ -4,6 +4,7 @@ const Q = (g, w, l, q, o, a, why, ref) => ({ g, w, l, q, o, a, why, ref });
 export const GAMES = [
   ['Quick and fun', [
     ['quiz', 'Weekly quiz', 'Multiple-choice questions on your readings'],
+    ['fillverse', 'Fill the Verse', 'Type the missing words, race the clock'],
     ['race', 'Verse race', 'Tap the next words to build the verse'],
     ['map', 'Map quest', 'Tap where places and journeys belong'],
     ['order', 'Put it in order', 'Tap events into the order they happened'],
