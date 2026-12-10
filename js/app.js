@@ -1167,7 +1167,7 @@ function viewVerse(wi, sub) {
   const reachedMax = weekOfN(curN());
   if (wi == null || isNaN(wi)) wi = reachedMax;
   wi = Math.min(Math.max(wi, 0), WEEKS.length - 1);
-  if (vp.wi !== wi) { Object.assign(vp, { wi, level: 0, typed: 0, slips: 0, built: [], wrong: null }); }
+  if (vp.wi !== wi) { Object.assign(vp, { wi, level: 0, typed: 0, slips: 0, built: [], wrong: null, ok: {} }); }
   vp.list = sub === 'list';
   const w = WEEKS[wi];
   const tab = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
@@ -1204,26 +1204,30 @@ async function fillPractice() {
   if (!$('#vbody')) return;
   if (!text) { el.textContent = 'This verse couldn’t be loaded.'; return; }
   const words = text.split(/\s+/);
-  if (vp.mode === 0) {
-    const order = words.map((_, i) => i).sort((a, b) => ((a * 37) % 11) - ((b * 37) % 11) || a - b);
-    const hidden = new Set(order.slice(0, Math.round(words.length * [0, .25, .5, .75, 1][vp.level])));
-    const hints = ['Read it aloud two or three times.', 'A few words are hidden. Say the whole verse.', 'Half the words are gone. Keep going.', 'Only a few words left to lean on.', 'Say it all from memory, then tap Show all to check.'];
-    el.innerHTML = `<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px 6px; font-family: Inter, system-ui, sans-serif; font-size: 21px; line-height: 1.5">${words.map((x, i) => hidden.has(i) ? `<span style="display:inline-block;min-width:${(x.length * 0.55).toFixed(2)}em;border-bottom:2px solid #D9A066;color:transparent;background:#FBF3E8;border-radius:4px 4px 0 0">${esc(x.replace(/[a-z]/gi, ' '))}</span>` : `<span>${esc(x)}</span>`).join('')}</p>
-        <span style="font-size: 13px; color: #6B655D">${hints[vp.level]}</span>
-        <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden; margin-top: auto"><div style="height:100%;background:#C9650F;width:${vp.level * 25}%"></div></div>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-          <button type="button" data-act="vshow" style="min-height: 48px; border-radius: 12px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 15px; color: #1F1D1A">Show all</button>
-          <button type="button" data-act="vhide" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">${vp.level === 4 ? 'I said it' : 'Hide more words'}</button>
+  if (vp.mode === 0 || vp.mode === 1) {
+    vp.ok = vp.ok || {};
+    const first = vp.mode === 1;
+    const order = words.map((_, i) => i).sort((a, c) => ((a * 37) % 11) - ((c * 37) % 11) || a - c);
+    const hidden = first ? new Set(words.map((_, i) => i)) : new Set(order.slice(0, Math.round(words.length * [0, .25, .5, .75, 1][vp.level])));
+    const left = [...hidden].filter((i) => !vp.ok[i]).length, typing = hidden.size > 0;
+    const blank = (x, i) => {
+      if (!hidden.has(i)) return `<span>${esc(x)}</span>`;
+      if (vp.ok[i]) return `<span class="vok">${esc(x)}</span>`;
+      const w = Math.max(2, x.length) * 0.62 + 0.9;
+      return `<input class="vb" type="text" data-i="${i}" data-w="${esc(x)}" aria-label="Word ${i + 1}" placeholder="${first ? esc(firstLetter(x)) : ''}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width: ${w.toFixed(2)}em">`;
+    };
+    const hints = first ? 'Type each word. The first letter is your hint.' : ['Read it aloud two or three times, then tap Hide words.', 'A few words are hidden. Type them in.', 'Half the words are hidden. Type them in.', 'Most words are hidden. Type them in.', 'Every word is hidden. Type the whole verse.'][vp.level];
+    const done = typing && left === 0;
+    el.innerHTML = `<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: baseline; font-family: Inter, system-ui, sans-serif; font-size: 21px; line-height: 1.6">${words.map(blank).join('')}</p>
+        ${done ? `<span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #2F5F3E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F5F3E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E3EFE6" stroke="none"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>Well done</span>`
+        : `<span id="vnote2" role="status" style="font-size: 13px; color: #6B655D">${hints}</span>`}
+        ${first ? '' : `<div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden; margin-top: auto"><div style="height:100%;background:#C9650F;width:${vp.level * 25}%"></div></div>`}
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: ${first ? 'auto' : '0'}">
+          ${first ? '' : `<button type="button" data-act="vshow" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A">Show all</button>`}
+          ${first ? (done ? `<button type="button" data-act="vreset" style="min-height: 36px; padding: 0 18px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Practise again</button>` : '') : (vp.level === 4 && done ? `<button type="button" data-act="vreset" style="min-height: 36px; padding: 0 18px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Practise again</button>` : vp.level < 4 && (done || vp.level === 0) ? `<button type="button" data-act="vhide" style="min-height: 36px; padding: 0 18px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px">Hide ${vp.level === 0 ? '' : 'more '}words</button>` : '')}
         </div>`;
-  } else if (vp.mode === 1) {
-    const doneAll = vp.typed >= words.length;
-    el.innerHTML = `<span style="font-size: 14px; color: #3A3530">Type the first letter of each word.</span>
-        <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-family: Inter, system-ui, sans-serif; font-size: 20px; line-height: 1.5">${words.map((x, i) => i < vp.typed ? `<span style="color:#2F5F3E">${esc(x)}</span>` : `<span style="color:#B8B1A7">${esc(firstLetter(x))}…</span>`).join('')}</p>
-        ${doneAll ? `<span style="font-weight: 600; color: #2F5F3E; margin-top: auto">✓ Well done. You typed the whole verse${vp.slips ? ' with ' + vp.slips + (vp.slips === 1 ? ' slip' : ' slips') : ' without a slip'}.</span><button type="button" data-act="vreset" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Practise again</button>`
-        : `<label for="firstLetters" style="font-weight: 600; margin-top: auto">Next letter</label>
-        <input id="firstLetters" type="text" inputmode="text" autocomplete="off" autocapitalize="none" maxlength="1" placeholder="${esc(firstLetter(words[vp.typed]).toLowerCase())}" style="min-height: 52px; padding: 0 16px; border: 2px solid ${vp.wrong ? '#C2410C' : '#B85C0E'}; border-radius: 12px; font-size: 22px; text-align: center; color: #1F1D1A">
-        <span style="font-size: 13px; color: #6B655D">${vp.typed} of ${words.length} words${vp.slips ? ' · ' + vp.slips + (vp.slips === 1 ? ' slip, corrected' : ' slips, corrected') : ''}</span>`}`;
-    const inp = $('#firstLetters'); if (inp && !isPhone()) inp.focus();
+    if (done && (first || vp.level === 4)) markLearned();
+    const inp = el.querySelector('input.vb'); if (inp && !isPhone()) inp.focus();
   } else {
     const parts = phrases(text);
     const left = parts.map((p, i) => i).filter((i) => !vp.built.includes(i)).sort((a, b) => ((a * 7) % 5) - ((b * 7) % 5) || b - a);
@@ -2120,7 +2124,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 58;
+const APPV = 59;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3548,6 +3552,26 @@ document.addEventListener('input', (e) => {
   else if (t.dataset.act === 'textsize') { S.profile.textSize = +t.value; save(); }
   else if (t.dataset.set && t.type !== 'date' && t.type !== 'time' && t.tagName !== 'SELECT') setPath(t.dataset.set, t.value);
 });
+
+/* Verse practice: type the missing words. Right = it sticks and turns green. Wrong = it wobbles, vanishes, and you try again. */
+const vnorm = (x) => String(x).toLowerCase().replace(/[^a-z0-9À-ɏ]/g, '');
+function vbCheck(inp, force) {
+  if (!inp || inp.dataset.busy) return;
+  const v = vnorm(inp.value), t = vnorm(inp.dataset.w);
+  if (!v) return;
+  if (v === t) {
+    inp.dataset.busy = '1'; vp.ok = vp.ok || {}; vp.ok[+inp.dataset.i] = true;
+    const sp = document.createElement('span'); sp.className = 'vok'; sp.textContent = inp.dataset.w; inp.replaceWith(sp);
+    const nx = document.querySelector('#vbody input.vb');
+    if (nx) { nx.focus(); const n2 = document.getElementById('vnote2'); if (n2) n2.textContent = ''; } else fillPractice();
+  } else if (force || v.length >= t.length) {
+    inp.dataset.busy = '1'; vp.slips = (vp.slips || 0) + 1; inp.classList.add('wob');
+    const n2 = document.getElementById('vnote2'); if (n2) { n2.textContent = 'Not quite. Type the correct word.'; n2.style.color = '#C2410C'; }
+    setTimeout(() => { inp.value = ''; inp.classList.remove('wob'); delete inp.dataset.busy; if (document.activeElement !== inp) inp.focus(); }, 520);
+  }
+}
+document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('vb')) vbCheck(e.target, false); });
+document.addEventListener('keydown', (e) => { const t = e.target; if (t.classList && t.classList.contains('vb') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); vbCheck(t, true); } });
 let lastSteps = '';
 function stepChanged(n) { const s = stepStates(n).join(); const ch = s !== lastSteps; lastSteps = s; return ch; }
 function markLearned() { const w = WEEKS[vp.wi]; if (!S.learned[w.id]) { S.learned[w.id] = iso(today()); save(true); toast('Well done! ' + pretty(w.verse) + ' is in your collection as learned.'); } }
@@ -3639,10 +3663,10 @@ document.addEventListener('click', async (e) => {
   else if (act === 'answer') { const p = S.prayers.find((x) => x.id === t.dataset.id); p.answered = { date: iso(today()), note: ($('#an').value || '').trim() || 'Answered' }; answering = null; save(true); toast('Moved to your Answered list. Praise God!'); rerender(); }
   else if (act === 'unanswer') { const p = S.prayers.find((x) => x.id === t.dataset.id); p.answered = null; save(); rerender(); }
   else if (act === 'delprayer') { S.prayers = S.prayers.filter((x) => x.id !== t.dataset.id); answering = null; save(); rerender(); }
-  else if (act === 'vmode') { vp.mode = +t.dataset.i; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; rerender(); }
-  else if (act === 'vhide') { if (vp.level === 4) { markLearned(); vp.level = 0; } else vp.level++; fillPractice(); }
-  else if (act === 'vshow') { vp.level = 0; fillPractice(); }
-  else if (act === 'vreset' || act === 'vagain') { if (act === 'vagain' && !vp.list) e.preventDefault(); vp.level = 0; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; if (!vp.list) fillPractice(); }
+  else if (act === 'vmode') { vp.mode = +t.dataset.i; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; vp.ok = {}; vp.level = 0; rerender(); }
+  else if (act === 'vhide') { if (vp.level < 4) vp.level++; vp.ok = {}; fillPractice(); }
+  else if (act === 'vshow') { vp.level = 0; vp.ok = {}; fillPractice(); }
+  else if (act === 'vreset' || act === 'vagain') { if (act === 'vagain' && !vp.list) e.preventDefault(); vp.level = 0; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; vp.ok = {}; if (!vp.list) fillPractice(); }
   else if (act === 'piece') {
     const text = await verseText(WEEKS[vp.wi].verse), parts = phrases(text), i = +t.dataset.i;
     if (i === vp.built.length) { vp.built.push(i); vp.wrong = null; } else vp.wrong = i;

@@ -157,3 +157,12 @@ details.tg[open]>summary::after{content:"\2212"}
 
 .vn{display:inline-block;margin-left:4px;color:#8A440A;line-height:1}
 .vn svg{display:inline-block}
+
+input.vb[type=text]{font:inherit;color:#1F1D1A;text-align:center;border:0!important;border-bottom:2px solid #D9A066!important;background:#FBF3E8;border-radius:5px 5px 0 0!important;padding:0 2px!important;min-height:0!important;height:34px;box-sizing:border-box;outline:none}
+input.vb[type=text]:focus{border-bottom-color:#B85C0E!important;box-shadow:none!important;background:#FFF6EA}
+.vb::placeholder{color:#B8A58F}
+.vok{color:#2F5F3E;background:#E3EFE6;border-radius:4px;padding:0 4px;animation:vpop .35s ease}
+@keyframes vpop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+input.vb.wob{animation:vwob .5s ease forwards;border-bottom-color:#C2410C!important;background:#FCE8E1}
+@keyframes vwob{0%{transform:none}15%{transform:translateX(-6px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px);color:#C2410C}100%{transform:none;color:transparent;opacity:.4}}
+@media (prefers-reduced-motion:reduce){.vb.wob,.vok{animation:none}}
