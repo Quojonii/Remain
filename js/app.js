@@ -2120,7 +2120,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 57;
+const APPV = 58;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3056,8 +3056,8 @@ document.addEventListener('click', (e) => {
 /* ---------- Plans: the front door to every main plan ---------- */
 const PLANS_HUB = [
   { id: 'roots', title: 'Roots: Start Here', line: 'Ten short stages, in order, from who God is to living with Him every day.', stages: '10 stages', days: 90, href: '#roots', art: () => '<img src="img/roots.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">' },
-  { id: 'story', title: 'The Whole Story', line: 'Read the Bible from Genesis to the Gospel of John, one story at a time.', stages: '52 weeks', days: 385, href: '#plan', art: () => '<img src="img/lib/n06.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%">' },
   { id: 'prin', title: 'Biblical Principles', line: 'Thirty days of the Bible\'s main principles, and how to live each one.', stages: '6 stages', days: 30, href: '#prin', art: () => '<img src="img/prin.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%">' },
+  { id: 'story', title: 'The Whole Story', line: 'Read the Bible from Genesis to the Gospel of John, one story at a time.', stages: '52 weeks', days: 385, href: '#plan', art: () => '<img src="img/lib/n06.jpg" alt="" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%">' },
   { id: 'library', title: 'Library', line: 'Illustrated articles with scriptures, daily examples and how to practise. Read one at a time.', stages: 'Articles', days: 0, href: '#library', art: () => '<img src="img/lib/library.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">' }
 ];
 const planCounts = {};
