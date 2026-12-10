@@ -5,7 +5,14 @@ import { gameArt } from './gamearts.js';
 import { MAP_E, MAP_SVG } from './map.js';
 import { GAMES, MATURE, QUESTIONS as GQ0 } from './questions.js';
 import { MORE as GQ1 } from './questions2.js';
-const GQ = GQ0.concat(GQ1);
+import { MORE2 } from './questions3.js';
+import { MORE3 } from './questions3b.js';
+import { MORE4 } from './questions3c.js';
+import { MORE5 } from './questions3d.js';
+import { openRidge } from './ridge.js';
+import { openClimb } from './journey.js';
+import { GREET as JGREET, RETURN as JRETURN } from './journey-msgs.js';
+const GQ = GQ0.concat(GQ1, MORE2, MORE3, MORE4, MORE5);
 
 /* ---------- helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -28,7 +35,9 @@ const QUESTIONS = ['What is happening in this passage?', 'What does this passage
 const STEPS = [['R', 'Read'], ['E', 'Encounter'], ['M', 'Meditate'], ['A', 'Apply'], ['I', 'Intercede'], ['N', 'Never stop']];
 const STEP_TEXT = ['Read the whole story', 'Meet God in the passage', 'Hold on to one truth', 'Live it out today', 'Pray for yourself and others', 'Missed a day? Keep going'];
 const MILESTONES = [['The Word became flesh', 'Gospel of John'], ['In the beginning', 'Creation to the Tower of Babel · Genesis 1–11'], ['The Patriarchs', 'Abraham, Isaac, Jacob and Joseph · Genesis 12–50, Job'], ['Out of Egypt', 'Exodus'], ['The Law is complete', 'Leviticus–Deuteronomy'], ['Into the Promised Land', 'Joshua'], ['When judges ruled', 'Judges, Ruth'], ['A king for Israel', 'Samuel, Psalms'], ['A kingdom divided', 'Kings, prophets'], ['Exile in Babylon', 'Jeremiah, Ezekiel, Daniel'], ['Back from exile', 'Ezra, Nehemiah, Esther'], ['The Messiah arrives', 'The Gospels'], ['The Church is born', 'Acts 1–12'], ['To the ends of the earth', 'Acts 13–28, letters'], ['All things new', 'Revelation']];
-const VERSIONS = [['BSB', 'BSB · Berean Standard'], ['WEB', 'WEB · World English'], ['KJV', 'KJV · King James'], ['ASV', 'ASV · American Standard']];
+const VERSIONS = [['BSB', 'BSB · Berean Standard'], ['WEB', 'WEB · World English'], ['KJV', 'KJV · King James'], ['ASV', 'ASV · American Standard'], ['TWI', 'Twi · Akuapem'], ['TWIA', 'Twi · Asante'], ['EWE', 'Ewe · Eʋegbe']];
+const CRED = { TWI: 'Akuapem Twi', TWIA: 'Asante Twi', EWE: 'Ewe' };
+const bibleCredit = () => (CRED[S.profile.translation] ? `<p style="margin: 10px 0 0; font-size: 12px; color: #6B655D">${CRED[S.profile.translation]} Bible © Biblica, Inc. Used under CC BY-SA 4.0. Original at open.bible. Reformatted for Remain.</p>` : '');
 const LOGO = (w, c = '#B85C0E') => `<svg width="${w}" viewBox="330 300 540 600" role="img" aria-label="Remain logo"><path d="M415 323H672C770 323 835 405 835 505C835 575 800 628 752 660L836 830C846 852 832 875 812 875H390C370 875 357 860 357 840V383C357 350 385 323 415 323Z" fill="#FFFFFF"/><path d="M521 875L440 622C428 585 445 545 485 528L620 472L662 540L590 572C572 581 566 600 574 618L692 875Z" fill="${c}"/><rect x="612" y="380" width="50" height="180" rx="6" fill="${c}"/><rect x="560" y="418" width="154" height="44" rx="6" fill="${c}"/></svg>`;
 const I = {
   home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/>',
@@ -259,6 +268,7 @@ ${sideNav('home')}
     <div style="display: flex; flex-direction: column; gap: 2px">
       <span style="font-size: 13px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${esc(headerLabel(false))}</span>
       <h1 style="font-size: 30px; font-weight: 600">${greeting()}${name}</h1>
+      <p class="cl-line" style="margin: 4px 0 0; font-size: 15px; color: #6B655D">${esc(homeLine())}</p>
     </div>
     <div style="display: flex; align-items: center; gap: 12px">
       <a href="#settings/reminders" aria-label="Reminders" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center">${BELL(20)}</a>
@@ -276,7 +286,7 @@ ${sideNav('home')}
         <h2 style="font-size: 34px; font-weight: 600; max-width: 520px; line-height: 1.15">${esc(w.title)}</h2>
         <p style="margin: 0; max-width: 480px; color: #D6D0C7">${esc(w.intro)}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
-          <a href="#day/${n}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 12px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
+          <a href="#day/${n}" style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600; font-size: 14px">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
           <a href="#week/${wi}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; color: #F7F5F2; text-decoration: none; border: 1px solid #6A635A">Read week intro</a>
         </div>
         <div style="margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px">
@@ -314,7 +324,7 @@ ${sideNav('home')}
         </div>
         <p style="margin: 0; font-style: italic; font-size: 17px; line-height: 1.6; color: #3A2A1C; max-width: 640px">${esc(d.day.prayer)}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
-          <a href="#day/${n}/pray" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Write my own prayer</a>
+          <a href="#day/${n}/pray" style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px">Write my own prayer</a>
           <a href="#prayers" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #E0C3A6; color: #5A3410; text-decoration: none; font-weight: 500; font-size: 14px">My prayer list · ${openP} open</a>
           ${ansP ? `<a href="#prayers/answered" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #E3EFE6; color: #2F5F3E; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${ansP} answered</a>` : ''}
         </div>
@@ -378,7 +388,7 @@ ${sideNav('home')}
         ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 19px; line-height: 1.4; font-weight: 500')}
         <span style="font-size: 14px; color: #A9530C; font-weight: 600">${esc(pretty(w.verse))}</span>
         <div style="display: flex; gap: 8px; flex-wrap: wrap">
-          <a href="#verse/${wi}" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
+          <a href="#verse/${wi}" style="flex: 0 0 auto; padding: 0 18px; min-height: 38px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
           <a href="#verse/${wi}/list" style="flex: 1 1 100px; min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; color: #1F1D1A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Review past verses</a>
         </div>
       </section>
@@ -421,7 +431,15 @@ function setNavMore(on) {
   r.classList.remove('pn-in-r', 'pn-in-l'); void r.offsetWidth; r.classList.add(on ? 'pn-in-r' : 'pn-in-l');
   if (hadFocus) { const f = r.querySelector('a,button'); if (f) f.focus({ preventScroll: true }); }
 }
+function homePos() {
+  if (!ROOTS) return null;
+  const lp = S.lastPlan, set = lp === 'prin' ? PRIN : lp === 'roots' ? ROOTS : storyOpen() ? null : ROOTS;
+  if (!set) return null;
+  const r = rResume(set) || (set === ROOTS && PRIN ? rResume(PRIN) : null);
+  return r ? { ...r, set: pOrder().includes(r.p) && PRIN && PRIN.plans.includes(r.p) ? PRIN : ROOTS } : null;
+}
 function viewHomePhone() {
+  const hp = homePos();
   const n = curN(), d = DAYS[n - 1], w = d.week, wi = d.wi, tn = todayN();
   const name = S.profile.name ? ', ' + esc(S.profile.name) : '';
   const ans = answeredCount(n), rec = S.days[n] || {};
@@ -449,44 +467,57 @@ function viewHomePhone() {
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 2px">
-      <span style="font-size: 12px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${esc(headerLabel(true))}</span>
+      <span style="font-size: 12px; color: #6B655D; text-transform: uppercase; letter-spacing: .08em">${esc(hp ? new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : headerLabel(true))}</span>
       <h1 style="font-size: 25px; font-weight: 600">${greeting()}${name}</h1>
+      <p class="cl-line" style="margin: 4px 0 0; font-size: 14px; color: #6B655D">${esc(homeLine())}</p>
     </div>
 
-    <section class="hero" data-wi="${wi}" data-wdot="20" style="position: relative; overflow: hidden; border-radius: 18px; background: #1C232B; color: #F7F5F2; padding: 20px; min-height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+    <section class="hero" data-wi="${wi}" data-wdot="20" style="position: relative; overflow: hidden; margin: 0 -16px; border-radius: 0; background: #1C232B; color: #F7F5F2; padding: 24px 16px 20px; min-height: 360px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
       ${heroLayers(w, 'xMaxYMax')}
       <div class="layer" aria-hidden="true" style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(18,16,14,.88) 0%, rgba(18,16,14,.45) 50%, rgba(18,16,14,.15) 70%, rgba(18,16,14,.8) 100%)"></div>
-      <span style="font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #E9A25C; font-weight: 600">This week · ${weekLabel(wi)}</span>
-      <h2 style="font-size: 22px; font-weight: 600; line-height: 1.2; max-width: 260px">${esc(w.title)}</h2>
-      <a href="#day/${n}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
+      <span style="font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #E9A25C; font-weight: 600">${hp ? (hp.set === PRIN ? 'Principles' : 'Roots') + ' · Plan ' + hp.p.n : 'This week · ' + weekLabel(wi)}</span>
+      <h2 style="font-size: 22px; font-weight: 600; line-height: 1.2; max-width: 260px">${esc(hp ? hp.p.title : w.title)}</h2>
+      <a href="${hp ? '#rday/' + hp.p.id + '/' + hp.k : '#day/' + n}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; margin-top: 6px; border-radius: 999px; background: #F7F5F2; color: #1F1D1A; text-decoration: none; font-weight: 600; font-size: 14px">${rec.done ? 'Open today’s study' : 'Start today’s reading'}</a>
       <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px">
-        <span data-caption style="font-size: 12px; color: #E8E3DC">${esc(heroFor(w.id, w)[0].cap)}</span>
-        <div style="display: flex; gap: 2px">${heroDots(w, 20)}</div>
+        <span data-caption style="font-size: 12px; color: #E8E3DC">${hp ? 'Day ' + hp.k + ' of ' + hp.p.days.length : esc(heroFor(w.id, w)[0].cap)}</span>
+        <div style="display: flex; gap: 2px">${hp ? '' : heroDots(w, 20)}</div>
       </div>
     </section>
 
-    <a href="#day/${n}" style="${card(10, 16, 16)}; text-decoration: none; color: inherit">
+    ${hp ? `<a href="#rday/${hp.p.id}/${hp.k}" style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 16px; border-bottom: 1px solid #E8E3DC; text-decoration: none; color: inherit">
+      <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">Today's reading</span>
+      <span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(pretty(hp.p.days[hp.k - 1].ref))}</span>
+      <span style="color: #4A453F">${esc(hp.p.question || hp.p.title)}</span>
+      <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden"><div style="width: ${Math.round(rCount(hp.p) / hp.p.days.length * 100)}%; height: 100%; background: #C9650F"></div></div>
+      <span style="font-size: 12px; color: #6B655D">Day ${hp.k} of ${hp.p.days.length} · ${rCount(hp.p)} done</span>
+    </a>` : `<a href="#day/${n}" style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 16px; border-bottom: 1px solid #E8E3DC; text-decoration: none; color: inherit">
       <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">Today's reading</span>
       <span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(pretty(d.day.ref))}</span>
       <span style="color: #4A453F">${esc(d.day.context)}</span>
       <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden"><div style="width: ${Math.round(ans / 6 * 100)}%; height: 100%; background: #C9650F"></div></div>
       <span style="font-size: 12px; color: #6B655D">${rec.done ? '✓ Day complete' : ans + ' of 6 questions answered'}</span>
-    </a>
+    </a>`}
 
-    <section style="${card(12, 16, 16)}">
+    ${hp ? `<section style="${card(12, 16, 16)}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">This plan</span>
+        <a href="${rBase(hp.set)}/${hp.p.id}" style="font-size: 13px; font-weight: 500">All days</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">${hp.p.days.map((_, j) => { const dn = rDone(hp.p.id, j + 1), cur = j + 1 === hp.k; return `<a href="#rday/${hp.p.id}/${j + 1}" aria-label="Day ${j + 1}" style="width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; font-size: 13px; font-weight: 600; ${dn ? 'background: #4F8A63; color: #FFFFFF' : cur ? 'background: #B85C0E; color: #FFFFFF' : 'background: #F1EEE9; color: #6B655D'}">${dn ? '✓' : j + 1}</a>`; }).join('')}</div>
+    </section>` : `<section style="${card(12, 16, 16)}">
       <div style="display: flex; justify-content: space-between; align-items: baseline">
         <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">This week</span>
         <a href="#plan" style="font-size: 13px; font-weight: 500">Full plan</a>
       </div>
       <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">${week}</div>
       ${S.fasting.often !== 'off' ? `<span style="font-size: 12px; color: #6B655D">Ring = fasting ${WEEKDAYS[S.fasting.day]}</span>` : ''}
-    </section>
+    </section>`}
 
-    <section style="${card(8, 16, 16)}">
+    <section style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 16px; border-bottom: 1px solid #E8E3DC">
       <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">Memory verse</span>
-      ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 16px; line-height: 1.4; font-weight: 500')}
-      <span style="font-size: 13px; color: #A9530C; font-weight: 600">${esc(pretty(w.verse))}</span>
-      <a href="#verse/${wi}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>
+      ${verseSpan(hp ? hp.p.days[hp.k - 1].verse : w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 16px; line-height: 1.4; font-weight: 500')}
+      <span style="font-size: 13px; color: #A9530C; font-weight: 600">${esc(pretty(hp ? hp.p.days[hp.k - 1].verse : w.verse))}</span>
+      ${hp ? '' : `<a href="#verse/${wi}" style="min-height: 38px; padding: 0 18px; align-self: flex-start; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 14px; margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">Practise from memory</a>`}
     </section>
 
     ${godCard()}${nf ? `<a href="#fast" style="background: #FBEEE2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit">
@@ -574,7 +605,7 @@ function viewFast() {
   return page(`<header style="background: #FFFFFF; border-bottom: 1px solid #E8E3DC">
   <div style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
     <a href="#today" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #1F1D1A"><span style="flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: #B85C0E; display: grid; place-items: center">${LOGO(26)}</span><span style="font-family: Outfit, sans-serif; font-weight: 600; font-size: 18px">Remain</span></a>
-    <span style="display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap"><span style="font-size: 14px; color: #6B655D">${fmt(t)}${todayN() >= 1 ? ' · Day ' + todayN() : ''} · ${fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</span><a href="#today" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; font-weight: 600; text-decoration: none">Back to Today</a></span>
+    <span style="display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap"><span style="font-size: 14px; color: #6B655D">${fmt(t)}${todayN() >= 1 ? ' · Day ' + todayN() : ''} · ${fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</span><a href="#today" style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; font-weight: 600; text-decoration: none">Back to Today</a></span>
   </div>
 </header>
 <main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
@@ -620,7 +651,7 @@ function viewFast() {
       <span style="${eyebrow()}">Today's reading</span>
       <span style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">${esc(pretty(d.day.ref))}</span>
       <span style="color: #4A453F; font-size: 14px">${esc(d.day.context)}</span>
-      <a href="#day/${n}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600; font-size: 14px">Open today's study</a>
+      <a href="#day/${n}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 18px; align-self: flex-start; border-radius: 999px; background: #24211D; color: #F7F5F2; text-decoration: none; font-weight: 600; font-size: 14px">Open today's study</a>
     </section>
 
     <section style="${card(10, 22)}">
@@ -713,15 +744,15 @@ function viewDay(n) {
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #F1EEE9; background: #FBFAF8">
         <div style="display: flex; align-items: center; gap: 10px">
           <label for="version" style="font-size: 13px; color: #6B655D; font-weight: 500">Read in</label>
-          <select id="version" data-act="translation" style="min-height: 40px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([k, l]) => `<option value="${k}" ${S.profile.translation === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <select id="version" data-act="translation" style="min-height: 32px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 999px; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([k, l]) => `<option value="${k}" ${S.profile.translation === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
         <div style="display: flex; align-items: center; gap: 6px">
-          <button type="button" data-act="size-" aria-label="Smaller text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button>
-          <button type="button" data-act="size+" aria-label="Larger text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button>
-          <button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: ${readerState.chapter ? '2px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button>
+          <button type="button" data-act="size-" aria-label="Smaller text" style="width: 32px; height: 32px; border-radius: 999px; padding: 0; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button>
+          <button type="button" data-act="size+" aria-label="Larger text" style="width: 32px; height: 32px; border-radius: 999px; padding: 0; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button>
+          <button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 32px; padding: 0 14px; border-radius: 999px; border: ${readerState.chapter ? '1.5px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button>
         </div>
       </div>
-      <div id="passage" style="padding: 24px 28px 8px; display: flex; flex-direction: column; gap: 12px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; color: #2A2622; max-width: 680px">Loading the passage…</div>
+      <div id="passage" style="padding: 24px 28px 8px; display: flex; flex-direction: column; gap: 12px; font-family: Inter, system-ui, sans-serif; font-size: ${S.profile.textSize}px; line-height: 1.75; color: #2A2622; max-width: 680px">Loading the passage…</div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px 20px">
         <span id="showall"></span>
         <label style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500"><input type="checkbox" data-act="read" ${r.read ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">I've read it</label>
@@ -729,13 +760,13 @@ function viewDay(n) {
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-top: 1px solid #F1EEE9; background: #FBFAF8">
         <span style="font-size: 14px; color: #4A453F; flex: 1 1 200px">Prefer another version? Opens ${esc(pretty(d.day.ref))} directly.</span>
         <label for="outside" style="${SR}">Other version</label>
-        <select id="outside" data-act="outside" style="min-height: 44px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP'].map((v) => `<option ${S.profile.outside === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <a href="${L.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a>
-        <a href="${L.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a>
+        <select id="outside" data-act="outside" style="min-height: 32px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 999px; font-size: 13px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP', 'NEGAB'].map((v) => `<option value="${v}" ${S.profile.outside === v ? 'selected' : ''}>${v === 'NEGAB' ? 'Ga (online only)' : v}</option>`).join('')}</select>
+        ${S.profile.outside === 'NEGAB' ? '' : `<a href="${L.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a>`}
+        <a href="${L.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a>
       </div>
     </section>
 
-    <section id="questions" style="${card(22)}; scroll-margin-top: 16px">
+    <section id="questions" class="eb" style="${card(22)}; scroll-margin-top: 16px">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
         <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="font-size: 20px; font-weight: 600"><span style="color: #B85C0E">E</span> · Encounter: questions on today's reading</h2><span style="font-size: 14px; color: #6B655D">Answer from ${esc(pretty(d.day.ref))}, the passage above</span></div>
         <span id="saved" style="font-size: 13px; color: #6B655D">${answered} of 6 answered · saves as you type</span>
@@ -750,14 +781,15 @@ function viewDay(n) {
         <span style="font-weight: 600; display: inline-flex; align-items: center; gap: 8px${unlocked ? '; color: #2F5F3E' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${unlocked ? '#2F5F3E' : '#6B655D'}" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="${unlocked ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'}"/></svg>See the connection</span>
         <span style="font-size: ${unlocked ? '15px; color: #2A3A2E; line-height: 1.6' : '14px; color: #6B655D'}">${unlocked ? esc(d.day.connection) : 'How today’s reading links to the rest of the week and the wider Bible. Unlocks when you’ve answered all six questions.'}</span>
       </div>
-      ${unlocked ? '' : `<button type="button" disabled style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #E1DBD2; background: #F1EEE9; color: #6B655D; font-size: 14px">${6 - answered} more to go</button>`}
+      ${unlocked ? '' : `<button type="button" disabled style="min-height: 38px; padding: 0 18px; font-size: 14px; border-radius: 999px; border: 1px solid #E1DBD2; background: #F1EEE9; color: #6B655D; font-size: 14px">${6 - answered} more to go</button>`}
     </section>
 
     <button type="button" id="finish" data-act="done" style="align-self: flex-start; min-height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: ${r.done ? '#4F8A63' : '#B85C0E'}; color: #FFFFFF; font-weight: 600; font-size: 15px">${r.done ? '✓ Day ' + n + ' complete' : 'Mark day ' + n + ' complete'}</button>
+    <button type="button" data-act="climb" data-kind="story" data-n="${n}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #B85C0E; font-weight: 600; font-size: 14px; cursor: pointer">See my climb →</button>
   </div>
 
   <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-    <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+    <section class="eb" style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
       <span style="${eyebrow('#E9A25C')}">Memory verse · ${weekLabel(wi)}</span>
       ${verseSpan(w.verse, 'margin: 0; font-family: Outfit, sans-serif; font-size: 18px; line-height: 1.4')}
       <span style="font-size: 14px; color: #E9A25C; font-weight: 600">${esc(pretty(w.verse))}${inPassage(w.verse, d.day.ref) ? ' · in today’s reading' : ''}</span>
@@ -773,7 +805,7 @@ function viewDay(n) {
       <span style="font-size: 14px; color: #4A453F">Midday check-in at ${fmtTimeLong(S.reminders.midday)}: recall the verse without looking, and ask whether you've practised today's answer to question 6.</span>
     </section>
 
-    <section id="pray" style="${card(12, 22)}; scroll-margin-top: 16px">
+    <section id="pray" class="eb" style="${card(12, 22)}; scroll-margin-top: 16px">
       <div style="display: flex; align-items: center; gap: 8px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B85C0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I.prayer}</svg>
         <h3 style="font-size: 16px; font-weight: 600">Pray</h3>
@@ -787,7 +819,7 @@ function viewDay(n) {
       <label style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; font-size: 14px"><input type="checkbox" data-act="prayed" ${r.prayed ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #B85C0E">I've prayed</label>
     </section>
 
-    <section id="share" style="${card(14, 22)}; scroll-margin-top: 16px">
+    <section id="share" class="eb" style="${card(14, 22)}; scroll-margin-top: 16px">
       <div style="display: flex; flex-direction: column; gap: 4px">
         <h3 style="font-size: 16px; font-weight: 600">Share this study</h3>
         <span style="font-size: 13px; color: #6B655D">Send today's study to a friend or your group. You choose what goes in.</span>
@@ -796,7 +828,7 @@ function viewDay(n) {
         <legend style="${SR}">Include in share</legend>
         ${sh('passage', 'Passage and context')}${sh('answers', 'My answers')}${sh('prayer', 'My prayer')}${sh('verse', 'Memory verse')}
       </fieldset>
-      <a href="#" data-act="wa" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; border: 0; background: #1F7A4D; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.3A9 9 0 1 1 21 12Z"/></svg>Share on WhatsApp</a>
+      <a href="#" data-act="wa" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-start; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #1F7A4D; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.3A9 9 0 1 1 21 12Z"/></svg>Share on WhatsApp</a>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <button type="button" data-act="copy" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; font-weight: 500; font-size: 13px">Copy text</button>
         <button type="button" data-act="image" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; color: #1F1D1A; font-weight: 500; font-size: 13px">Image</button>
@@ -842,13 +874,13 @@ async function fillPassage(n) {
         const idx = shown++;
         if (collapse && idx >= 5 && !mv) { if (!gap) { flush(); html += '<p style="margin: 0; color: #9A938A">…</p>'; gap = true; } return; }
         gap = false;
-        if (mv) { flush(); para.push(sup(v.v) + esc(v.text)); flush(true); return; }
-        para.push(sup(v.v) + esc(v.text));
+        if (mv) { flush(); para.push(vsp(b, v.c, v.v, sup(v.v) + esc(v.text))); flush(true); return; }
+        para.push(vsp(b, v.c, v.v, sup(v.v) + esc(v.text)));
         if (para.length >= 3) flush();
       });
       flush();
     });
-    el.innerHTML = html;
+    el.innerHTML = html + bibleCredit();
     const sa = $('#showall');
     if (sa) sa.innerHTML = (!readerState.chapter && total > 8) ? `<button type="button" data-act="showall" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1F1D1A">${readerState.all ? 'Show fewer verses' : 'Show all ' + total + ' verses'}</button>` : '';
   } catch (e) { el.innerHTML = '<p style="margin: 0">This passage couldn’t be loaded. Check your connection, or open it in another version below.</p>'; }
@@ -908,7 +940,7 @@ ${topbar(1100, `<span style="font-size: 14px; color: #6B655D">${weekLabel(wi)} �
     <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <section style="background: #24211D; color: #F7F5F2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
         <span style="${eyebrow('#E9A25C')}">Memory verse</span>
-        ${verseSpan(w.verse, 'margin: 0; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 1.55')}
+        ${verseSpan(w.verse, 'margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55')}
         <span style="font-size: 14px; color: #E9A25C; font-weight: 600">${esc(pretty(w.verse))}</span>
       </section>
       ${S.fasting.often !== 'off' ? `<section style="background: #FBEEE2; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px">
@@ -923,7 +955,7 @@ ${topbar(1100, `<span style="font-size: 14px; color: #6B655D">${weekLabel(wi)} �
     </aside>
   </div>
 
-  <a href="#day/${f}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">Start ${WEEKDAYS[dateOf(f).getDay()]}'s reading</a>
+  <a href="#day/${f}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">Start ${WEEKDAYS[dateOf(f).getDay()]}'s reading</a>
 </main>
 </div>`;
 }
@@ -1176,7 +1208,7 @@ async function fillPractice() {
     const order = words.map((_, i) => i).sort((a, b) => ((a * 37) % 11) - ((b * 37) % 11) || a - b);
     const hidden = new Set(order.slice(0, Math.round(words.length * [0, .25, .5, .75, 1][vp.level])));
     const hints = ['Read it aloud two or three times.', 'A few words are hidden. Say the whole verse.', 'Half the words are gone. Keep going.', 'Only a few words left to lean on.', 'Say it all from memory, then tap Show all to check.'];
-    el.innerHTML = `<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px 6px; font-family: Literata, Georgia, serif; font-size: 21px; line-height: 1.5">${words.map((x, i) => hidden.has(i) ? `<span style="display:inline-block;min-width:${(x.length * 0.55).toFixed(2)}em;border-bottom:2px solid #D9A066;color:transparent;background:#FBF3E8;border-radius:4px 4px 0 0">${esc(x.replace(/[a-z]/gi, ' '))}</span>` : `<span>${esc(x)}</span>`).join('')}</p>
+    el.innerHTML = `<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px 6px; font-family: Inter, system-ui, sans-serif; font-size: 21px; line-height: 1.5">${words.map((x, i) => hidden.has(i) ? `<span style="display:inline-block;min-width:${(x.length * 0.55).toFixed(2)}em;border-bottom:2px solid #D9A066;color:transparent;background:#FBF3E8;border-radius:4px 4px 0 0">${esc(x.replace(/[a-z]/gi, ' '))}</span>` : `<span>${esc(x)}</span>`).join('')}</p>
         <span style="font-size: 13px; color: #6B655D">${hints[vp.level]}</span>
         <div style="height: 6px; border-radius: 3px; background: #F1EEE9; overflow: hidden; margin-top: auto"><div style="height:100%;background:#C9650F;width:${vp.level * 25}%"></div></div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -1186,7 +1218,7 @@ async function fillPractice() {
   } else if (vp.mode === 1) {
     const doneAll = vp.typed >= words.length;
     el.innerHTML = `<span style="font-size: 14px; color: #3A3530">Type the first letter of each word.</span>
-        <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-family: Literata, Georgia, serif; font-size: 20px; line-height: 1.5">${words.map((x, i) => i < vp.typed ? `<span style="color:#2F5F3E">${esc(x)}</span>` : `<span style="color:#B8B1A7">${esc(firstLetter(x))}…</span>`).join('')}</p>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-family: Inter, system-ui, sans-serif; font-size: 20px; line-height: 1.5">${words.map((x, i) => i < vp.typed ? `<span style="color:#2F5F3E">${esc(x)}</span>` : `<span style="color:#B8B1A7">${esc(firstLetter(x))}…</span>`).join('')}</p>
         ${doneAll ? `<span style="font-weight: 600; color: #2F5F3E; margin-top: auto">✓ Well done. You typed the whole verse${vp.slips ? ' with ' + vp.slips + (vp.slips === 1 ? ' slip' : ' slips') : ' without a slip'}.</span><button type="button" data-act="vreset" style="min-height: 48px; border-radius: 12px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 15px">Practise again</button>`
         : `<label for="firstLetters" style="font-weight: 600; margin-top: auto">Next letter</label>
         <input id="firstLetters" type="text" inputmode="text" autocomplete="off" autocapitalize="none" maxlength="1" placeholder="${esc(firstLetter(words[vp.typed]).toLowerCase())}" style="min-height: 52px; padding: 0 16px; border: 2px solid ${vp.wrong ? '#C2410C' : '#B85C0E'}; border-radius: 12px; font-size: 22px; text-align: center; color: #1F1D1A">
@@ -1221,7 +1253,7 @@ function viewSettings() {
   const inp = 'min-height: 44px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 10px; background: #FFFFFF; font-size: 15px; color: #1F1D1A; font-weight: 400';
   const lab = 'display: flex; flex-direction: column; gap: 6px; font-weight: 600';
   const outsideVal = (p.outsideSite || 'gw') + ':' + p.outside;
-  const outsideOpts = [['gw:NIV', 'NIV on Bible Gateway'], ['gw:ESV', 'ESV on Bible Gateway'], ['yv:NIV', 'NIV on YouVersion']];
+  const outsideOpts = [['gw:NIV', 'NIV on Bible Gateway'], ['gw:ESV', 'ESV on Bible Gateway'], ['yv:NIV', 'NIV on YouVersion'], ['yv:NEGAB', 'Ga on YouVersion (online only)']];
   if (!outsideOpts.some((o) => o[0] === outsideVal)) outsideOpts.push([outsideVal, p.outside + ' on ' + (p.outsideSite === 'yv' ? 'YouVersion' : 'Bible Gateway')]);
   const theme = (k, l) => `<button type="button" role="radio" aria-checked="${p.theme === k}" data-act="theme" data-v="${k}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; ${p.theme === k ? 'border: 2px solid #B85C0E; background: #FFFBF6; font-weight: 600; color: #8A440A' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 14px">${l}</button>`;
   return `<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; background: #F7F5F2; font-size: 15px; line-height: 1.5">
@@ -1322,15 +1354,16 @@ function viewSettings() {
 let setupStep = 1, delOpen = false, fastTouched = false;
 function viewSetup() {
   const p = S.profile, f = S.fasting, r = S.reminders, t = today();
-  const total = 5;
+  const total = 6;
   const bars = Array.from({ length: total }, (_, i) => `<span style="width: 22px; height: 6px; border-radius: 3px; background: ${i + 1 < setupStep ? '#4F8A63' : i + 1 === setupStep ? '#B85C0E' : '#E1DBD2'}"></span>`).join('');
-  const names = ['Welcome', 'Start date', 'Fasting', 'Daily rhythm', 'Your goal'];
+  const names = ['Welcome', 'Start date', 'Fasting', 'Daily rhythm', 'Your goal', 'Your plan'];
   const coming = names.map((nm, i) => [i + 1, nm]).filter(([i]) => i > setupStep);
   const already = [];
   if (setupStep > 1 && p.name) already.push('your name (' + esc(p.name) + ')');
   if (setupStep > 2) already.push('start date (' + fmt(start(), { weekday: 'long', day: 'numeric', month: 'long' }) + ')');
   if (setupStep > 3) already.push(f.often === 'off' ? 'no fasting for now' : 'fasting on ' + WEEKDAYS[f.day] + 's');
   if (setupStep > 4) already.push('daily rhythm');
+  if (setupStep > 5) already.push('goal');
   const pick = (on) => `min-height: 52px; border-radius: 12px; ${on ? 'border: 2px solid #B85C0E; background: #B85C0E; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A'}; font-size: 15px`;
   const opt = (act, v, title, sub, on) => `<button type="button" data-act="${act}" data-v="${v}" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; ${on ? 'border: 2px solid #B85C0E; background: #FFFBF6' : 'border: 1px solid #E1DBD2; background: #FFFFFF'}; cursor: pointer; text-align: left; font: inherit; color: #1F1D1A">
         <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; margin-top: 2px; border-radius: 50%; box-sizing: border-box; ${on ? 'border: 6px solid #B85C0E' : 'border: 2px solid #B8B1A7'}"></span>
@@ -1361,10 +1394,14 @@ function viewSetup() {
     const rh = rhythmOf();
     head = ['When does your day start?', 'We will nudge you through the day from this time: a prayer to begin, the reading at lunch, a word in the afternoon and a finish in the evening. You can switch any of them off in Settings.'];
     body = `<label for="oStart" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">My day starts at<input id="oStart" type="time" data-set="reminders.rhythm.start" value="${rh.start}" style="min-height: 48px; padding: 0 12px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 400; color: #1F1D1A"></label>`;
-  } else {
+  } else if (setupStep === 5) {
     head = ['A goal for your first 90 days', 'Something to aim for. Missing a day never breaks it: you just pick up where you left off.'];
     const goals = [['daily', 'Read every day', 'One reading a day for 90 days'], ['five', 'Five days a week', 'Room for busy days, still steady'], ['verses', 'Learn every memory verse', 'One new verse a week, all kept fresh']];
     body = `<div style="display: flex; flex-direction: column; gap: 10px">${goals.map(([k, l, s]) => opt('pickgoal', k, l, s, S.goal === k)).join('')}</div>`;
+  } else {
+    head = ['Where would you like to begin?', 'Pick the plan you will follow first. You can pause it or switch any time, and the others stay in Plans.'];
+    const cur = S.lastPlan || 'roots';
+    body = `<div style="display: flex; flex-direction: column; gap: 10px">${[['roots', 'Roots: Start Here', '90 days · ten stages that lay the foundation. Best if you are new.'], ['prin', 'Biblical Principles', '30 days · practical truths to live by'], ['story', 'The Whole Story', 'A year through the whole Bible, one connected story']].map(([k, l, sub]) => opt('pickplan', k, l, sub, cur === k)).join('')}</div>`;
   }
   return `<div style="min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center">
 <div style="width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 22px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">
@@ -1492,7 +1529,7 @@ function viewProgress() {
       <h2 style="font-size: 21px; font-weight: 600">${esc(w.title)}</h2>
       <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #322E29">
         <span style="font-size: 12px; color: #E9A25C; font-weight: 600">Memory verse · ${esc(pretty(w.verse))}</span>
-        ${verseSpan(w.verse, 'margin: 0; font-family: Literata, Georgia, serif; font-size: 16px; line-height: 1.5')}
+        ${verseSpan(w.verse, 'margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5')}
       </div>
       <div style="display: flex; flex-direction: column; gap: 6px">
         <span style="font-size: 13px; color: #CFC8BE; font-weight: 600">What you said you'd apply</span>
@@ -2083,7 +2120,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 54;
+const APPV = 57;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -2169,7 +2206,7 @@ const LEGAL = {
     ['Your account', 'Keep your sign-in details safe. You are responsible for what happens under your account. Please be honest about who you are and kind to the friends you invite.'],
     ['Your content', 'What you write is yours. You give us permission only to store it for you and, if you turn Sync on, to copy it to your other devices. We don’t publish it.'],
     ['Be kind', 'Don’t use Remain to harass others, send spam, break the law or try to break the app or other people’s accounts. We may remove accounts that do.'],
-    ['Bible text', 'Bible translations in Remain belong to their publishers and are shown under their licences. Remain’s own writing (plans, questions and prayers) is for your personal study.'],
+    ['Bible text', 'Bible translations in Remain belong to their publishers and are shown under their licences. Twi and Ewe Bibles: © Biblica, Inc., CC BY-SA 4.0, from open.bible, reformatted for Remain. Ga opens on YouVersion. Remain’s own writing (plans, questions and prayers) is for your personal study.'],
     ['No guarantees', 'Remain is provided as it is, without promises that it will always work or never lose data. Please keep your own backup (Settings has a backup option). Remain is a study aid and doesn’t replace a church, a pastor, or professional help.'],
     ['Changes, ending and contact', 'We may update these terms or the app. You can stop using Remain and delete your account at any time. Questions: github.com/Quojonii/Remain/issues. Last updated ' + LEGAL_DATE + '.']
   ]]
@@ -2251,6 +2288,7 @@ function mergeState(a, b) {
   ['learned', 'fasts', 'celebrated'].forEach((k) => { out[k] = Object.assign({}, b[k] || {}, out[k] || {}); });
   ['fastNotes', 'reviews'].forEach((k) => { out[k] = out[k] || {}; Object.keys(b[k] || {}).forEach((x) => { if (JSON.stringify(b[k][x]).length > JSON.stringify(out[k][x] || '').length) out[k][x] = b[k][x]; }); });
   mergeTracks(out, b);
+  out.hv = out.hv || {}; Object.keys(b.hv || {}).forEach((k) => { if (!out.hv[k] || (b.hv[k].at || 0) > (out.hv[k].at || 0)) out.hv[k] = b.hv[k]; });
   out.god = out.god || { days: {} }; Object.keys((b.god && b.god.days) || {}).forEach((k) => { out.god.days[k] = Math.max(out.god.days[k] || 0, b.god.days[k]); });
   out.lib = out.lib || { read: {} }; out.lib.read = Object.assign({}, (b.lib && b.lib.read) || {}, out.lib.read);
   const gm = new Map((out.goals || []).map((g) => [g.id, g])); (b.goals || []).forEach((g) => { if (!gm.has(g.id)) gm.set(g.id, g); }); out.goals = [...gm.values()];
@@ -2263,6 +2301,7 @@ function mergeState(a, b) {
   return out;
 }
 async function onUserChange(u) {
+  setKnown(!!u);
   if (net.authKnown) { net.authKnown(u); net.authKnown = null; }
   try { await onUserChange2(u); } finally { if (u && net.gateResolve) { net.gateResolve('user'); net.gateResolve = null; } }
 }
@@ -2271,7 +2310,7 @@ async function onUserChange2(u) {
   if (PLAN) buildPlan();
   net.unsub.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); net.unsub = []; stopSync();
   net.user = u; net.friends = []; net.games = [];
-  if (!u) { if (!net.booting) refreshSocial(); return; }
+  if (!u) { if (!net.booting) { if (!isUser()) route(); else refreshSocial(); } return; }
   if (net.pendingDelete) { net.pendingDelete = false; await runDelete(net.pendingDeleteLocal); return; }
   try {
     if (!S.profile.name && u.name) S.profile.name = u.name.split(' ')[0];
@@ -2286,8 +2325,10 @@ async function onUserChange2(u) {
     const pend = pendingFriend(); if (pend) await addFriendByCode(pend, true);
   } catch (e) { toast('Sync hit a problem: ' + (e.code || e.message)); }
   if (net.booting) return;
+  const gateUp = !!$('#gate');
   if (!S.onboarded) { app().innerHTML = viewSetup(); return; }
-  if (goAfter) { const g = goAfter; goAfter = null; location.hash = g; return; }
+  if (goAfter) { const g = goAfter; goAfter = null; if (location.hash === g) route(); else location.hash = g; return; }
+  if (gateUp) { route(); return; }
   refreshSocial(true);
 }
 async function makeCode() {
@@ -2342,7 +2383,7 @@ function dayNudges() { const rh = rhythmOf(), out = {}; for (let i = 0; i < 3; i
 function pushReminderInfo() {
   if (!net.user) return;
   const nf = S.fasting.often !== 'off' ? nextFastFrom(today()) : null;
-  C.saveReminderSettings({ nudges: dayNudges(), fasting: { start: S.fasting.start, type: S.fasting.type }, lastPlan: S.lastPlan || 'story', reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
+  C.saveReminderSettings({ nudges: dayNudges(), fasting: { start: S.fasting.start, type: S.fasting.type }, lastPlan: S.lastPlan || 'story', paused: isPaused(), lastOpen: Date.now(), reminders: S.reminders, name: S.profile.name || '', startDate: S.profile.startDate, warmup: S.profile.warmup !== false, nextFast: nf ? iso(nf) : '', fastFocus: nf ? WEEKS[weekOfDate(nf)].fast.focus : '', app: appUrl() }).catch(() => {});
 }
 async function runDelete(clearLocal) {
   try {
@@ -2427,16 +2468,23 @@ function signInSheet(msg, mode) {
 }
 const siErr = (m) => { const e = $('#siErr'); if (e) { e.textContent = m; e.style.display = 'block'; } };
 const authMsg = (e) => ({ 'auth/invalid-credential': 'That email and password don’t match.', 'auth/wrong-password': 'That password isn’t right.', 'auth/user-not-found': 'No account with that email. Try Create account.', 'auth/email-already-in-use': 'That email already has an account. Try Sign in.', 'auth/weak-password': 'Use at least 6 characters for your password.', 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/popup-closed-by-user': 'The Google window was closed before signing in.', 'auth/unauthorized-domain': 'This web address isn’t allowed yet. Add it under Authentication → Settings → Authorised domains.', 'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.', 'auth/network-request-failed': 'No internet connection.' }[e.code] || ('Sign-in didn’t work (' + (e.code || e.message) + ').'));
+const KNOWN = 'remain.user';
+function isUser() { if (net.user) return true; try { return localStorage.getItem(KNOWN) === '1'; } catch (e) { return false; } }
+function setKnown(on) { try { if (on) localStorage.setItem(KNOWN, '1'); else localStorage.removeItem(KNOWN); } catch (e) { /* ignore */ } }
+function viewGate() {
+  return `<div id="gate" style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; font-family: Inter, system-ui, sans-serif; background: #F7F5F2; color: #1F1D1A">
+    <img src="img/logo-r.png" alt="" width="84" height="84" style="border-radius: 20px">
+    <h1 style="margin: 0; font-family: Outfit, sans-serif; font-size: 28px; font-weight: 600">Sign in to continue</h1>
+    <p style="margin: 0; max-width: 340px; color: #4A453F; font-size: 16px; line-height: 1.6">Remain is free. Sign in or create an account to open this page and keep your journal and progress safe. Articles in the Library can be read without signing in.</p>
+    <button type="button" data-act="signin" data-mode="login" style="min-height: 52px; padding: 0 28px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 16px; font-family: inherit; cursor: pointer">Sign in or create account</button>
+    <a href="#library" style="display: inline-flex; align-items: center; min-height: 44px; color: #8A440A; font-weight: 600; text-decoration: none">Read the articles</a>
+  </div>`;
+}
 async function signInGate() {
   const known = new Promise((res) => { net.authKnown = res; });
   startCloud();
   if (!navigator.onLine) return;
-  let later = 0; try { later = +localStorage.getItem('remain.siLater') || 0; } catch (e) { /* ignore */ }
-  const u = await Promise.race([known, new Promise((res) => setTimeout(() => res('timeout'), 3000))]);
-  if (u === 'timeout' || u || !C || Date.now() - later < 7 * 864e5) return;
-  const done = new Promise((res) => { net.gateResolve = res; });
-  signInSheet(); const o = $('#signin'); if (o) o.dataset.auto = '1';
-  await done;
+  await Promise.race([known, new Promise((res) => setTimeout(() => res('timeout'), 3000))]);
 }
 function closeSignIn() { const o = $('#signin'); if (!o) return; if (o.dataset.auto) { try { localStorage.setItem('remain.siLater', String(Date.now())); } catch (e) { /* ignore */ } } o.remove(); if (net.gateResolve) { net.gateResolve('closed'); net.gateResolve = null; } }
 async function needSignIn(msg, mode) { if (net.user) return true; signInSheet(msg, mode); if (!C) startCloud(); return false; }
@@ -2736,8 +2784,9 @@ function route() {
   if (r !== 'lib' && readSt) { clearTimeout(readSt.timer); readSt = null; }
   applyTheme();
   clearInterval(heroTimer);
-  if (!S.onboarded && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); armJoin(a); armRead(a); return; }
-  if (!S.onboarded && r === 'library') { app().innerHTML = viewLibrary(); window.scrollTo(0, 0); loadLibCounts(); return; }
+  if (!isUser() && !(r === 'lib' && a) && r !== 'library') { goAfter = location.hash && location.hash !== '#' ? location.hash : null; app().innerHTML = viewGate(); window.scrollTo(0, 0); setTimeout(() => { if ($('#gate') && !$('#signin')) needSignIn('Sign in to continue.', 'login'); }, 300); return; }
+  if (!isUser() && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); armJoin(a); armRead(a); return; }
+  if (!isUser() && r === 'library') { app().innerHTML = viewLibrary(); window.scrollTo(0, 0); loadLibCounts(); return; }
   if (!S.onboarded) { app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
   buildPlan();
   { const lp = r === 'rday' && rPlan(a) ? (rSet(rPlan(a)) === PRIN ? 'prin' : 'roots') : (r === 'day' || r === 'plan') ? 'story' : null; if (lp && S.lastPlan !== lp) { S.lastPlan = lp; save(true); } }
@@ -2748,7 +2797,8 @@ function route() {
   else if (r === 'plan') html = viewPlan();
   else if (r === 'journal') html = viewJournal();
   else if (r === 'prayers') html = viewPrayers(a);
-  else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : +a, b); after = fillPractice; }
+  else if (r === 'myverses') html = viewMyVerses();
+  else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : +a, b); after = () => { fillPractice(); mvLink(); }; }
   else if (r === 'settings') { html = viewSettings(); if (a) after = () => { const t = $('#' + a); if (t) t.scrollIntoView({ block: 'start' }); }; }
   else if (r === 'fast' || fastHome) html = viewFast();
   else if (r === 'map') html = viewMap();
@@ -2775,8 +2825,9 @@ function route() {
   const showNav = isPhone() && r in NAVCUR && !(r === 'verse' && a != null && a !== '') && !html.includes('class="phone-nav"');
   app().innerHTML = html + (showNav ? phoneNav(NAVCUR[r]) + '<div aria-hidden="true" style="height: 92px"></div>' : '');
   if (!b || r !== 'day') window.scrollTo(0, 0);
-  document.querySelectorAll('#prow > a, #rrow > a, #relrow > a, .hrow > a, button[data-act="openweek"]').forEach((el) => el.classList.add('hcard'));
+  document.querySelectorAll('#relrow > a:not(.xp), .hrow > a, button[data-act="openweek"]').forEach((el) => el.classList.add('hcard'));
   if (after) after();
+  pauseUI(r);
   fillComm();
   fillVerses(); fillMins();
   if (S.onboarded && !$('#celebrate')) checkGoals();
@@ -2784,6 +2835,23 @@ function route() {
 /* ---------- Roots: ten short stages in order (separate from the year plan) ---------- */
 let ROOTS = null, PRIN = null;
 const tk = () => (S.tracks = S.tracks || { days: {}, started: {} });
+/* Strict order: Roots 1-10, then Principles 1-6. A plan opens when the one before is finished or skipped. Anything already begun stays open. */
+const pOrder = () => [...(ROOTS ? ROOTS.plans : []), ...(PRIN ? PRIN.plans : [])];
+const pSkipped = (id) => !!((tk().skip || {})[id]);
+const pFinished = (p) => rCount(p) === p.days.length || pSkipped(p.id);
+function pOpen(p) {
+  const all = pOrder(), i = all.indexOf(p);
+  if (i <= 0) return true;
+  if (rCount(p) > 0 || pSkipped(p.id)) return true;
+  if (all.slice(i + 1).some((q) => rCount(q) > 0 || pSkipped(q.id))) return true;
+  return pFinished(all[i - 1]);
+}
+const pDayOpen = (p, k) => { const f = p.days.findIndex((_, j) => !rDone(p.id, j + 1)); return f < 0 || k <= f + 1 || rDone(p.id, k); };
+const LOCK_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function nextStep() { const all = pOrder(); const p = all.find((q) => !pFinished(q)); return p ? { p, k: rNext(p) || 1 } : null; }
+const storyOpen = () => !pOrder().length || pOrder().every(pFinished) || Object.values(S.days || {}).some((r) => r && (r.done || (r.answers || []).some((x) => (x || '').trim()))) || !!(S.profile && S.profile.storyOpen);
+const pStart = (id) => (tk().start || {})[id];
+const pToday = (p) => { const st = pStart(p.id); if (!st) return -1; const [y, m, d] = st.split('-').map(Number); return Math.max(0, Math.min(p.days.length - 1, diffDays(new Date(y, m - 1, d), today()))); };
 const rKey = (id, k) => id + ':' + k;
 const rRec = (id, k) => (tk().days[rKey(id, k)] = tk().days[rKey(id, k)] || { answers: ['', '', '', '', '', ''], prayer: '', done: false });
 const rDone = (id, k) => !!(tk().days[rKey(id, k)] || {}).done;
@@ -2881,7 +2949,7 @@ function viewLibrary() {
     const items = LIB.articles.filter((x) => x.group === g), rid = 'lr' + gi;
     return `<section style="${card(14, 18, 20)}; background: rgba(255,255,255,.9)"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; color: #6E3A0E">${esc(g)}</h2><span style="display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F3EEE6; color: #6B655D">${items.length} ${items.length === 1 ? 'article' : 'articles'}</span></div><div style="display: flex; gap: 6px; flex: 0 0 auto">${arr(rid, -1, 'Scroll back')}${arr(rid, 1, 'Scroll forward')}</div></div><div id="${rid}" class="hrow" tabindex="0" aria-label="${esc(g)} articles, scroll sideways" style="display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 2px 18px 8px; scroll-padding-left: 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch">${items.map(tile).join('')}</div></section>`;
   }).join('');
-  return page(rTop(S.onboarded ? '#plans' : '#home', S.onboarded ? 'Back to Plans' : 'Back') + `<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 20px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, #FBEEE2 0%, rgba(247,245,242,0) 260px)">
+  return page(rTop(isUser() && S.onboarded ? '#plans' : '#library', isUser() && S.onboarded ? 'Back to Plans' : 'Back') + `<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 20px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, #FBEEE2 0%, rgba(247,245,242,0) 260px)">
     <h1 style="margin: 12px 0 0; text-align: center; font-family: Outfit, sans-serif; font-size: 38px; font-weight: 700; color: #6E3A0E">Library</h1>
     <section style="${card(6, 18, 20)}; background: rgba(255,255,255,.92)"><div style="display: flex; align-items: center; gap: 10px">${bookIco}<span style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 700; color: #6E3A0E">${LIB.articles.length} articles</span></div><span style="font-size: 17px; color: #6B655D">${nRead} read · ${LIB.articles.length - nRead} to go</span><p style="margin: 4px 0 0; color: #4A453F; font-size: 15px">Short illustrated articles with the scriptures right in them. Read one at a time, whenever you like.</p></section>
     ${sections}</main>`);
@@ -2891,7 +2959,7 @@ function viewLibrary() {
 function joinCard(a) {
   if (net.user) return '';
   const rel = (a.related || [])[0], rid = rel ? (rel.href.split('/')[1] || 'creator') : '';
-  const btn = 'min-height: 46px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center';
+  const btn = 'min-height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center';
   const art = `<div style="position: relative; height: 170px; overflow: hidden; background: #F7F0EA"><img src="img/lib/n16.jpg" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%"><span aria-hidden="true" style="position: absolute; inset: auto 0 0 0; height: 46px; background: linear-gradient(0deg, #FFFFFF, rgba(255,255,255,0))"></span></div>`;
   const title = rel ? 'Walk this out for real' : 'Keep going with Christ';
   const line = rel ? 'Start the related journey, keep your place and get more like this.' : 'Sign in to keep your place and read more like this.';
@@ -2924,7 +2992,7 @@ let joinIO = null;
 function armJoin(id) {
   if (joinIO) { joinIO.disconnect(); joinIO = null; }
   const old = document.getElementById('joinpop'); if (old) old.remove();
-  if (net.user || S.onboarded) return;
+  if (isUser()) return;
   const a = LIB && LIB.articles.find((x) => x.id === id), sent = document.querySelector('[data-joinat]') || document.querySelector('[data-joinsent]');
   if (!a || !sent || !('IntersectionObserver' in window)) return;
   try { if (sessionStorage.getItem('remain.join.' + id)) return; } catch (e) { /* ignore */ }
@@ -2950,7 +3018,7 @@ function viewArticle(id) {
     const layout = side && wide ? `<div style="display: grid; grid-template-columns: ${s.pos === 'left' ? '220px minmax(0, 1fr)' : 'minmax(0, 1fr) 220px'}; gap: 24px; align-items: start">${s.pos === 'left' ? img(s.scene, a.id + i, '4/5') + text : text + img(s.scene, a.id + i, '4/5')}</div>`
       : s.pos === 'top' ? img(s.scene, a.id + i, wide ? '16/6' : '16/9') + text
       : s.pos === 'middle' ? `<div style="display: flex; flex-direction: column; gap: 12px">${text.replace(/<\/div>$/, '')}</div>${img(s.scene, a.id + i, wide ? '16/5' : '16/9')}</div>`.replace(/^<div[^>]*>/, '<div style="display: flex; flex-direction: column; gap: 16px">') : img(s.scene, a.id + i, '16/9') + text;
-    const verses = s.verses.map((v) => `<div style="border-left: 4px solid #B85C0E; background: #FBEEE2; border-radius: 0 14px 14px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px"><span style="${eyebrow('#8A440A')}">${esc(pretty(v))}</span><p data-verse="${esc(v)}" style="margin: 0; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 1.6">…</p></div>`).join('');
+    const verses = s.verses.map((v) => `<div style="border-left: 4px solid #B85C0E; background: #FBEEE2; border-radius: 0 14px 14px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px"><span style="${eyebrow('#8A440A')}">${esc(pretty(v))}</span><p data-verse="${esc(v)}" style="margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6">…</p></div>`).join('');
     const ex = `<div style="background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 14px; padding: 14px 16px"><span style="${eyebrow('#2F5F3E')}">In daily life</span><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.6">${esc(s.example)}</p></div>`;
     return `<section style="display: flex; flex-direction: column; gap: 16px; margin-top: 12px">${layout}${verses}${ex}</section>`;
   }).join('');
@@ -2958,7 +3026,7 @@ function viewArticle(id) {
   const storyHtml = a.story ? `<section style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; line-height: 1.25">${esc(a.story.h)}</h2>${a.story.p.map(para).join('')}</section>` : '';
   const notHtml = a.notlike ? `<section style="${card(12, 20, 18)}; background: #FBF7F2"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">${esc(a.notlike.h)}</h2>${a.notlike.items.map((x) => `<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid #EFE7DC"><strong style="font-size: 16px">${esc(x.t)}</strong><span style="font-size: 16px; line-height: 1.6; color: #3A3530">${esc(x.d)}</span></div>`).join('')}</section>` : '';
   const throughHtml = a.through ? `<section style="${card(14, 20, 18)}"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">${esc(a.through.h)}</h2>${a.through.items.map((x, i) => `<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #B85C0E; color: #FFFFFF; display: grid; place-items: center; font-weight: 700">${i + 1}</span><div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">${esc(x.t)}</strong><span style="font-size: 16px; line-height: 1.6; color: #3A3530">${esc(x.d)}</span></div></div>`).join('')}</section>` : '';
-  const shareBtn = `<button type="button" data-act="libshare" data-id="${a.id}" style="align-self: flex-start; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid #B85C0E; background: #FFFFFF; color: #8A440A; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share this article</button>`;
+  const shareBtn = `<button type="button" data-act="libshare" data-id="${a.id}" style="align-self: flex-start; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #D9B891; background: #FFFFFF; color: #8A440A; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share this article</button>`;
   const practise = `<section style="${card(12, 20, 18)}"><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px">How to practise this</h2><ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.6">${a.practise.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><details><summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: #8A440A">A seven-day practice</summary><ol style="margin: 6px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55">${a.practise.week.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details></section>`;
   return page(rTop('#library', 'Library') + `<article style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding-bottom: 56px">
     <header style="position: relative; overflow: hidden; background: ${a.theme[0]}; color: #F7F5F2; min-height: ${wide ? 300 : 260}px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: ${wide ? '0 0 26px 26px' : '0 0 22px 22px'}"><div style="position: absolute; inset: 0">${coverPic(a.id, lScene(a.hero, a.theme, 'h' + a.id))}</div><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.4) 60%, rgba(18,22,28,0) 100%)"></span><div style="position: relative; padding: 24px clamp(16px, 3vw, 28px) 26px; display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#F0C27A')}">${esc(a.group)} · ${a.mins} min read</span><h1 style="margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 600; line-height: 1.1">${esc(a.title)}</h1><p style="margin: 0; font-size: 17px; color: #E6E2DC">${esc(a.sub)}</p><span data-lc="${a.id}" ${libCounts[a.id] > 0 ? '' : 'hidden'} style="font-size: 13px; color: #F0C27A; font-weight: 600">${libCounts[a.id] > 0 ? readTxt(libCounts[a.id]) : ''}</span></div></header>
@@ -2967,10 +3035,10 @@ function viewArticle(id) {
     <section style="${card(8, 20, 18)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Remember this</span><p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">${esc(a.remember)}</p></section>
     ${a.notlike ? '' : '<div data-joinat aria-hidden="true" style="height: 1px; margin-top: -22px"></div>'}${practise}
     <section style="${card(8, 20, 18)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic; line-height: 1.7">${esc(a.prayer)}</p></section>
-    ${(a.related || []).length ? `<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">Continue with a plan</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways.</p></div><div style="display: flex; gap: 8px"><button type="button" data-act="rscroll" data-t="relrow" data-d="-1" aria-label="Previous" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-act="rscroll" data-t="relrow" data-d="1" aria-label="Next" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div id="relrow" tabindex="0" aria-label="Related plans, scroll sideways" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(16px, 3vw, 28px)); padding: 4px clamp(16px, 3vw, 28px) 12px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${a.related.map((r) => { const rid = (r.href.split('/')[1] || 'creator'); return `<a href="${esc(r.href)}" style="flex: 0 0 min(230px, 66vw); scroll-snap-align: start; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(31,29,26,.07)"><div style="position: relative">${rArt(rid, 110)}<span style="position: absolute; left: 10px; top: 10px; ${eyebrow('#FFFFFF')}; background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px">Related plan</span></div><div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; line-height: 1.25">${esc(r.label)}</strong><span style="color: #4A453F; font-size: 13px">${esc(r.line)}</span></div></a>`; }).join('')}</div>${net.user || S.onboarded ? '' : '<p style="margin: 0; text-align: center; font-size: 14px; color: #6B655D">New here? <button type=\"button\" data-act=\"signin\" data-mode=\"create\" style=\"background: none; border: 0; padding: 10px 6px; min-height: 44px; font: inherit; font-weight: 600; color: #8A440A; text-decoration: underline; cursor: pointer\">Create a free account</button><br>Already have one? <button type=\"button\" data-act=\"signin\" data-mode=\"login\" style=\"background: none; border: 0; padding: 10px 6px; min-height: 44px; font: inherit; font-weight: 600; color: #8A440A; text-decoration: underline; cursor: pointer\">Sign in</button></p>'}</section>` : ''}
+    ${(a.related || []).length ? `<section style="display: flex; flex-direction: column; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">Continue with a plan</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Tap a plan to open it.</p></div><div class="xrow xh${a.related.length > 2 ? ' many' : ''}" id="relrow" aria-label="Related plans, tap one to open it">${a.related.map((r, ri) => { const rid = (r.href.split('/')[1] || 'creator'); return `<a href="${esc(r.href)}" class="xp${ri === 0 ? ' on' : ''}" aria-label="${esc(r.label)}"><div class="xp-bg">${rArt(rid, 260)}</div><div class="xp-sh"></div><span class="xp-v">${esc(r.label)}</span><div class="xp-in"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #F0C27A; font-weight: 600">Related plan</span><strong style="font-family: Outfit, sans-serif; font-size: 19px; line-height: 1.2">${esc(r.label)}</strong><span style="font-size: 13px; opacity: .92">${esc(r.line)}</span></div></a>`; }).join('')}</div>${net.user || S.onboarded ? '' : '<p style="margin: 0; text-align: center; font-size: 14px; color: #6B655D">New here? <button type=\"button\" data-act=\"signin\" data-mode=\"create\" style=\"background: none; border: 0; padding: 10px 6px; min-height: 44px; font: inherit; font-weight: 600; color: #8A440A; text-decoration: underline; cursor: pointer\">Create a free account</button><br>Already have one? <button type=\"button\" data-act=\"signin\" data-mode=\"login\" style=\"background: none; border: 0; padding: 10px 6px; min-height: 44px; font: inherit; font-weight: 600; color: #8A440A; text-decoration: underline; cursor: pointer\">Sign in</button></p>'}</section>` : ''}
     <div data-joinsent aria-hidden="true" style="height: 1px"></div>
-    <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Questions to think about (optional)</summary><ul style="margin: 0; padding: 0 18px 16px 38px; display: flex; flex-direction: column; gap: 8px">${a.reflect.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>
-    <button type="button" data-act="libread" data-id="${a.id}" aria-pressed="${read}" style="min-height: 52px; border-radius: 12px; border: ${read ? '2px solid #4F8A63' : '0'}; background: ${read ? '#E3EFE6' : '#B85C0E'}; color: ${read ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${read ? '✓ Read (tap to undo)' : 'Mark as read'}</button>
+    <details class="tg"><summary>Questions to think about (optional)</summary><ul style="margin: 0; padding: 0 0 14px 20px; display: flex; flex-direction: column; gap: 8px">${a.reflect.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>
+    <button type="button" data-act="libread" data-id="${a.id}" aria-pressed="${read}" style="min-height: 40px; padding: 0 20px; font-size: 14px; border-radius: 999px; border: ${read ? '2px solid #4F8A63' : '0'}; background: ${read ? '#E3EFE6' : '#B85C0E'}; color: ${read ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${read ? '✓ Read (tap to undo)' : 'Mark as read'}</button>
     </div></article>`);
 }
 document.addEventListener('click', async (e) => {
@@ -2993,29 +3061,29 @@ const PLANS_HUB = [
   { id: 'library', title: 'Library', line: 'Illustrated articles with scriptures, daily examples and how to practise. Read one at a time.', stages: 'Articles', days: 0, href: '#library', art: () => '<img src="img/lib/library.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">' }
 ];
 const planCounts = {};
+function nextStepLine() {
+  const n = ROOTS && nextStep(); if (!n) return '';
+  return `<a href="#rday/${n.p.id}/${n.k}" style="display: inline-block; margin-top: 10px; color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Your next step: ${esc(n.p.title)}, day ${n.k} →</a>`;
+}
 function viewPlans() {
   const rootsDid = ROOTS ? ROOTS.plans.reduce((a, p) => a + rCount(p), 0) : 0;
   const prinDid = PRIN ? PRIN.plans.reduce((a, q) => a + rCount(q), 0) : 0;
   const prog = { prin: prinDid + ' of 30 days', roots: rootsDid + ' of 90 days', story: Object.values(S.days).filter((r) => r.done).length + ' of ' + TOTAL() + ' days' };
-  const cards = PLANS_HUB.map((p) => {
-    const soon = !p.href, n = planCounts[p.id], lb = p.id === 'library';
-    const inner = `<div style="position: absolute; inset: 0">${p.art().replace('<svg ', '<svg style="position:absolute;inset:0;width:100%;height:100%" ')}</div>
-      <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,28,.9) 0%, rgba(18,22,28,.55) 55%, rgba(18,22,28,.1) 100%)"></span>
-      <span style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px">
-        <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #F0C27A; font-weight: 600">${soon ? 'Coming soon' : lb ? 'Library · ' + (LIB ? LIB.articles.length : 1) + (LIB && LIB.articles.length === 1 ? ' article' : ' articles') : esc(p.stages) + ' · ' + p.days + ' days'}</span>
-        <span style="font-family: Outfit, sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">${esc(p.title)}</span>
-        <span style="font-size: 15px; color: #E6E2DC; max-width: 520px">${esc(p.line)}</span>
-        <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">${soon ? '' : `<span style="${chipBase}background: rgba(255,255,255,.18); color: #FFFFFF">${esc(prog[p.id] || '')}</span>`}${n != null && !soon ? `<span data-pc="${p.id}" style="${chipBase}background: rgba(255,255,255,.18); color: #FFFFFF">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} on this plan</span>` : `<span data-pc="${p.id}" hidden></span>`}</span>
-      </span>`;
-    const st = 'flex: 0 0 min(290px, 78vw); scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 380px; border-radius: 22px; overflow: hidden; background: #24405A; color: #F7F5F2; text-decoration: none';
-    return soon ? `<div style="${st}; opacity: .85">${inner}</div>` : `<a href="${p.href}" style="${st}">${inner}</a>`;
+  const cards = PLANS_HUB.map((p, pi) => {
+    const soon = !p.href, n = planCounts[p.id], lb = p.id === 'library', lockedStory = p.id === 'story' && !storyOpen();
+    const eb = soon ? 'Coming soon' : lockedStory ? LOCK_ICO + ' Locked · opens after Principles' : lb ? 'Library · ' + (LIB ? LIB.articles.length : 1) + (LIB && LIB.articles.length === 1 ? ' article' : ' articles') : esc(p.stages) + ' · ' + p.days + ' days';
+    const inner = `<div class="xp-bg"${lockedStory ? ' style="filter: saturate(.6) brightness(.8)"' : ''}>${p.art().replace('<svg ', '<svg style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="xMidYMid slice" ')}</div><div class="xp-sh"></div>
+      <span class="xp-n">${pi + 1}</span><span class="xp-v">${esc(p.title)}</span>
+      <div class="xp-in"><span style="font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #F0C27A; font-weight: 600">${eb}</span><strong style="font-family: Outfit, sans-serif; font-size: 24px; line-height: 1.15">${esc(p.title)}</strong><span style="font-size: 14px; opacity: .92">${esc(p.line)}</span><span style="display: flex; flex-wrap: wrap; gap: 8px">${soon ? '' : `<span style="${chipBase}background: rgba(255,255,255,.18); color: #FFFFFF">${esc(prog[p.id] || '')}</span>`}${n != null && !soon ? `<span data-pc="${p.id}" style="${chipBase}background: rgba(255,255,255,.18); color: #FFFFFF">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} on this plan</span>` : `<span data-pc="${p.id}" hidden></span>`}</span></div>`;
+    return soon ? `<div class="xp${pi === 0 ? ' on' : ''}" style="opacity: .85">${inner}</div>` : `<a href="${p.href}" class="xp${pi === 0 ? ' on' : ''}" ${lockedStory ? `data-actx="lockstory"${pi === 0 ? ' data-act="lockstory"' : ''}` : ''} aria-label="${esc(p.title)}">${inner}</a>`;
   }).join('');
   const res = ROOTS && rResume(), storyDone = Object.values(S.days).filter((r) => r.done).length;
-  const rrow = (t, sub, href, btn) => `<a href="${href}" style="${card(4, 16, 16)}; text-decoration: none; color: inherit"><span style="${eyebrow('#8A440A')}">${esc(t)}</span><strong style="font-size: 17px">${esc(sub)}</strong><span style="align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; font-weight: 600">${btn}</span></a>`;
-  const reading = [rrow('The Whole Story', 'Day ' + Math.min(Math.max(todayN(), 1), DAYS.length) + ' · ' + storyDone + ' of ' + TOTAL() + ' days done', '#plan', 'Open the reading plan')]
+  const rrow = (t, sub, href, btn) => `<a href="${href}" style="${card(4, 16, 16)}; text-decoration: none; color: inherit"><span style="${eyebrow('#8A440A')}">${esc(t)}</span><strong style="font-size: 17px">${esc(sub)}</strong><span style="align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; font-weight: 600">${btn}</span></a>`;
+  const wk = Math.min(Math.max(todayN(), 1), DAYS.length);
+  const reading = [storyOpen() ? rrow('The Whole Story', 'Day ' + wk + ' · ' + storyDone + ' of ' + TOTAL() + ' days done', '#plan', 'Open the reading plan') + `<button type="button" data-act="climb" data-kind="story" data-n="${wk}" style="align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">See my climb →</button>` : `<a href="#plans" data-act="lockstory" style="${card(4, 16, 16)}; text-decoration: none; color: inherit; opacity: .75"><span style="${eyebrow('#8A440A')}">The Whole Story</span><strong style="font-size: 17px">${LOCK_ICO} Opens after the Principles</strong></a>`]
     .concat(res && rootsDid > 0 ? [rrow('Roots: Start Here', res.p.title + ', day ' + res.k, '#rday/' + res.p.id + '/' + res.k, 'Continue')] : [])
     .concat(PRIN && prinDid > 0 && rResume(PRIN) ? [rrow('Biblical Principles', rResume(PRIN).p.title + ', day ' + rResume(PRIN).k, '#rday/' + rResume(PRIN).p.id + '/' + rResume(PRIN).k, 'Continue')] : []).join('');
-  return page(rTop('#home', 'Back to today') + `<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px"><div><h1 style="margin: 0; font-size: 32px; font-weight: 600">Plans</h1><p style="margin: 4px 0 0; color: #6B655D">Pick a plan. You can switch or follow more than one.</p></div><h2 style="margin: 0; font-size: 18px">You're reading</h2>${reading}</main><main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(16px, 3vw, 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">All plans</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways to see them all.</p></div><div style="display: flex; gap: 8px"><button type="button" data-act="rscroll" data-t="prow" data-d="-1" aria-label="Previous plans" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-act="rscroll" data-t="prow" data-d="1" aria-label="Next plans" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer; padding: 0; color: #1F1D1A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></main><div id="prow" tabindex="0" aria-label="All plans, scroll sideways" style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px clamp(16px, 3vw, 28px) 56px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${cards}</div>`);
+  return page(rTop('#home', 'Back to today') + `<main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 28px) 56px; display: flex; flex-direction: column; gap: 16px"><div><h1 style="margin: 0; font-size: 32px; font-weight: 600">Plans</h1><p style="margin: 4px 0 0; color: #6B655D">Pick a plan. You can switch or follow more than one.</p>${nextStepLine()}</div><h2 style="margin: 0; font-size: 18px">You're reading</h2>${reading}</main><main style="max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(16px, 3vw, 28px); display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">All plans</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Tap a plan to open it.</p></div></main><div id="prow" class="xrow" tabindex="0" aria-label="All plans, tap one to open it" style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px clamp(16px, 3vw, 28px) 56px">${cards}</div>`);
 }
 async function loadPlanCounts() {
   if (!C || !C.planCount) return;
@@ -3032,30 +3100,79 @@ function viewRoots(set = ROOTS) {
     <h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.15">${esc((set.path && set.path.heading) || 'Knowing God, step by step')}</h1>
     <p style="margin: 0; color: #4A453F">${esc(set.path.blurb)} Start any day you like, and go at your own pace.</p>
     ${rBar(did, total)}<span style="font-size: 13px; color: #6B655D">${did} of ${total} days done</span>
-    ${res ? `<a href="#rday/${res.p.id}/${res.k}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">${res.fresh ? 'Start here' : 'Continue'} · ${esc(res.p.title)}, day ${res.k}</a>` : `<strong>${esc(set.path.done || 'You have finished all ten stages.')}</strong>`}
+    ${res ? `<a href="#rday/${res.p.id}/${res.k}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">${res.fresh ? 'Start here' : 'Continue'} · ${esc(res.p.title)}, day ${res.k}</a>` : `<strong>${esc(set.path.done || 'You have finished all ten stages.')}</strong>`}
   </div></section>`;
-  const list = set.plans.map((p) => {
-    const c = rCount(p), nx = rNext(p), st = c === p.days.length ? 'Done' : c ? 'Day ' + nx + ' next' : p.days.length + ' days';
-    return `<a href="#root/${p.id}" style="flex: 0 0 min(248px, 72vw); scroll-snap-align: start; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(31,29,26,.08)">
-      <div style="position: relative">${rArt(p.id)}<span style="position: absolute; left: 12px; top: 12px; ${eyebrow('#FFFFFF')}; background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 999px">Stage ${p.n}</span><span style="position: absolute; right: 12px; top: 12px; ${c === p.days.length ? CHIP.done : CHIP.next}">${st}</span></div>
-      <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1"><strong style="font-size: 18px; line-height: 1.2">${esc(p.title)}</strong><span style="color: #4A453F; font-size: 14px">${esc(p.question)}</span><div style="margin-top: auto; padding-top: 6px">${rBar(c, p.days.length)}</div></div></a>`;
+  const startI = Math.max(0, res ? set.plans.indexOf(res.p) : 0);
+  const list = set.plans.map((p, pi) => {
+    const c = rCount(p), nx = rNext(p), lk = !pOpen(p), st = lk ? LOCK_ICO + ' Locked' : pSkipped(p.id) && c < p.days.length ? 'Skipped' : c === p.days.length ? 'Done' : c ? 'Day ' + nx + ' next' : p.days.length + ' days';
+    return `<a href="#root/${p.id}" class="xp${pi === startI ? ' on' : ''}" ${lk ? `data-actx="lockpop" data-id="${p.id}"${pi === startI ? ' data-act="lockpop"' : ''}` : ''} aria-label="${esc('Stage ' + p.n + ', ' + p.title)}">
+      <div class="xp-bg" ${lk ? 'style="filter: saturate(.6) brightness(.8)"' : ''}>${rArt(p.id, 420)}</div><div class="xp-sh"></div>
+      <span class="xp-n">${p.n}</span><span class="xp-v">${esc(p.title)}</span>
+      <div class="xp-in"><span style="${CHIP.next}; align-self: flex-start">${st}</span><strong style="font-size: 20px; line-height: 1.2; font-family: Outfit, sans-serif">${esc(p.title)}</strong><span style="font-size: 13px; opacity: .92">${esc(p.question)}</span>${rBar(c, p.days.length)}</div></a>`;
   }).join('');
   const arrow = (d, l) => `<button type="button" data-act="rscroll" data-d="${d}" aria-label="${l}" class="rarrow" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 18px; cursor: pointer">${d < 0 ? ARR_L : ARR_R}</button>`;
-  return page(rTop('#plans', 'All plans') + rWrap(hero + `<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div><h2 style="margin: 0; font-size: 18px">${esc(set.path.listTitle || 'The ten stages')}</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Swipe sideways. Start with stage 1 or pick any.</p></div><div style="display: flex; gap: 8px">${arrow(-1, 'Previous stages')}${arrow(1, 'Next stages')}</div></div>`) + `<div id="rrow" tabindex="0" aria-label="${esc(set.path.aria || 'Ten stages, scroll sideways')}" style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px clamp(16px, 3vw, 28px) 20px; scroll-padding-left: clamp(16px, 3vw, 28px); scrollbar-width: none; -webkit-overflow-scrolling: touch">${list}</div><div style="height: 40px"></div>`);
+  return page(rTop('#plans', 'All plans') + rWrap(hero + `<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><div>${nextStepLine()}<h2 style="margin: 0; font-size: 18px">${esc(set.path.listTitle || 'The ten stages')}</h2><p style="margin: 2px 0 0; color: #6B655D; font-size: 14px">Tap a stage to open it. Start with stage 1 or pick any.</p></div></div>`) + `<div id="rrow" class="xrow" tabindex="0" aria-label="${esc(set.path.aria || 'Ten stages, tap one to open it')}" style="max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 4px clamp(16px, 3vw, 28px) 20px">${list}</div><div style="height: 40px"></div>`);
+}
+function xpOn(x) { x.parentElement.querySelectorAll('.xp').forEach((y) => { y.classList.remove('on'); y.removeAttribute('data-act'); }); x.classList.add('on'); if (x.dataset.actx) x.setAttribute('data-act', x.dataset.actx); }
+document.addEventListener('mouseover', (e) => { const x = e.target.closest && e.target.closest('.xp'); if (x && !x.classList.contains('on') && window.matchMedia('(hover: hover)').matches) { xpOn(x); } });
+document.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('.xp'); if (!x || x.classList.contains('on')) return; e.preventDefault(); e.stopImmediatePropagation(); xpOn(x); setTimeout(() => x.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120); }, true);
+function lockPop(p) {
+  const all = pOrder(), set = rSet(p), prevs = all.slice(0, all.indexOf(p)).filter((q) => !pFinished(q)), prev = prevs[0], gap = prevs.length;
+  document.querySelectorAll('.lkp').forEach((x) => x.remove());
+  const o = document.createElement('div'); o.className = 'lkp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', p.title + ' is locked');
+  o.style.cssText = 'position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(20,16,12,.6)';
+  const lk = 'color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer';
+  o.innerHTML = `<div style="width: min(100%, 360px); background: #FFFFFF; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35)"><div style="position: relative; filter: saturate(.7) brightness(.85)">${rArt(p.id, 170)}</div><div style="position: relative; margin: -20px auto 0; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; color: #6B655D; box-shadow: 0 2px 8px rgba(0,0,0,.2)">${LOCK_ICO}</div><div style="padding: 12px 22px 22px; display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 10px"><span style="${eyebrow('#8A440A')}">${esc(set === PRIN ? 'Principles' : 'Roots')} ${p.n} · not yet</span><strong style="font-family: Outfit, sans-serif; font-size: 22px">${esc(p.title)}</strong><p style="margin: 0; color: #4A453F">${gap > 1 ? `${gap} plans come before this one. Your next step is ${esc(prev.title)}.` : `This opens when you finish ${esc(prev ? prev.title : 'the one before it')}.`}</p>${prev ? `<a href="#root/${prev.id}" data-lk="x" style="display: inline-flex; align-items: center; justify-content: center; align-self: center; min-height: 36px; padding: 0 18px; border-radius: 999px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 13px; text-align: center; margin-top: 2px">Go to ${esc(prev.title)}</a>` : ''}<button type="button" data-lk="skip" style="${lk}; align-self: center; min-height: 36px">${gap > 1 ? "I've already done all of these" : "I've already done this"}</button><button type="button" data-lk="close" style="${lk}; align-self: center; min-height: 36px; color: #6B655D; font-weight: 500">Close</button></div></div>`;
+  o.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-lk]');
+    if (e.target === o || (t && t.dataset.lk !== 'skip')) { o.remove(); return; }
+    if (t && prev) { tk().skip = tk().skip || {}; prevs.forEach((q) => { tk().skip[q.id] = iso(today()); }); save(true); o.remove(); toast('Skipped. The next plan is open.'); rerender(); }
+  });
+  document.body.appendChild(o); const f = o.querySelector('[data-lk]'); if (f) f.focus();
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-act="lockpop"]'); if (!a) return; e.preventDefault(); const p = rPlan(a.dataset.id); if (p) lockPop(p);
+});
+function storyLockPop() {
+  const left = pOrder().filter((q) => !pFinished(q)), first = left[0];
+  document.querySelectorAll('.lkp').forEach((x) => x.remove());
+  const o = document.createElement('div'); o.className = 'lkp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'The Whole Story is locked');
+  o.style.cssText = 'position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(20,16,12,.6)';
+  const lk = 'color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; align-self: center; min-height: 36px';
+  const st = PLANS_HUB.find((q) => q.id === 'story');
+  o.innerHTML = `<div style="width: min(100%, 360px); background: #FFFFFF; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35)"><div style="position: relative; height: 170px; filter: saturate(.7) brightness(.85)">${st ? st.art().replace('<svg ', '<svg style="position:absolute;inset:0;width:100%;height:100%" ') : ''}</div><div style="position: relative; margin: -20px auto 0; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; color: #6B655D; box-shadow: 0 2px 8px rgba(0,0,0,.2)">${LOCK_ICO}</div><div style="padding: 12px 22px 22px; display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 10px"><span style="${eyebrow('#8A440A')}">Not yet</span><strong style="font-family: Outfit, sans-serif; font-size: 22px">The Whole Story</strong><p style="margin: 0; color: #4A453F">It opens after Roots and the Principles. ${first ? `${left.length} plan${left.length === 1 ? '' : 's'} to go. Your next step is ${esc(first.title)}.` : ''}</p>${first ? `<a href="#rday/${first.id}/${rNext(first) || 1}" data-lk="x" style="display: inline-flex; align-items: center; justify-content: center; align-self: center; min-height: 36px; padding: 0 18px; border-radius: 999px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 13px">Go to ${esc(first.title)}</a>` : ''}<button type="button" data-lk="skip" style="${lk}">I've already done all of these</button><button type="button" data-lk="close" style="${lk}; color: #6B655D; font-weight: 500">Close</button></div></div>`;
+  o.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-lk]');
+    if (e.target === o || (t && t.dataset.lk !== 'skip')) { o.remove(); return; }
+    if (t) { tk().skip = tk().skip || {}; left.forEach((q) => { tk().skip[q.id] = iso(today()); }); S.profile.storyOpen = true; save(true); o.remove(); toast('Skipped. The Whole Story is open.'); rerender(); }
+  });
+  document.body.appendChild(o); const f = o.querySelector('[data-lk]'); if (f) f.focus();
+}
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-act="lockstory"]'); if (a) { e.preventDefault(); storyLockPop(); } });
+function viewLocked(p) {
+  const all = pOrder(), set = rSet(p), prevs = all.slice(0, all.indexOf(p)).filter((q) => !pFinished(q)), prev = prevs[0];
+  return page(rTop(rBase(set), 'All stages') + rWrap(`<section style="display: flex; flex-direction: column; gap: 12px"><span style="${eyebrow('#8A440A')}">Not yet · ${esc(set === PRIN ? 'Principles' : 'Roots')} ${p.n}</span><h1 style="margin: 0; font-size: 28px; font-weight: 600">${esc(p.title)}</h1><p style="margin: 0; color: #4A453F">This opens when you finish ${esc(prev ? prev.title : 'the one before it')}. One step at a time.</p>
+    ${prev ? `<a href="#root/${prev.id}" style="color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; align-self: flex-start">Go to ${esc(prev.title)} →</a>` : ''}
+    <button type="button" data-act="rskip" data-id="${prevs.map((q) => q.id).join(',')}" style="color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; align-self: flex-start">I've already done this</button>
+    <p style="margin: 0; color: #6B655D; font-size: 13px">This marks the one before as skipped, not finished, and opens this one.</p></section>`));
 }
 function viewRoot(id) {
   const p = rPlan(id); if (!p) return viewRoots();
+  if (!pOpen(p)) return viewLocked(p);
   const nx = rNext(p), c = rCount(p);
   const days = p.days.map((d, i) => `<a href="#rday/${p.id}/${i + 1}" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; text-decoration: none; color: inherit; min-height: 44px"><span style="flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; ${rDone(p.id, i + 1) ? 'background:#4F8A63;color:#FFFFFF' : 'background:#F1EEE9;color:#6B655D'}">${rDone(p.id, i + 1) ? '✓' : i + 1}</span><span style="display: flex; flex-direction: column"><strong style="font-size: 15px">${esc(pretty(d.ref))}</strong><span style="font-size: 13px; color: #6B655D">${esc(d.show)}</span></span></a>`).join('');
   const set = rSet(p), nxt = set.plans[p.n] || null;
   return page(rTop(rBase(set), 'All stages') + rWrap(`<div style="border-radius: 20px; overflow: hidden">${rArt(p.id, 190)}</div><section style="display: flex; flex-direction: column; gap: 10px"><span style="${eyebrow('#8A440A')}">Stage ${p.n} of ${set.plans.length} · ${p.days.length} days</span><h1 style="margin: 0; font-size: 30px; font-weight: 600">${esc(p.title)}</h1><p style="margin: 0; font-size: 17px; color: #4A453F"><em>${esc(p.question)}</em></p><p style="margin: 0">${esc(p.intro)}</p>${rBar(c, p.days.length)}
-    ${nx ? `<a href="#rday/${p.id}/${nx}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">${c ? 'Continue with day ' + nx : 'Start day 1'}</a>` : `<strong style="color: #2F5F3E">Stage complete.</strong>${nxt ? ` <a href="#root/${nxt.id}">Next: ${esc(nxt.title)}</a>` : ''}`}</section>
+    ${nx ? `<a href="#rday/${p.id}/${nx}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; background: #B85C0E; color: #FFFFFF; text-decoration: none; font-weight: 600">${c ? 'Continue with day ' + nx : 'Start day 1'}</a>` : `<strong style="color: #2F5F3E">Stage complete.</strong>${nxt ? ` <a href="#root/${nxt.id}">Next: ${esc(nxt.title)}</a>` : ''}`}</section>
     <section style="${card(6, 16, 14)}; background: #FBFAF8"><span style="${eyebrow()}">Memory ${p.memory.length > 1 ? 'verses' : 'verse'} for this stage</span>${p.memory.map((m) => `<p data-verse="${esc(m)}" style="margin: 0; font-family: Literata, Georgia, serif">${esc(m)}</p>`).join('')}</section>
+    ${c && c < p.days.length && pStart(p.id) && pToday(p) > c ? `<button type="button" data-act="ragain" data-id="${p.id}" style="align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; color: #B85C0E; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Continue from today</button>` : ''}
     <h2 style="margin: 4px 0 0; font-size: 18px">Days</h2><div style="display: flex; flex-direction: column; gap: 8px">${days}</div>
     ${nxt ? `<p style="margin: 8px 0 0; color: #6B655D; font-size: 14px">${esc(p.bridge)}</p>` : ''}`));
 }
 function viewRDay(id, k) {
   const p = rPlan(id); if (!p || !p.days[k - 1]) return viewRoots();
+  if (!pOpen(p)) return viewLocked(p);
+  if (!pDayOpen(p, k)) { location.replace('#root/' + id); return viewRoot(id); }
   const rk = k, d = p.days[k - 1], r = rRec(id, k), last = k === p.days.length, set = rSet(p), nxt = set.plans[p.n] || null;
   const RL = outsideLinks(d.ref.split(';')[0], S.profile.outside);
   if (readerState.n !== 'r' + id + k) { readerState.n = 'r' + id + k; readerState.all = false; readerState.chapter = false; }
@@ -3063,14 +3180,14 @@ function viewRDay(id, k) {
   const nextLabel = !last ? 'Day ' + (k + 1) + ' →' : nxt ? 'Next stage: ' + nxt.title + ' →' : 'All stages';
   const q = QUESTIONS.map((qq, i) => { const done = !!(r.answers[i] || '').trim(), k = 'r' + id + '.' + rk + '.' + i; return `<details data-qk="${k}" ${qOpen[k] ? 'open' : ''} style="border: 1px solid #E8E3DC; border-radius: 14px; background: #FFFFFF; overflow: hidden"><summary style="cursor: pointer; list-style: none; display: flex; gap: 12px; align-items: center; min-height: 52px; box-sizing: border-box; padding: 10px 14px; font-weight: 600"><span style="flex: 0 0 26px; width: 26px; height: 26px; border-radius: 8px; background: ${done ? '#E3EFE6' : '#FBEEE2'}; color: ${done ? '#2F5F3E' : '#8A440A'}; display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-size: 13px">${done ? '✓' : i + 1}</span><span style="flex: 1">${esc(qq)}</span><span aria-hidden="true" style="color: #8A8178; font-size: 18px; line-height: 1">${qOpen[k] ? '−' : '+'}</span></summary><div style="padding: 0 14px 14px"><label for="ra${i}" style="${SR}">${esc(qq)}</label><textarea id="ra${i}" data-rans="${i}" placeholder="Write your answer…" style="min-height: 72px; box-sizing: border-box; width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid #E1DBD2; border-radius: 12px; background: #FBFAF8; font-size: 16px; font-family: inherit">${esc(r.answers[i])}</textarea></div></details>`; }).join('');
   return page(rTop('#root/' + id, p.title) + rWrap(`<div style="border-radius: 16px; overflow: hidden">${rArt(p.id, 96)}</div><section style="display: flex; flex-direction: column; gap: 8px"><span style="${eyebrow('#8A440A')}">Stage ${p.n} · ${esc(p.title)} · Day ${k} of ${p.days.length}${last ? ' · Review day' : ''}</span><h1 style="margin: 0; font-size: 30px; font-weight: 600; line-height: 1.15">${esc(pretty(d.ref))}</h1><p style="margin: 0; color: #4A453F; font-size: 17px"><strong>Look for:</strong> ${esc(d.show)}</p></section>
-    <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #F1EEE9; background: #FBFAF8"><div style="display: flex; align-items: center; gap: 10px"><label for="version" style="font-size: 13px; color: #6B655D; font-weight: 500">Read in</label><select id="version" data-act="translation" style="min-height: 40px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([kk, l]) => `<option value="${kk}" ${S.profile.translation === kk ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div style="display: flex; align-items: center; gap: 6px"><button type="button" data-act="size-" aria-label="Smaller text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button><button type="button" data-act="size+" aria-label="Larger text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button><button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: ${readerState.chapter ? '2px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button></div></div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Literata, Georgia, serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-top: 1px solid #F1EEE9; background: #FBFAF8"><span style="font-size: 14px; color: #4A453F; flex: 1 1 200px">Prefer another version? Opens ${esc(pretty(d.ref))} directly.</span><label for="outside" style="${SR}">Other version</label><select id="outside" data-act="outside" style="min-height: 44px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP'].map((v) => `<option ${S.profile.outside === v ? 'selected' : ''}>${v}</option>`).join('')}</select><a href="${RL.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a><a href="${RL.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a></div></section>
-    <section style="${card(6, 16, 14)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Key verse · ${esc(pretty(d.verse))}</span><p data-verse="${esc(d.verse)}" style="margin: 0; font-family: Literata, Georgia, serif; font-size: 17px">…</p></section>
-    <details style="${card(0, 0, 14)}; padding: 0"><summary style="cursor: pointer; padding: 14px 18px; min-height: 44px; box-sizing: border-box; font-weight: 600; display: flex; align-items: center">Go deeper (optional)</summary><p style="margin: 0; padding: 0 18px 16px; color: #3A352F">${esc(d.insight)}</p></details>
+    <section style="${card(8, 18, 16)}; padding: 0; overflow: hidden"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #F1EEE9; background: #FBFAF8"><div style="display: flex; align-items: center; gap: 10px"><label for="version" style="font-size: 13px; color: #6B655D; font-weight: 500">Read in</label><select id="version" data-act="translation" style="min-height: 40px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${VERSIONS.map(([kk, l]) => `<option value="${kk}" ${S.profile.translation === kk ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div style="display: flex; align-items: center; gap: 6px"><button type="button" data-act="size-" aria-label="Smaller text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 13px; color: #1F1D1A">A−</button><button type="button" data-act="size+" aria-label="Larger text" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E1DBD2; background: #FFFFFF; font-size: 17px; color: #1F1D1A">A+</button><button type="button" data-act="chapter" aria-pressed="${readerState.chapter}" style="min-height: 40px; padding: 0 12px; border-radius: 10px; border: ${readerState.chapter ? '2px solid #B85C0E' : '1px solid #E1DBD2'}; background: ${readerState.chapter ? '#FFFBF6' : '#FFFFFF'}; font-size: 13px; color: #1F1D1A">${readerState.chapter ? 'Just today’s verses' : 'Whole chapter'}</button></div></div><div id="rpassage" data-ref="${esc(d.ref)}" style="padding: 18px 22px; font-family: Inter, system-ui, sans-serif; font-size: ${S.profile.textSize}px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px">Loading the passage…</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-top: 1px solid #F1EEE9; background: #FBFAF8"><span style="font-size: 14px; color: #4A453F; flex: 1 1 200px">Prefer another version? Opens ${esc(pretty(d.ref))} directly.</span><label for="outside" style="${SR}">Other version</label><select id="outside" data-act="outside" style="min-height: 44px; padding: 0 12px; border: 1px solid #D9D2C8; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #1F1D1A">${['NIV', 'ESV', 'NLT', 'NKJV', 'AMP'].map((v) => `<option ${S.profile.outside === v ? 'selected' : ''}>${v}</option>`).join('')}</select><a href="${RL.gateway}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #24211D; color: #F7F5F2; text-decoration: none; font-size: 14px; font-weight: 600">Bible Gateway ↗</a><a href="${RL.yv}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9D2C8; color: #1F1D1A; text-decoration: none; font-size: 14px; font-weight: 600">YouVersion ↗</a></div></section>
+    <section style="${card(6, 16, 14)}; background: #FBEEE2; border-color: #F0D9C3"><span style="${eyebrow('#8A440A')}">Key verse · ${esc(pretty(d.verse))}</span><p data-verse="${esc(d.verse)}" style="margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 17px">…</p></section>
+    <details class="tg"><summary>Go deeper (optional)</summary><p style="margin: 0; padding: 0 0 14px; color: #3A352F">${esc(d.insight)}</p></details>
     <section id="questions" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px"><h2 style="margin: 0; font-size: 18px">Questions</h2>${q}</section>
     ${commBox(rSet(p) === PRIN ? 'prin' : 'roots', id + '.' + k)}
-    <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Apply it today</span><p style="margin: 0">${esc(d.apply)}</p></section>
     <section style="${card(8, 16, 14)}"><span style="${eyebrow()}">Pray</span><p style="margin: 0; font-style: italic">${esc(d.prayer)}</p></section>
-    <button type="button" data-act="rdone" data-id="${id}" data-k="${k}" aria-pressed="${r.done}" style="min-height: 52px; border-radius: 12px; border: ${r.done ? '2px solid #4F8A63' : '0'}; background: ${r.done ? '#E3EFE6' : '#B85C0E'}; color: ${r.done ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${r.done ? '✓ Day done (tap to undo)' : 'Mark day ' + k + ' done'}</button>
+    <button type="button" data-act="rdone" data-id="${id}" data-k="${k}" aria-pressed="${r.done}" style="min-height: 40px; padding: 0 20px; font-size: 14px; border-radius: 999px; border: ${r.done ? '2px solid #4F8A63' : '0'}; background: ${r.done ? '#E3EFE6' : '#B85C0E'}; color: ${r.done ? '#2F5F3E' : '#FFFFFF'}; font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer">${r.done ? '✓ Day done (tap to undo)' : 'Mark day ' + k + ' done'}</button>
+    <button type="button" data-act="climb" data-kind="plan" data-id="${id}" data-k="${k}" style="min-height: 44px; background: none; border: 0; color: #B85C0E; font-weight: 600; font-size: 14px; cursor: pointer">See my climb →</button>
     <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">${k > 1 ? `<a href="#rday/${id}/${k - 1}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #E8E3DC; text-decoration: none; color: #1F1D1A">← Day ${k - 1}</a>` : '<span></span>'}<a href="${nextHref}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #E8E3DC; text-decoration: none; color: #1F1D1A">${esc(nextLabel)}</a></div>`));
 }
 async function fillRDay() {
@@ -3081,7 +3198,7 @@ async function fillRDay() {
     const segs = await getPassage(S.profile.translation, ref);
     if (!$('#rpassage')) return;
     const sup = (v) => `<sup style="font-family: Inter, sans-serif; font-size: 11px; color: #A9530C; font-weight: 600; margin-right: 3px">${v}</sup>`;
-    el.innerHTML = segs.map((s) => `<p style="margin: 0">${s.verses.map((v) => sup(v.v) + esc(v.text)).join(' ')}</p>`).join('');
+    const sb = parseRef(ref); el.innerHTML = segs.map((s, si) => `<p style="margin: 0">${s.verses.map((v) => vsp(sb[si] ? sb[si].b : null, v.c, v.v, sup(v.v) + esc(v.text))).join(' ')}</p>`).join('') + bibleCredit();
   } catch (e) { el.innerHTML = '<p style="margin: 0">The passage will load when you are online. Reference: ' + esc(el.dataset.ref) + '</p>'; }
 }
 document.addEventListener('input', (e) => {
@@ -3092,13 +3209,100 @@ document.addEventListener('click', (e) => {
   const sc = e.target.closest('[data-act="rscroll"]'); if (sc) { const row = $('#' + (sc.dataset.t || 'rrow')); if (row) row.scrollBy({ left: +sc.dataset.d * 270, behavior: 'smooth' }); return; }
   const t = e.target.closest('[data-act="rdone"]'); if (!t) return;
   const r = rRec(t.dataset.id, +t.dataset.k); r.done = !r.done; r.doneAt = r.done ? iso(today()) : undefined;
-  if (r.done) { tk().started[t.dataset.id] = tk().started[t.dataset.id] || iso(today()); if (C && C.joinPlan && net.user && ROOTS && ROOTS.plans.some((q) => q.id === t.dataset.id)) C.joinPlan('roots'); }
-  save(true); rerender(); if (r.done) toast('Day ' + t.dataset.k + ' done');
+  if (r.done) { tk().start = tk().start || {}; tk().start[t.dataset.id] = tk().start[t.dataset.id] || iso(today()); tk().started[t.dataset.id] = tk().started[t.dataset.id] || iso(today()); if (C && C.joinPlan && net.user && ROOTS && ROOTS.plans.some((q) => q.id === t.dataset.id)) C.joinPlan('roots'); }
+  save(true); rerender(); if (r.done) { toast('Day ' + t.dataset.k + ' done'); climbPlan(t.dataset.id, +t.dataset.k, true); }
+});
+document.addEventListener('click', (e) => {
+  const sk = e.target.closest('[data-act="rskip"]'); if (sk && sk.dataset.id) { tk().skip = tk().skip || {}; sk.dataset.id.split(',').forEach((i) => { tk().skip[i] = iso(today()); }); save(true); toast('Skipped. The next plan is open.'); rerender(); return; }
+  const ra = e.target.closest('[data-act="ragain"]'); if (ra) { const p = rPlan(ra.dataset.id); tk().start = tk().start || {}; tk().start[p.id] = iso(new Date(today().getTime() - 864e5 * rCount(p))); save(true); toast('Dates moved to today. Finished days are kept.'); rerender(); }
+});
+
+/* ---------- My verses: tap a verse to highlight or save it, with a note ---------- */
+const HV_COL = ['#FCE9A8', '#CFE8D4', '#CFE0F3'];
+const NOTE_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -2px"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+const noteBadge = (e) => (e && !e.del && (e.n || '').trim() ? `<span class="vn" role="img" aria-label="Has a note" title="${esc(e.n)}">${NOTE_ICO}</span>` : '');
+const hvName = (b, c, v) => (b === 18 ? 'Psalm' : BOOKS[b][0]) + ' ' + c + ':' + v;
+const hvList = () => Object.entries(S.hv || {}).filter(([, e]) => !e.del).sort((x, y) => (y[1].at || 0) - (x[1].at || 0));
+function vsp(b, c, v, inner) {
+  if (b == null) return inner;
+  const k = b + ':' + c + ':' + v, e = S.hv && S.hv[k], on = e && !e.del;
+  return `<span class="vs" data-vk="${k}" tabindex="0" role="button"${on ? ` style="background: ${HV_COL[e.c || 0]}; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 2px"` : ''}>${inner}${noteBadge(e)}</span>`;
+}
+function paintVerse(k) {
+  const e = S.hv && S.hv[k], on = e && !e.del;
+  document.querySelectorAll('.vs[data-vk="' + k + '"]').forEach((el) => { el.style.background = on ? HV_COL[e.c || 0] : ''; el.style.borderRadius = on ? '4px' : ''; el.style.padding = on ? '1px 2px' : ''; el.querySelector('.vn')?.remove(); const nb = noteBadge(e); if (nb) el.insertAdjacentHTML('beforeend', nb); });
+}
+function verseSheet(span) {
+  document.getElementById('vsheet')?.remove();
+  const k = span.dataset.vk, [b, c, v] = k.split(':').map(Number), sup = span.querySelector('sup');
+  const text = span.textContent.slice(sup ? sup.textContent.length : 0).trim();
+  S.hv = S.hv || {};
+  const o = document.createElement('div'); o.id = 'vsheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Save verse');
+  o.style.cssText = 'position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,16,12,.35)';
+  const draw = () => {
+    const e = S.hv[k], on = e && !e.del;
+    o.innerHTML = `<div style="width: min(100%, 520px); box-sizing: border-box; background: #FFFFFF; border-radius: 20px 20px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -10px 40px rgba(0,0,0,.25)">
+      <strong style="font-family: Outfit, sans-serif; font-size: 18px">${esc(hvName(b, c, v))}</strong>
+      <p style="margin: 0; font-size: 15px; color: #4A453F; max-height: 90px; overflow: auto">${esc(text)}</p>
+      <div style="display: flex; align-items: center; gap: 10px">${HV_COL.map((col, i) => `<button type="button" data-hc="${i}" aria-label="Highlight ${['yellow', 'green', 'blue'][i]}" style="width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; background: ${col}; border: ${on && (e.c || 0) === i ? '3px solid #B85C0E' : '2px solid #E1DBD2'}; cursor: pointer"></button>`).join('')}<span style="font-size: 13px; color: #6B655D">${on ? 'Saved to My verses' : 'Pick a colour to save it'}</span></div>
+      <textarea id="vnote" rows="2" placeholder="Add a note (optional)" style="width: 100%; box-sizing: border-box; border: 1px solid #E1DBD2; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px">${on ? esc(e.n || '') : ''}</textarea>
+      <div style="display: flex; align-items: center; justify-content: space-between"><a href="#myverses" data-vclose style="font-size: 14px; font-weight: 600">My verses${hvList().length ? ' (' + hvList().length + ')' : ''}</a><span style="display: flex; gap: 14px">${on ? '<button type="button" data-vrm style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; color: #6B655D; text-decoration: underline; cursor: pointer">Remove</button>' : ''}<button type="button" data-vclose style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; font-weight: 600; color: #B85C0E; cursor: pointer">Done</button></span></div></div>`;
+  };
+  draw(); document.body.appendChild(o);
+  const set = (patch) => { const old = S.hv[k] && !S.hv[k].del ? S.hv[k] : { c: 0, n: '', t: text, r: hvName(b, c, v) }; S.hv[k] = Object.assign({}, old, { t: text, r: hvName(b, c, v), at: Date.now() }, patch); save(true); paintVerse(k); };
+  o.addEventListener('click', (ev) => {
+    const hc = ev.target.closest('[data-hc]'); if (hc) { const note = o.querySelector('#vnote').value; set({ c: +hc.dataset.hc, n: note }); draw(); return; }
+    if (ev.target.closest('[data-vrm]')) { S.hv[k] = { del: 1, at: Date.now() }; save(true); paintVerse(k); draw(); return; }
+    if (ev.target.closest('[data-vclose]') || ev.target === o) { const n = o.querySelector('#vnote'); if (n && S.hv[k] && !S.hv[k].del && n.value !== (S.hv[k].n || '')) set({ n: n.value }); o.remove(); }
+  });
+  o.addEventListener('input', (ev) => { if (ev.target.id === 'vnote') { if (!S.hv[k] || S.hv[k].del) set({ n: ev.target.value }); else set({ n: ev.target.value }); } });
+}
+document.addEventListener('click', (e) => { const s = e.target.closest && e.target.closest('.vs'); if (s) verseSheet(s); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('vs')) { e.preventDefault(); verseSheet(e.target); } });
+function mvLink() {
+  if (document.getElementById('mvl')) return; const h = document.querySelector('main h1, #app h1'); if (!h) return;
+  const n = hvList().length, a = document.createElement('a'); a.id = 'mvl'; a.href = '#myverses'; a.textContent = 'My saved verses' + (n ? ' (' + n + ')' : '') + ' →';
+  a.style.cssText = 'display: inline-block; margin: 6px 0 0; font-size: 14px; font-weight: 600'; h.insertAdjacentElement('afterend', a);
+}
+function viewMyVerses() {
+  const L = hvList();
+  const items = L.map(([k, e]) => `<section style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid #E8E3DC"><div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: ${HV_COL[e.c || 0]}; border: 1px solid #D9D2C7"></span><strong style="font-family: Outfit, sans-serif; font-size: 17px">${esc(e.r || k)}</strong></div><p style="margin: 0; color: #4A453F">${esc(e.t || '')}</p><textarea data-hvn="${esc(k)}" rows="2" placeholder="Add a note" style="width: 100%; box-sizing: border-box; border: 1px solid #E1DBD2; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px">${esc(e.n || '')}</textarea><button type="button" data-hvdel="${esc(k)}" style="align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 14px; color: #6B655D; text-decoration: underline; cursor: pointer">Remove</button></section>`).join('');
+  return page(rTop('#verse', 'Verses') + rWrap(`<div><h1 style="margin: 0; font-size: 30px; font-weight: 600">My verses</h1><p style="margin: 4px 0 0; color: #6B655D">${L.length ? L.length + (L.length === 1 ? ' verse' : ' verses') + ' you saved while reading.' : 'Tap any verse while you read to highlight it, save it and add a note. It will show up here.'}</p></div>${items}`));
+}
+document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.hvn != null && S.hv && S.hv[t.dataset.hvn]) { S.hv[t.dataset.hvn].n = t.value; S.hv[t.dataset.hvn].at = Date.now(); save(); } });
+document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-hvdel]'); if (t && S.hv) { S.hv[t.dataset.hvdel] = { del: 1, at: Date.now() }; save(true); rerender(); } });
+
+/* Starting plan chosen at setup, and pausing / resuming */
+function applyPlanChoice() {
+  const c = S.lastPlan || 'roots'; S.lastPlan = c; if (c === 'roots' || !ROOTS) return;
+  tk().skip = tk().skip || {}; const t = iso(today());
+  ROOTS.plans.forEach((p) => { tk().skip[p.id] = tk().skip[p.id] || t; });
+  if (c === 'story') { (PRIN ? PRIN.plans : []).forEach((p) => { tk().skip[p.id] = tk().skip[p.id] || t; }); S.profile.storyOpen = true; }
+}
+const isPaused = () => !!S.profile.paused;
+function pauseUI(r) {
+  document.getElementById('pbar')?.remove(); document.getElementById('pbtn')?.remove();
+  const root = app(); if (!root) return;
+  if (isPaused() && (r === 'home' || r === 'today' || r === '' || r === 'plans' || r === 'plan')) { const d = document.createElement('div'); d.id = 'pbar'; d.innerHTML = pauseBar(); root.insertBefore(d, root.firstChild); }
+  if (!isPaused() && r === 'plans') { const h = root.querySelector('main h1'); if (h) { const b = document.createElement('button'); b.id = 'pbtn'; b.type = 'button'; b.dataset.act = 'pauseplan'; b.textContent = 'Pause my plan'; b.style.cssText = 'align-self: flex-start; background: none; border: 0; padding: 6px 0; font: inherit; font-size: 14px; color: #6B655D; text-decoration: underline; cursor: pointer'; h.parentElement.appendChild(b); } }
+}
+function pauseBar() {
+  return isPaused() ? `<div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #FBEEE2; border-bottom: 1px solid #F0D9C3; font-size: 14px"><span>Your plan is paused. Reminders are off.</span><button type="button" data-act="resumeplan" style="min-height: 34px; padding: 0 16px; border-radius: 999px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 13px; cursor: pointer">Resume</button></div>` : '';
+}
+document.addEventListener('click', (e) => {
+  const p = e.target.closest && e.target.closest('[data-act="pauseplan"]'), r = e.target.closest && e.target.closest('[data-act="resumeplan"]');
+  if (p) { S.profile.paused = iso(today()); save(true); toast('Plan paused. Resume whenever you are ready.'); rerender(); }
+  if (r) {
+    const was = S.profile.paused, gap = was ? Math.max(0, diffDays(parseIso(was), today())) : 0;
+    if (gap > 0 && S.profile.startDate) { S.profile.startDate = iso(addDays(parseIso(S.profile.startDate), gap)); } /* the calendar waits too, so no days count as missed */
+    S.profile.paused = ''; save(true); toast('Welcome back. Pick up where you left off.'); rerender();
+  }
 });
 function mergeTracks(out, b) {
   out.tracks = out.tracks || { days: {}, started: {} };
   const f = (r) => (r ? (r.done ? 100 : 0) + r.answers.join('').length + (r.prayer || '').length : -1);
   Object.keys((b.tracks && b.tracks.days) || {}).forEach((k) => { if (f(b.tracks.days[k]) > f(out.tracks.days[k])) out.tracks.days[k] = b.tracks.days[k]; });
+  ['skip', 'start'].forEach((f) => { out.tracks[f] = Object.assign({}, (b.tracks && b.tracks[f]) || {}, out.tracks[f] || {}); });
   out.tracks.started = Object.assign({}, (b.tracks && b.tracks.started) || {}, out.tracks.started);
 }
 /* Games carousel: the card nearest the middle rises and straightens; the others tilt away, shrink and sink like a fanned hand of cards */
@@ -3157,6 +3361,33 @@ function applyTheme() {
   const t = S.profile.theme, dark = t === 'dark' || (t === 'night' && new Date().getHours() < 6);
   document.documentElement.classList.toggle('dark', !!dark);
 }
+/* ---------- The climb (mountain walk) ---------- */
+const jn = () => (S.jn = S.jn || { n: 0, seen: {} });
+function climbStory(n, just, after) {
+  const d = DAYS[n - 1], w = d.week, f = firstNOfWeek(d.wi), len = w.days.length, tn = todayN();
+  const done = w.days.map((x, i) => isDone(f + i)), missed = w.days.map((x, i) => !isDone(f + i) && f + i < tn);
+  const ti = tn - f;
+  openClimb({ title: shortTitle(w), sub: 'Whole Story', total: len, done, missed, today: ti >= 0 && ti < len ? ti : -1, just: just ? n - f : -1, mem: jn(), save: () => save() }, after);
+}
+function climbPlan(id, k, just, after) {
+  const p = rPlan(id); if (!p) return;
+  const len = p.days.length, done = p.days.map((x, i) => rDone(id, i + 1)), nx = done.indexOf(false);
+  openClimb({ title: p.title, sub: (rSet(p) === PRIN ? 'Principles' : 'Roots') + ' · Plan ' + p.n, total: len, done, missed: done.map((x, i) => !x && pStart(id) && i < pToday(p)), today: nx, just: just ? k - 1 : -1, mem: jn(), save: () => save() }, after);
+}
+function showRidge() {
+  const tn = todayN(), wk = WEEKS.map((w, wi) => { const f = firstNOfWeek(wi); const dn = w.days.filter((_, i) => isDone(f + i)).length; return { title: shortTitle(w), done: dn, total: w.days.length, today: tn >= f && tn < f + w.days.length }; });
+  openRidge({ weeks: wk, onPick: (wi) => climbStory(firstNOfWeek(wi)) });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-act="ridge"]')) { e.preventDefault(); showRidge(); } });
+function homeLine() {
+  const n = todayN(), k = diffDays(new Date(2024, 0, 1), today());
+  const back = n > 1 && n <= DAYS.length && !isDone(n) && !isDone(n - 1);
+  return back ? JRETURN[k % JRETURN.length] : JGREET[k % JGREET.length];
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act="climb"]'); if (!t) return;
+  if (t.dataset.kind === 'story') climbStory(+t.dataset.n, false); else climbPlan(t.dataset.id, +t.dataset.k, false);
+});
 function toast(msg) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 const curDayFromHash = () => +location.hash.split('/')[1];
 function updateWa() { const a = $('[data-act="wa"]'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(shareText(curDayFromHash())); }
@@ -3182,7 +3413,7 @@ async function shareImage(n) {
   x.fillStyle = '#F7F5F2'; x.font = '600 72px Outfit, Inter, sans-serif'; x.fillText(pretty(d.day.ref), 90, 250);
   const wrap = (text, y, size, color, font, lh, max) => { x.fillStyle = color; x.font = font; const words = text.split(' '); let line = ''; let lines = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > 900) { x.fillText(line, 90, y); y += lh; line = w; if (++lines >= max) return y; } else line = t; } if (line) { x.fillText(line, 90, y); y += lh; } return y; };
   let y = wrap(d.day.context, 330, 36, '#D6D0C7', '400 36px Inter, sans-serif', 52, 4);
-  y = wrap('“' + vt + '”', y + 70, 44, '#F7F5F2', 'italic 400 44px Literata, Georgia, serif', 64, 7);
+  y = wrap('“' + vt + '”', y + 70, 44, '#F7F5F2', '400 44px Inter, system-ui, sans-serif', 64, 7);
   x.fillStyle = '#E9A25C'; x.font = '600 32px Inter, sans-serif'; x.fillText(pretty(d.week.verse), 90, y + 20);
   x.fillStyle = '#CFC8BE'; x.font = '400 30px Inter, sans-serif'; x.fillText('Remain · Rooted in the Word.', 90, 1000);
   c.toBlob(async (blob) => {
@@ -3360,16 +3591,16 @@ document.addEventListener('click', (e) => {
   const old = document.getElementById('insightgate'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'insightgate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   el.setAttribute('style', 'position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(31,29,26,.5)');
-  const btn = 'min-height: 48px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer';
+  const btn = 'min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer';
   el.innerHTML = `<div style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 24px; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 40px rgba(31,29,26,.25)"><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8A440A">${done} of 6 answered</span><h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: 22px; line-height: 1.25">Answer first, then compare</h2><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A3530">The questions are how you find what the passage says for yourself, and what you find on your own is what stays with you. Today’s insight helps most after you have tried, because then you can see what you caught and what you missed.</p><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A3530">Answer the questions, then come back and open it.</p><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px"><button type="button" data-act="insightgo" style="${btn}; border: 0; background: #B85C0E; color: #FFFFFF">Go to the questions</button><button type="button" data-act="insightlater" style="${btn}; border: 1px solid #E1DBD2; background: #FFFFFF; color: #1F1D1A">Not now</button><button type="button" data-act="insightshow" style="min-height: 44px; border: 0; background: transparent; font-size: 14px; font-family: inherit; color: #6B655D; text-decoration: underline; cursor: pointer">Show it anyway</button></div></div>`;
   document.body.appendChild(el);
 });
 /* a new visitor who taps a related plan signs in or sets up first, then lands on that plan */
 document.addEventListener('click', async (e) => {
-  const rc = e.target.closest('#relrow a[href]'); if (!rc || S.onboarded || e.defaultPrevented) return;
+  const rc = e.target.closest('#relrow a[href]'); if (!rc || (isUser() && S.onboarded) || e.defaultPrevented) return;
   e.preventDefault();
   goAfter = rc.getAttribute('href') || '#home';
-  if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
+  if (isUser()) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; }
   await needSignIn('Sign in to keep your place and start this plan.', 'login');
 });
 document.addEventListener('click', async (e) => {
@@ -3377,7 +3608,7 @@ document.addEventListener('click', async (e) => {
   const act = t.dataset.act, n = curDayFromHash();
   if (act === 'slide') { clearInterval(heroTimer); showSlide(+t.dataset.i); }
   else if (act === 'jump') { e.preventDefault(); const el = $('#' + t.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  else if (act === 'done') { const r = dayRec(n); r.done = !r.done; if (r.done) { r.doneAt = iso(today()); r.read = true; } save(true); rerender(); if (r.done) { toast('Day ' + n + ' complete'); celebrate(n); } }
+  else if (act === 'done') { const r = dayRec(n); r.done = !r.done; if (r.done) { r.doneAt = iso(today()); r.read = true; } save(true); rerender(); if (r.done) { toast('Day ' + n + ' complete'); climbStory(n, true, () => celebrate(n)); } }
   else if (act === 'size+' || act === 'size-') { S.profile.textSize = Math.min(26, Math.max(14, S.profile.textSize + (act === 'size+' ? 1 : -1))); save(); const p = $('#passage') || $('#rpassage'); if (p) p.style.fontSize = S.profile.textSize + 'px'; }
   else if (act === 'chapter') { readerState.chapter = !readerState.chapter; rerender(); }
   else if (act === 'showall') { readerState.all = !readerState.all; fillPassage(n); }
@@ -3398,8 +3629,9 @@ document.addEventListener('click', async (e) => {
   else if (act === 'version') { S.profile.translation = t.dataset.v; save(); rerender(); }
   else if (act === 'theme') { S.profile.theme = t.dataset.v; save(); rerender(); }
   else if (act === 'pickstart') { S.profile.startDate = t.dataset.v; save(); app().innerHTML = viewSetup(); }
+  else if (act === 'pickplan') { S.lastPlan = t.dataset.v; save(); app().innerHTML = viewSetup(); }
   else if (act === 'pickgoal') { S.goal = t.dataset.v; save(); app().innerHTML = viewSetup(); }
-  else if (act === 'setupnext') { if (setupStep === 1 && !(S.profile.name || '').trim()) { const er = $('#nameErr'), inp = $('#oname'); if (er) er.style.display = 'block'; if (inp) { inp.style.borderColor = '#C2410C'; inp.focus(); } return; } if (setupStep < 5) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { S.onboarded = true; S.welcomed = iso(today()); addStarterGoal(); save(true); { const g = goAfter; goAfter = null; location.hash = g && g !== '#library' ? g : '#home'; } route(); } }
+  else if (act === 'setupnext') { if (setupStep === 1 && !(S.profile.name || '').trim()) { const er = $('#nameErr'), inp = $('#oname'); if (er) er.style.display = 'block'; if (inp) { inp.style.borderColor = '#C2410C'; inp.focus(); } return; } if (setupStep < 6) { setupStep++; app().innerHTML = viewSetup(); window.scrollTo(0, 0); } else { applyPlanChoice(); S.onboarded = true; S.welcomed = iso(today()); addStarterGoal(); save(true); { const g = goAfter; goAfter = null; location.hash = g && g !== '#library' ? g : '#home'; } route(); } }
   else if (act === 'setupback') { setupStep = Math.max(1, setupStep - 1); app().innerHTML = viewSetup(); }
   else if (act === 'prayedfor') { const p = S.prayers.find((x) => x.id === t.dataset.id); const d = iso(today()); p.prayed = p.prayed || []; if (p.prayed.includes(d)) p.prayed = p.prayed.filter((x) => x !== d); else p.prayed.push(d); save(); rerender(); }
   else if (act === 'answerform') { answering = answering === t.dataset.id ? null : t.dataset.id; rerender(); const a = $('#an'); if (a) a.focus(); }
@@ -3445,11 +3677,11 @@ document.addEventListener('click', async (e) => {
   else if (act === 'insightlater') { const g = document.getElementById('insightgate'); if (g) g.remove(); }
   else if (act === 'insightgo') { const g = document.getElementById('insightgate'); if (g) g.remove(); const q = document.getElementById('questions'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'joinclose') { const p = document.getElementById('joinpop'); if (p) p.remove(); }
-  else if (act === 'joinread') { const jp = document.getElementById('joinpop'); if (jp) jp.remove(); goAfter = t.dataset.go || '#home'; if (S.onboarded) { location.hash = goAfter; return; } if (net.user) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
+  else if (act === 'joinread') { const jp = document.getElementById('joinpop'); if (jp) jp.remove(); goAfter = t.dataset.go || '#home'; if (isUser() && S.onboarded) { location.hash = goAfter; return; } if (isUser()) { setupStep = 1; app().innerHTML = viewSetup(); window.scrollTo(0, 0); return; } await needSignIn('Sign in to keep your place and read more.', 'login'); }
   else if (act === 'signin' || act === 'sync') { closeSheets(); if (await needSignIn(undefined, t.dataset.mode)) toast('You\u2019re signed in.'); }
   else if (act === 'navmore') { setNavMore(true); }
   else if (act === 'navback') { setNavMore(false); }
-  else if (act === 'signout') { closeSheets(); await C.signOutNow(); toast('Signed out. Your journal stays on this device.'); rerender(); }
+  else if (act === 'signout') { closeSheets(); await C.signOutNow(); setKnown(false); toast('Signed out. Your journal stays on this device.'); route(); }
   else if (act === 'siclose') { closeSignIn(); }
   else if (act === 'sigoogle') { if (!(await cloudReady())) return; try { await C.signInGoogle(); const o = $('#signin'); if (o) o.remove(); } catch (er) { siErr(authMsg(er)); } }
   else if (act === 'siemail' || act === 'sicreate') {
@@ -3558,7 +3790,7 @@ function splash() {
   fetch('data/roots.json').then((r) => r.json()).then((j) => { ROOTS = j; if (/^#(roots|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   fetch('data/principles.json').then((r) => r.json()).then((j) => { PRIN = j; if (/^#(prin|root|rday)/.test(location.hash) && !net.booting) route(); }).catch(() => {});
   await signInGate();
-  await Promise.all([planP, (!S.onboarded && /^#lib\//.test(location.hash)) ? null : splash()]);
+  await Promise.all([planP, (!isUser() && /^#lib\//.test(location.hash)) ? null : splash()]);
   net.booting = false;
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) {

@@ -72,7 +72,7 @@ export async function getVerseText(tr, ref) {
   return p.flatMap((s) => s.verses.map((v) => v.text)).join(' ');
 }
 
-const YV = { NIV: 111, ESV: 59, NLT: 116, NKJV: 114, AMP: 1588 };
+const YV = { NIV: 111, ESV: 59, NLT: 116, NKJV: 114, AMP: 1588, NEGAB: 2708 };
 export function outsideLinks(ref, version) {
   const gateway = 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(ref) + '&version=' + version;
   const s = parseRef(ref)[0];

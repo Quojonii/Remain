@@ -1,6 +1,8 @@
 /* Daily rhythm nudges: shared by the app (which fills in today's reading, prayers and goals) and the
    notification scheduler (which uses this as the fallback when the app hasn't been opened lately). */
 
+import { WORDS, VERSES } from './journey-msgs.js';
+
 export const STEPS = [
   { k: 'dedicate', label: 'Dedicate the day', hint: 'First moment of your day' },
   { k: 'fast', label: 'Fast begins', hint: 'Fasting days only' },
@@ -58,6 +60,7 @@ const V = {
     ['Try this today', '{apply}', ['apply']],
     ['Quick check-in', 'Has God crossed your mind yet today? Take ten seconds right now and say hello.', []],
     ['Do not let the morning run away', 'One minute: breathe, pray, and ask God to lead your next hour.', []],
+    ['A word for today', '@word', []],
     ['Your goal is watching', 'You are working toward: {goal}. What small step can you take today?', ['goal']],
   ],
   lunch: [
@@ -86,6 +89,7 @@ const V = {
   evening: [
     ['The day is almost over', 'Finish what you started. Read {ref} and close with thanks.', ['ref']],
     ['Today’s reading is still waiting', '{planName}: {planTitle}. Ten minutes before you sleep.', ['planName', 'planTitle']],
+    ['Before you sleep', '@verse', []],
     ['Look back on today', 'Where did you see God today? Write it in your journal before you rest.', []],
     ['Pray before you sleep', '“{prayer}”. Hand it over for the night.', ['prayer']],
     ['Do not carry it to bed', 'Put the day in God’s hands. A few minutes with Scripture will help you rest.', []],
@@ -111,7 +115,11 @@ export function buildStep(step, ctx, date) {
   if (!pool.length) return null;
   const seed = seedOf(date + '|' + step + '|' + (c.name || ''));
   const v = pool[seed % pool.length];
-  const body = v[1] === '@prayer' ? PRAYERS[seedOf(date + 'p') % PRAYERS.length] : fill(v[1], c);
+  const dayIdx = Math.floor(Date.parse(date) / 864e5);
+  const body = v[1] === '@prayer' ? PRAYERS[seedOf(date + 'p') % PRAYERS.length]
+    : v[1] === '@word' ? WORDS[dayIdx % WORDS.length].join(' ')
+    : v[1] === '@verse' ? '“' + VERSES[dayIdx % VERSES.length][0] + '” ' + VERSES[dayIdx % VERSES.length][1]
+    : fill(v[1], c);
   const h = HASH[step];
   const url = h === 'plan' ? (c.href || '#home') : h === 'verse' ? (c.verse ? '#verse' : '#home') : h;
   return { t: v[0], b: body, u: url };
