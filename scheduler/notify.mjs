@@ -37,12 +37,13 @@ for (const doc of users.docs) {
   const list = planDays(u.warmup !== false), n = u.startDate ? dayN(u.startDate, L.date) : 0;
   const d = n >= 1 && n <= list.length ? list[n - 1] : null;
   const rh = u.reminders.rhythm && u.reminders.rhythm.steps ? u.reminders.rhythm : null;
-  const items = rh ? [] : [
+  const items = (rh || u.paused) ? [] : [
     ['morning', u.reminders.morning, 'Good morning' + (u.name ? ', ' + u.name : ''), d ? `Day ${n}: ${pretty(d.ref)}. ${d.context}` : 'Time for today’s reading.', '#home'],
     ['midday', u.reminders.midday, 'Midday check-in', d ? `Can you say ${pretty(d.week.verse)} without looking? Have you practised today’s answer to question 6?` : 'Recall your memory verse without looking.', '#verse'],
     ['evening', u.reminders.evening, 'Evening reflection', 'Look back on the day and pray. Your journal is waiting.', '#journal']
   ];
-  if (rh && rh.on) {
+  const quiet = u.paused || u.lastOpen && Date.now() - u.lastOpen > 5 * 864e5; // gone for more than five days: stop the daily nudges and wait
+  if (rh && rh.on && !quiet) {
     let day = u.nudges && u.nudges[L.date];
     if (!day) {
       const ctx = { name: (u.name || '').split(/\s+/)[0], fastOn: !!(u.fasting && u.nextFast === L.date), fastType: u.fasting && u.fasting.type, fastFocus: u.fastFocus };
