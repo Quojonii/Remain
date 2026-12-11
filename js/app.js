@@ -11,6 +11,7 @@ import { MORE4 } from './questions3c.js';
 import { MORE5 } from './questions3d.js';
 import { openRidge } from './ridge.js';
 import { makePuzzle, boardSvg, linePath, hexXY, hexAdj, retile, settle, packBottom, TILE_THEMES, themeFor } from './hunt.js';
+import { BOOK_INFO } from './huntinfo.js';
 import { HUNT_BOOKS, HUNT_STAGES, STAGE } from './huntbooks.js';
 import { makeRound, roundHtml, countBlanks, fvScore, FV_LEVELS, FV_DESC } from './fillverse.js';
 import { openClimb } from './journey.js';
@@ -2160,9 +2161,9 @@ function showBookCard(bi) {
   const lockSvg = `<svg class="bkc-lock" viewBox="0 0 80 100" width="120" height="150" aria-hidden="true"><path class="bkc-shackle" d="M22 48V30a18 18 0 0 1 36 0v18" fill="none" stroke="#D8DEE6" stroke-width="9" stroke-linecap="round"/><rect x="10" y="46" width="60" height="46" rx="10" fill="url(#bkl)" stroke="#fff" stroke-width="3"/><defs><linearGradient id="bkl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#E0911A"/></linearGradient></defs><circle cx="40" cy="64" r="6" fill="#6B2A12"/><rect x="37" y="66" width="6" height="14" rx="3" fill="#6B2A12"/></svg>`;
   el.innerHTML = `<div class="bkc-lockwrap">${lockSvg}<span class="bkc-ring"></span></div><div class="bkc-glow"></div>${Array.from({ length: 16 }, (_, i) => `<i class="cp-spark" style="left: ${(i * 53) % 100}%; animation-delay: ${(i % 8) * .15}s"></i>`).join('')}
   <div class="bkc-card" role="dialog" aria-label="New book unlocked">
-    <div class="bkc-tag">NEW BOOK</div>
+    <div class="bkc-tag">NEW BOOK UNLOCKED</div>
     <div class="bkc-art" style="background-image: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.85)), url(${img})"></div>
-    <div class="bkc-txt"><strong>${esc(b.name)}</strong><span>Book ${bi + 1} of ${HUNT_BOOKS.length} is open. ${HUNT_STAGES} new stages of hidden words.</span></div>
+    <div class="bkc-txt"><em>Book ${bi + 1} of ${HUNT_BOOKS.length}</em><strong>${esc(b.name)}</strong><span>${esc(BOOK_INFO[b.id] || '')}</span></div>
   </div><div class="bkc-tap">Tap to continue</div>`;
   el.addEventListener('click', () => { if (!el.classList.contains('open')) return; el.classList.add('out'); setTimeout(() => el.remove(), 260); });
   document.body.appendChild(el);
@@ -2541,7 +2542,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 62;
+const APPV = 63;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };

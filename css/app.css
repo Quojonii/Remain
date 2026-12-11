@@ -249,7 +249,7 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 .bkc-card{position:relative;width:min(76vw,320px);aspect-ratio:.62;border-radius:22px;border:6px solid var(--g1);box-shadow:0 0 28px 6px var(--g2),0 0 70px 14px var(--g3),inset 0 0 0 2px rgba(255,255,255,.5);overflow:hidden;background:#111;animation:bkpop 1s cubic-bezier(.2,1.25,.4,1) both}
 @keyframes bkpop{0%{transform:translateY(160px) scale(.25) rotate(-14deg);opacity:0}55%{transform:translateY(-10px) scale(1.06) rotate(3deg);opacity:1}100%{transform:none}}
 .bkc-art{position:absolute;inset:0;background-size:cover;background-position:center}
-.bkc-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;padding:4px 18px 6px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;font-family:Outfit,sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;text-shadow:0 1px 2px rgba(0,0,0,.5);border:2px solid #fff;border-top:0}
+.bkc-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;padding:4px 14px 6px;white-space:nowrap;border-radius:0 0 14px 14px;background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;font-family:Outfit,sans-serif;font-weight:800;font-size:12px;letter-spacing:.1em;text-shadow:0 1px 2px rgba(0,0,0,.5);border:2px solid #fff;border-top:0}
 .bkc-txt{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 20px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:6px}
 .bkc-txt strong{font-family:Outfit,sans-serif;font-weight:800;font-size:34px;letter-spacing:.03em;text-transform:uppercase;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px var(--g2)}
 .bkc-txt span{font-size:13px;opacity:.9;text-shadow:0 1px 3px #000}
@@ -267,3 +267,4 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 @keyframes bkring{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(10)}}
 .bkc-wrap:not(.open) .bkc-card,.bkc-wrap:not(.open) .bkc-tap{visibility:hidden}
 .bkc-wrap:not(.open) .bkc-card{animation:none}
+.bkc-txt em{font-style:normal;font-family:Outfit,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--g1);text-shadow:0 1px 3px #000}
