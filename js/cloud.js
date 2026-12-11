@@ -90,6 +90,9 @@ export function watchFriends(cb) {
 export async function createGame(g) { const ref = F.doc(F.collection(db, 'games')); await F.setDoc(ref, { ...g, host: uid(), createdAt: Date.now() }); return ref.id; }
 export async function updateGame(id, patch) { await F.updateDoc(d('games', id), patch); }
 export async function setPlayer(id, data) { const p = {}; Object.keys(data).forEach((k) => { p['players.' + uid() + '.' + k] = data[k]; }); await F.updateDoc(d('games', id), p); }
+export async function getGame(id) { const s = await F.getDoc(d('games', id)); return s.exists() ? { id: s.id, ...s.data() } : null; }
+export async function joinGame(id, name) { await F.updateDoc(d('games', id), { invited: F.arrayUnion(uid()), ['names.' + uid()]: name, ['players.' + uid()]: { joined: true, i: 0, picks: [], done: false, want: null, wantAt: 0 } }); }
+export async function removePlayer(id, u) { await F.updateDoc(d('games', id), { invited: F.arrayRemove(u), ['players.' + u]: F.deleteField(), ['names.' + u]: F.deleteField() }); }
 export function watchGame(id, cb) { return F.onSnapshot(d('games', id), (s) => { if (s.exists()) cb({ id: s.id, ...s.data() }); }); }
 export function watchMyGames(cb) {
   if (!uid()) return () => {};

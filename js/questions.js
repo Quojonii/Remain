@@ -5,6 +5,7 @@ export const GAMES = [
   ['Quick and fun', [
     ['quiz', 'Weekly quiz', 'Multiple-choice questions on your readings'],
     ['fillverse', 'Fill the Verse', 'Type the missing words, race the clock'],
+    ['wordhunt', 'Word Hunt', 'Trace Bible words across a honeycomb of letters'],
     ['race', 'Verse race', 'Tap the next words to build the verse'],
     ['map', 'Map quest', 'Tap where places and journeys belong'],
     ['order', 'Put it in order', 'Tap events into the order they happened'],
