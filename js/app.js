@@ -1868,10 +1868,10 @@ function viewGames() {
   <div class="gstage" style="position: relative; height: 372px; overflow: hidden; margin-top: 10px">
     <div class="gglow" aria-hidden="true" style="position: absolute; left: 50%; top: 58%; width: min(780px, 130%); height: 420px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(184,92,14,.5), rgba(184,92,14,.16) 60%, transparent 78%); pointer-events: none"></div>
     <div class="gcar" role="list" style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 28px calc(50% - 124px) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain">
-      ${list.map(([gid, name, desc, on], i) => { const art = gameArt(gid, i + gs.tab * 2); const bt = bestText(gid).replace('Best ', ''); return `<a role="listitem" class="gcard" data-gcard data-desc="${esc(desc)}" data-name="${esc(name)}" href="#game/${gid}" aria-label="${esc(name)}. ${esc(desc)}" style="flex: 0 0 248px; margin: 0 -22px; height: 336px; position: relative; scroll-snap-align: center; border-radius: 28px 28px 0 0; overflow: hidden; text-decoration: none; color: #FFF6E6; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; contain: layout paint; box-shadow: 0 -6px 18px rgba(0,0,0,.3); background: ${art.pal.deep}">
+      ${list.map(([gid, name, desc, on], i) => { const art = gameArt(gid, i + gs.tab * 2); const bt = bestText(gid).replace('Best ', ''); return `<a role="listitem" class="gcard" data-gcard data-desc="${esc(desc)}" data-name="${esc(name)}" href="#game/${gid}" aria-label="${esc(name)}. ${esc(desc)}" style="flex: 0 0 ${GCOVER.includes(gid) ? 196 : 248}px; margin: 0 ${GCOVER.includes(gid) ? -16 : -22}px; height: 336px; position: relative; scroll-snap-align: center; border-radius: 28px 28px 0 0; overflow: hidden; text-decoration: none; color: #FFF6E6; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; contain: layout paint; box-shadow: 0 -6px 18px rgba(0,0,0,.3); background: ${GCOVER.includes(gid) ? `#12204A url(img/games/${gid}.jpg) center top / cover no-repeat` : art.pal.deep}">
         <span data-shade="1" aria-hidden="true" style="position: absolute; inset: 0; background: #1A0E05; opacity: 0; z-index: 3; pointer-events: none; will-change: opacity"></span>
-        <svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 238px; overflow: visible">${art.svg}</svg>
-        <span style="position: absolute; left: 18px; right: 74px; top: 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Outfit, Inter, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.25)">${name}</span><span style="font-size: 12px; color: rgba(255,246,230,.85)">${on ? 'Online · discuss' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span></span>
+        ${GCOVER.includes(gid) ? '' : `<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 238px; overflow: visible">${art.svg}</svg>`}
+        <span style="position: absolute; left: 18px; right: 74px; top: 18px; display: ${GCOVER.includes(gid) ? 'none' : 'flex'}; flex-direction: column; gap: 2px"><span style="font-family: Outfit, Inter, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.25)">${name}</span><span style="font-size: 12px; color: rgba(255,246,230,.85)">${on ? 'Online · discuss' : MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span></span>
         <span style="position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 9px 0 4px; justify-content: center; line-height: 1; border-radius: 999px; background: rgba(20,14,8,.5); font-size: 12px; font-weight: 700"><span aria-hidden="true" style="flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; background: #F2B05E; color: #2A1606; display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-size: 11px; padding-bottom: 1px; box-sizing: border-box">★</span><span style="line-height: 1">${bt || 'New'}</span></span>
       </a>`; }).join('')}
     </div>
@@ -2232,12 +2232,13 @@ function viewWheelPlay() {
     <div style="display: flex; align-items: center; justify-content: center; gap: 6px">
       <div style="display: flex; flex-direction: column; gap: 14px">${cbtn('shuffle', 50, 'whshuf')}${cbtn('pause', 50, 'hpause')}</div>
       <div id="wwrap">${wheelSvg(g)}</div>
-      <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><button type="button" id="whhintbtn" data-act="whhint" aria-label="Hint, ${3 - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="whbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${3 - (g.hintsUsed || 0)}</span></button><span id="wbonus" class="gw" style="font-size: 12px; min-height: 16px">${Object.keys(g.bonusFound).length ? '+' + Object.keys(g.bonusFound).length + ' bonus' : ''}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><button type="button" id="whhintbtn" data-act="whhint" aria-label="Hint, ${hxMax(g) - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="whbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${hxMax(g) - (g.hintsUsed || 0)}</span></button><button type="button" data-act="whbonus" aria-label="Bonus words" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff; background: linear-gradient(180deg, #FFE48A, #F2A81D); box-shadow: 0 3px 0 #8A5A12; display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="13" width="24" height="15" rx="3" fill="#7A4A1A"/><path d="M4 15a12 9 0 0 1 24 0z" fill="#A8672A"/><rect x="14" y="14" width="4" height="7" rx="1" fill="#FFE48A"/><path d="M16 3l1.6 3.4 3.7.4-2.8 2.5.8 3.7L16 11l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#fff"/></svg><span id="wbonus" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #5A3A22; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${Object.keys(g.bonusFound).length}</span></button></div>
     </div>
     <span class="gw" style="font-size: 12px; text-align: center; opacity: .85">Swipe the letters to spell a word. Press and hold a found word to see where it is in the Bible.</span>
   </div>`);
 }
 let whDrag = false, whPress = 0;
+setInterval(() => { const g = game, b = $('#whhintbtn'); if (!b || !g || !g.wheel || g.done || g.paused || g.hunt.s < 3 || (g.hintsUsed || 0) >= 3) return; const idle = Date.now() - (g.lastFindT || g.started), n = g.wobN || 0; if ((n === 0 && idle > 12000) || (n === 1 && idle > 30000)) { g.wobN = n + 1; b.classList.add('hwob'); setTimeout(() => b.classList.remove('hwob'), 3400); } }, 1000);
 setInterval(() => { const g = game; if (!g || !g.wheel || g.done || g.paused || location.hash !== '#play') return; g.tsec = (g.tsec || 0) + 1; wheelRefresh(g); }, 1000);
 function whAt(sv, e) { const r = sv.getBoundingClientRect(), k = 240 / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, n = game.wp.letters.length; for (let i = 0; i < n; i++) { const [px, py] = wheelPos(n, i); if (Math.hypot(px - x, py - y) < 31) return i; } return -1; }
 function whPaint() { const w = $('#wwrap'); if (w) w.innerHTML = wheelSvg(game); const p = $('#wpillwrap'); if (p) p.innerHTML = wheelPill(game); }
@@ -2277,22 +2278,30 @@ function whRelease() {
   }
   const hit = g.wp.words.find((x) => x.w === word);
   if (hit) {
-    g.found[word] = true; g.lastFound = word; whPaint();
+    g.found[word] = true; g.lastFound = word; g.lastFindT = Date.now(); g.wobN = 0; whPaint();
     const gw = $('#wgridwrap'); if (gw) gw.innerHTML = wheelGridSvg(g);
     wheelRefresh(g);
     if (gw) { const f = document.createElement('span'); f.className = 'hxfloat'; f.textContent = word; gw.appendChild(f); setTimeout(() => f.remove(), 1100); }
     if (Object.keys(g.found).length >= g.wp.words.length) { g.done = true; setTimeout(() => wheelStageEnd(), 800); }
   } else if (g.wp.bonus.includes(word)) {
     g.bonusFound[word] = true; whPaint();
-    const b = $('#wbonus'); if (b) b.textContent = '+' + Object.keys(g.bonusFound).length + ' bonus';
+    const b = $('#wbonus'); if (b) b.textContent = Object.keys(g.bonusFound).length;
     const gw = $('#wgridwrap'); if (gw) { const f = document.createElement('span'); f.className = 'hxfloat'; f.textContent = 'Bonus: ' + word; gw.appendChild(f); setTimeout(() => f.remove(), 1100); }
   } else { g.wrongs++; shake(); wheelRefresh(g); }
 }
 document.addEventListener('pointerup', whRelease);
 document.addEventListener('pointercancel', whRelease);
+function whBonus() {
+  const g = game; if (!g || !g.wheel || $('#winfo')) return;
+  const w = Object.keys(g.bonusFound), th = themeFor(g.hunt.b)[0], o = document.createElement('div'); o.id = 'winfo'; o.className = 'wi-wrap'; o.dataset.act = 'whinfo';
+  o.innerHTML = `<div class="wi-card" style="border-color: ${th[0]}; box-shadow: 0 0 24px 4px ${th[1]}, 0 10px 30px rgba(0,0,0,.5)"><strong style="color: ${th[2]}; font-size: 22px">Bonus words</strong>${w.length ? `<span style="font-size: 18px; font-weight: 700; letter-spacing: .06em">${w.map(esc).join(' · ')}</span>` : '<span>Swipe real words that are not on the grid to collect them here.</span>'}<small>Tap to close</small></div>`;
+  document.body.appendChild(o);
+}
 function whShuffle() { const g = game; if (!g || !g.wheel || g.done) return; g.cur = []; shuffle(g.wp.letters); whPaint(); }
 function whHint() {
-  const g = game; if (!g || !g.wheel || g.done || (g.hintsUsed || 0) >= 3) return;
+  const g = game; if (!g || !g.wheel || g.done) return;
+  if (g.hunt.s < 3) { toast('No hints'); return; }
+  if ((g.hintsUsed || 0) >= 3) return;
   const open = g.wp.words.filter((w) => !g.found[w.w]); if (!open.length) return;
   const w = open[Math.floor(Math.random() * open.length)], c = w.cells.find((k) => !g.revealed[k]);
   if (c) g.revealed[c] = true; g.hintsUsed = (g.hintsUsed || 0) + 1;
@@ -2307,7 +2316,7 @@ function wheelStageEnd() {
   g.max = g.total * 100;
   g.score = Math.max(0, g.right * 100 - (g.hintsUsed || 0) * 40 - Math.min(g.wrongs || 0, 20) * 5);
   g.need = [Math.round(g.max * .3), Math.round(g.max * .6), Math.round(g.max * .85)];
-  g.stars = g.score >= g.need[2] ? 3 : g.score >= g.need[1] ? 2 : 1;
+  g.stars = 3;
   S.wheel = S.wheel || {}; const arr = S.wheel[b.id] = S.wheel[b.id] || Array(HUNT_STAGES).fill(0);
   const wasOpen = h.b + 1 < HUNT_BOOKS.length ? hbOpen(h.b + 1) : true;
   g.prevStars = arr[h.s] || 0; arr[h.s] = Math.max(arr[h.s] || 0, g.stars);
@@ -2353,7 +2362,7 @@ function huntStageEnd() {
   g.need = [Math.round(g.max * .3), Math.round(g.max * .6), Math.round(g.max * .85)];
   g.stars = g.score >= g.need[2] ? 3 : g.score >= g.need[1] ? 2 : g.score >= g.need[0] ? 1 : 0;
   if (g.cleared && g.stars < 1) g.stars = 1;
-  if (g.cleared && g.stars < 2) g.stars = 2;
+  if (g.cleared) g.stars = 3;
   S.hunt = S.hunt || {}; const arr = S.hunt[b.id] = S.hunt[b.id] || Array(HUNT_STAGES).fill(0);
   const wasOpen = h.b + 1 < HUNT_BOOKS.length ? hbOpen(h.b + 1) : true;
   g.prevStars = arr[h.s] || 0; if (g.cleared) arr[h.s] = Math.max(arr[h.s] || 0, g.stars);
@@ -2389,7 +2398,7 @@ function showStagePopup(g) {
       <span class="cp-lab">SCORE</span><span class="cp-score">${g.score}</span>
       <div class="cp-line"></div>
       <div class="cp-row"><span>${g.right} of ${g.total} words</span><span>${mmss(g.used)}</span><span>${g.hintsUsed || 0} ${g.hintsUsed === 1 ? 'hint' : 'hints'}</span></div>
-      <div class="cp-need">${over ? (g.used >= g.limit ? 'Time ran out. ' : '') + 'Find every word to clear the level.' : (g.stars < 3 ? 'Get 3 stars to open the next level. ' : '') + 'Stars at ' + g.need[0] + ' · ' + g.need[1] + ' · ' + g.need[2] + ' points'}</div><div class="cp-btns">${cbLabeled('restart', over ? 72 : 54, 'cpagain', over ? 'Try again' : 'Again')}${over ? cbLabeled('close', 54, 'cpexit', 'Exit') : cbLabeled(next ? 'next' : 'check', 72, next ? 'cpnext' : 'cpok', next ? 'Next level' : 'Done')}${cbLabeled('list', 54, 'cpmore', 'The words')}</div>
+      <div class="cp-need">${over ? (g.used >= g.limit ? 'Time ran out. ' : '') + 'Find every word to clear the level.' : (g.hintsUsed ? 'Cleared with ' + g.hintsUsed + (g.hintsUsed === 1 ? ' hint' : ' hints') : '★ No hints used!')}</div><div class="cp-btns">${cbLabeled('restart', over ? 72 : 54, 'cpagain', over ? 'Try again' : 'Again')}${over ? cbLabeled('close', 54, 'cpexit', 'Exit') : cbLabeled(next ? 'next' : 'check', 72, next ? 'cpnext' : 'cpok', next ? 'Next level' : 'Done')}${cbLabeled('list', 54, 'cpmore', 'The words')}</div>
     </div></div>`;
   document.body.appendChild(el);
 }
@@ -2514,7 +2523,7 @@ function viewHuntPlay() {
   <div style="display: flex; align-items: center; justify-content: space-between">
       ${cbtn('skip', 54, 'fvskip')}
       ${cbtn('shuffle', 54, 'hxshuf')}
-      <button type="button" id="hxhintbtn" data-act="hxhint" aria-label="Hint, ${3 - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="hxbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${3 - (g.hintsUsed || 0)}</span></button>
+      <button type="button" id="hxhintbtn" data-act="hxhint" aria-label="Hint, ${hxMax(g) - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="hxbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${hxMax(g) - (g.hintsUsed || 0)}</span></button>
       ${cbtn('pause', 54, 'hpause')}
   </div>
   `);
@@ -2531,21 +2540,24 @@ function hxShuffle() {
   g.hintWord = null; const l = $('#hxlist'); if (l) l.innerHTML = huntHint(g, r);
 }
 let hxIdle = 0;
-setInterval(() => { const b = $('#hxhintbtn'); if (!b || !game || game.done || game.gid !== 'wordhunt' || game.hintWord || (game.hintsUsed || 0) >= 3) return; const idle = Date.now() - (game.lastFind || Date.now()), n = game.wobN || 0; if ((n === 0 && idle > 12000) || (n === 1 && idle > 30000)) { game.wobN = n + 1; b.classList.add('hwob'); setTimeout(() => b.classList.remove('hwob'), 3400); } }, 1000);
+setInterval(() => { const b = $('#hxhintbtn'); if (!b || !game || game.done || game.gid !== 'wordhunt' || game.hintWord || (game.hintsUsed || 0) >= hxMax(game)) return; const idle = Date.now() - (game.lastFind || Date.now()), n = game.wobN || 0; if ((n === 0 && idle > 12000) || (n === 1 && idle > 30000)) { game.wobN = n + 1; b.classList.add('hwob'); setTimeout(() => b.classList.remove('hwob'), 3400); } }, 1000);
 const huntCount = (r, found) => Object.keys(found || {}).length + ' / ' + r.words.length + ' words';
 function huntHint(g, r) {
   const w = g.hintWord && r.words.find((x) => x.w === g.hintWord && !g.found[x.w]);
   return w ? `<strong>Hint:</strong> ${esc(w.clue)} <span style="opacity:.85">(${w.w.length} letters, starts with ${w.w[0]})</span>` : '<span style="opacity:.8">Find the hidden Bible words. Drag through touching letters. Use a hint if you’re stuck.</span>';
 }
+const GCOVER = ['quiz', 'fillverse', 'wordhunt', 'wordwheel', 'race', 'map', 'order', 'whoami', 'said', 'really', 'context', 'diff', 'xref', 'thread', 'prophecy', 'timeline', 'route', 'word', 'recall', 'case', 'hard'];
+const hxMax = (g) => (g && g.hunt && g.hunt.s < 3 ? 0 : 3);
 function hxHint() {
   if (!game || game.done || game.gid !== 'wordhunt' || game.adv) return;
   const r = game.qs[game.i], left = r.words.filter((x) => !game.found[x.w]);
   if (!left.length) return;
-  if ((game.hintsUsed || 0) >= 3) { toast('No hints left. You’re on your own now.'); return; }
+  if (hxMax(game) === 0) { toast('No hints'); return; }
+  if ((game.hintsUsed || 0) >= hxMax(game)) { toast('No hints left. You’re on your own now.'); return; }
   if (game.hintWord && left.some((x) => x.w === game.hintWord)) { toast('Find that word first.'); return; }
-  game.hintsUsed = (game.hintsUsed || 0) + 1; { const pn = $('#wptn'); if (pn) pn.textContent = wheelPts(game); } game.hintWord = left[0].w; game.lastFind = Date.now(); { const bb = $('#hxhintbtn'); if (bb) bb.classList.remove('hwob'); }
+  game.hintsUsed = (game.hintsUsed || 0) + 1; { const pn = $('#wptn'); if (pn) pn.textContent = wheelPts(game); } { const cur = ($('#hxcur') || {}).textContent || '', cand = left.slice().sort((a, b) => a.w.length - b.w.length), pick = cur.length >= 2 ? cand.find((x) => !x.w.startsWith(cur) && !x.w.includes(cur)) : null; game.hintWord = (pick || cand[0]).w; } game.lastFind = Date.now(); { const bb = $('#hxhintbtn'); if (bb) bb.classList.remove('hwob'); }
   const l = $('#hxlist'); if (l) l.innerHTML = huntHint(game, r);
-  const b = $('#hxbadge'); if (b) b.textContent = 3 - game.hintsUsed;
+  const b = $('#hxbadge'); if (b) b.textContent = hxMax(game) - game.hintsUsed;
 }
 let hxDrag = null;
 function hxAt(x, y) { const el = document.elementFromPoint(x, y), c = el && el.closest ? el.closest('#hxboard .hx') : null; return c ? [+c.dataset.q, +c.dataset.r] : null; }
@@ -2766,7 +2778,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 64;
+const APPV = 65;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -4419,6 +4431,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'tno') { gs.tno = !gs.tno; rerender(); }
   else if (act === 'gset') { gs[t.dataset.k] = +t.dataset.v; rerender(); }
   else if (act === 'whshuf') { whShuffle(); }
+  else if (act === 'whbonus') { whBonus(); }
   else if (act === 'whhint') { whHint(); }
   else if (act === 'whinfo') { const o = $('#winfo'); if (o) o.remove(); }
   else if (act === 'gstart') { gs.stage = null; gs.want = null; startGame(); }

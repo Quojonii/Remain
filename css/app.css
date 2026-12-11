@@ -176,7 +176,7 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 #hxboard .hx{cursor:pointer}
 /* in-game screens: content sits in the vertical centre, not stuck to the top */
 @keyframes hwob{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg) scale(1.1)}30%{transform:rotate(12deg) scale(1.1)}45%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}75%{transform:rotate(0)}}
-#hxhintbtn.hwob{animation:hwob 1.1s ease-in-out 3;box-shadow:0 0 0 4px rgba(255,138,0,.35)}
+#hxhintbtn.hwob,#whhintbtn.hwob{animation:hwob 1.1s ease-in-out 3;box-shadow:0 0 0 4px rgba(255,138,0,.35)}
 
 .hxfloat{position:absolute;left:50%;top:40%;transform:translate(-50%,0);font-family:Outfit,sans-serif;font-weight:800;font-size:30px;letter-spacing:.14em;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);pointer-events:none;animation:hxfloat 1.1s ease-out forwards}
 @keyframes hxfloat{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-120px) scale(1)}}
