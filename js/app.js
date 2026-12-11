@@ -2166,7 +2166,7 @@ function showBookCard(bi) {
   </div><div class="bkc-tap">Tap to continue</div>`;
   el.addEventListener('click', () => { if (!el.classList.contains('open')) return; el.classList.add('out'); setTimeout(() => el.remove(), 260); });
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add('open'), 1500); // the padlock unlocks first, then the card pops
+  setTimeout(() => el.classList.add('open'), 2450); // the padlock unlocks first, then the card pops
 }
 function showStagePopup(g) {
   const h = g.hunt, b = HUNT_BOOKS[h.b], next = g.stars >= 3 && h.s + 1 < HUNT_STAGES, over = !g.cleared;
@@ -2541,7 +2541,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 61;
+const APPV = 62;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };

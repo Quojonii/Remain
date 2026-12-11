@@ -256,14 +256,14 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 .bkc-tap{position:relative;color:rgba(255,255,255,.75);font-size:13px;animation:bkfade 1s ease-out 1.2s both}
 .tbonus small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-align:center;color:#C9650F}
 
-.bkc-lockwrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;animation:bklockout .35s ease-in 1.15s forwards}
-.bkc-lock{display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:bklockin .45s cubic-bezier(.2,1.3,.4,1) both,bkshake .4s ease-in-out .5s}
-.bkc-shackle{transform-origin:58px 48px;animation:bkunlock .5s cubic-bezier(.3,1.4,.5,1) .85s forwards}
+.bkc-lockwrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;animation:bklockout .4s ease-in 2.1s forwards}
+.bkc-lock{display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:bklockin .45s cubic-bezier(.2,1.3,.4,1) both,bkshake .5s ease-in-out .6s}
+.bkc-shackle{transform-origin:58px 48px;animation:bkunlock .7s cubic-bezier(.3,1.4,.5,1) 1.2s forwards}
 @keyframes bklockin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes bkshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
 @keyframes bkunlock{0%{transform:none}60%{transform:translateY(-12px) rotate(0)}100%{transform:translateY(-12px) rotate(-38deg)}}
 @keyframes bklockout{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
-.bkc-ring{position:absolute;left:50%;top:48%;width:20px;height:20px;border-radius:50%;border:3px solid var(--g1);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:bkring .6s ease-out 1.1s forwards}
+.bkc-ring{position:absolute;left:50%;top:48%;width:20px;height:20px;border-radius:50%;border:3px solid var(--g1);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:bkring .7s ease-out 1.9s forwards}
 @keyframes bkring{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(10)}}
 .bkc-wrap:not(.open) .bkc-card,.bkc-wrap:not(.open) .bkc-tap{visibility:hidden}
 .bkc-wrap:not(.open) .bkc-card{animation:none}
