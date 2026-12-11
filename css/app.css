@@ -268,3 +268,21 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 .bkc-wrap:not(.open) .bkc-card,.bkc-wrap:not(.open) .bkc-tap{visibility:hidden}
 .bkc-wrap:not(.open) .bkc-card{animation:none}
 .bkc-txt em{font-style:normal;font-family:Outfit,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--g1);text-shadow:0 1px 3px #000}
+
+.wc .wci{transform-box:fill-box;transform-origin:center}
+.wc.wpop .wci{animation:wcpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wcpop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.wshake{animation:wsh .4s ease-in-out;background:linear-gradient(180deg,#E86A5A,#C0392B)!important}
+@keyframes wsh{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.wi-wrap{position:fixed;inset:0;z-index:420;display:grid;place-items:center;background:rgba(0,0,0,.6);animation:bkfade .2s ease-out;cursor:pointer}
+.wi-card{width:min(78vw,320px);padding:20px 18px;border-radius:20px;border:4px solid;background:linear-gradient(180deg,#FFF6E4,#F8E2BC);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:wipop .35s cubic-bezier(.2,1.4,.4,1)}
+.wi-card strong{font-family:Outfit,sans-serif;font-weight:800;font-size:30px;letter-spacing:.08em}
+.wi-card span{font-size:15px;color:#3A2A1A}
+.wi-card em{font-style:normal;font-weight:700;font-size:14px;color:#8A440A}
+.wi-card small{font-size:11px;color:#8A7A66}
+@keyframes wipop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+#mbtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:300;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(30,20,14,.55);color:#FFD76B;font-size:18px;line-height:1;cursor:pointer;padding:0}
+
+.wc .wci.wwob{animation:wwob .6s ease-in-out}
+@keyframes wwob{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-12deg) scale(1.12)}35%{transform:rotate(10deg) scale(1.12)}55%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(4deg)}}

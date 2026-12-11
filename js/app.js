@@ -11,6 +11,8 @@ import { MORE4 } from './questions3c.js';
 import { MORE5 } from './questions3d.js';
 import { openRidge } from './ridge.js';
 import { makePuzzle, boardSvg, linePath, hexXY, hexAdj, retile, settle, packBottom, TILE_THEMES, themeFor } from './hunt.js';
+import { buildWheel } from './wheel.js';
+import { musicStart, musicStop, musicToggle, musicMuted } from './music.js';
 import { BOOK_INFO } from './huntinfo.js';
 import { HUNT_BOOKS, HUNT_STAGES, STAGE } from './huntbooks.js';
 import { makeRound, roundHtml, countBlanks, fvScore, FV_LEVELS, FV_DESC } from './fillverse.js';
@@ -1923,14 +1925,15 @@ function gameBgNow() {
 }
 function phoneCol(inner) {
   const h0 = location.hash.slice(1).split('/')[0], playing = h0 === 'play', inGame = playing || h0 === 'results' || h0 === 'wait';
-  const stageMap = h0 === 'game' && gs.gid === 'wordhunt' && !gs.hfree, bookPick = stageMap && gs.hbook == null;
-  const bgd = stageMap ? `<div aria-hidden="true" style="position: fixed; inset: 0; background: ${bookPick ? 'radial-gradient(circle at 50% 30%, #3A2C20 0%, #14100C 80%)' : huntMapBg()}; pointer-events: none"></div>` : inGame ? `<div aria-hidden="true" style="position: fixed; inset: 0; background: ${playing ? `linear-gradient(180deg, rgba(16,13,10,${BGA[gameBgNow() - 1]}), rgba(16,13,10,${Math.min(.7, BGA[gameBgNow() - 1] + .25)}))` : 'linear-gradient(180deg, rgba(247,245,242,.82), rgba(247,245,242,.92))'}, url(img/bg/b${gameBgNow()}.jpg) center / cover; pointer-events: none"></div>` : '';
+  const stg = h0 === 'game' && STG_GAMES.includes(gs.gid) && !gs.sfree, stageMap = (h0 === 'game' && ((gs.gid === 'wordhunt' && !gs.hfree) || gs.gid === 'wordwheel')) || stg, bookPick = stageMap && !stg && gs.hbook == null;
+  const bgd = stageMap ? `<div aria-hidden="true" style="position: fixed; inset: 0; background: ${stg ? stgBg(gs.gid) : bookPick ? 'radial-gradient(circle at 50% 30%, #3A2C20 0%, #14100C 80%)' : huntMapBg()}; pointer-events: none"></div>` : inGame ? `<div aria-hidden="true" style="position: fixed; inset: 0; background: ${playing ? `linear-gradient(180deg, rgba(16,13,10,${BGA[gameBgNow() - 1]}), rgba(16,13,10,${Math.min(.7, BGA[gameBgNow() - 1] + .25)}))` : 'linear-gradient(180deg, rgba(247,245,242,.82), rgba(247,245,242,.92))'}, url(img/bg/b${gameBgNow()}.jpg) center / cover; pointer-events: none"></div>` : '';
   return `<div style="position: relative; min-height: 100vh; background: #F7F5F2; display: flex; justify-content: center">${bgd}<div style="position: relative; width: min(100%, 480px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5"${inGame ? ' class="pcg"' : ''}>${inner}</div></div>`;
 }
 function viewGameSetup(gid) {
   const info = gameInfo(gid); if (!info) return viewGames();
   if (gs.gid !== gid) Object.assign(gs, { gid, scope: 1, who: info[3] ? 1 : 0, qi: 1, tsec: isFill(gid) ? 90 : 60, tno: false, lvl: isFill(gid) ? 1 : MATURE.includes(gid) ? 1 : 0, fmode: 0 });
-  if (gid === 'wordhunt' && !gs.hfree) return viewHuntHome();
+  if ((gid === 'wordhunt' && !gs.hfree) || gid === 'wordwheel') return viewHuntHome();
+  if (STG_GAMES.includes(gid) && !gs.sfree) return viewStageMap(gid);
   const counts = [5, 10, 15, 20], fv = gid === 'fillverse', wh = gid === 'wordhunt';
   if (gs.who !== 0) gs.tno = false;
   const row = (on) => 'display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 0;border:0;border-bottom:1px solid #EDE8E1;background:transparent;cursor:pointer;color:#1F1D1A;font-size:15px;font-family:inherit';
@@ -2003,7 +2006,7 @@ async function genVerseQs(weeks, gid, want) {
   return shuffle(out).slice(0, want);
 }
 async function buildFill() {
-  const cw = weekOfN(curN()), cur = WEEKS[cw], want = FVN[gs.qi] || 2;
+  const cw = weekOfN(curN()), cur = WEEKS[cw], want = gs.want || FVN[gs.qi] || 2;
   const reached = WEEKS.slice(0, cw + 1), earlier = shuffle(reached.filter((w) => w !== cur));
   let order = gs.scope === 0 ? [cur] : gs.scope === 1 ? [cur, ...earlier] : shuffle(WEEKS.slice());
   let note = '';
@@ -2016,7 +2019,7 @@ async function buildFill() {
 async function buildQuestions() {
   if (gs.gid === 'fillverse') return buildFill();
   if (gs.gid === 'wordhunt') return buildHunt();
-  const counts = [5, 10, 15, 20], want = counts[gs.qi], gid = gs.gid, lvl = gs.lvl + 1;
+  const counts = [5, 10, 15, 20], want = gs.want || counts[gs.qi], gid = gs.gid, lvl = gs.lvl + 1;
   const cw = weekOfN(curN()), reached = WEEKS.slice(0, cw + 1).map((w) => w.id), all = WEEKS.map((w) => w.id);
   const inScope = (q) => gs.scope === 0 ? q.w === WEEKS[cw].id : gs.scope === 1 ? reached.includes(q.w) : (q.w == null || all.includes(q.w));
   const seen = new Set(gstore().seen || []), sk = (q) => qhash(q.g + '|' + q.q), fresh = (q) => (seen.has(sk(q)) ? 1 : 0);
@@ -2071,6 +2074,7 @@ const CB_GLYPH = {
   close: '<path d="M-8-8L8 8M8-8L-8 8" stroke="#A8302A" stroke-width="5.5" stroke-linecap="round"/>',
   check: '<path d="M-9 0L-3 7 9-7" fill="none" stroke="#A8302A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
   home: '<path d="M0-12L13 0H9V11H3V4H-3V11H-9V0H-13Z"/>',
+  shuffle: '<path d="M-13-6H-6L3 6H9M-13 6H-6L3-6H9" fill="none" stroke="#A8302A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8-11L14-6 8-1ZM8 1L14 6 8 11Z"/>',
   list: '<circle cx="-9" cy="-7" r="2.6"/><circle cx="-9" cy="0" r="2.6"/><circle cx="-9" cy="7" r="2.6"/><rect x="-4" y="-9" width="14" height="4" rx="2"/><rect x="-4" y="-2" width="14" height="4" rx="2"/><rect x="-4" y="5" width="14" height="4" rx="2"/>'
 };
 function cbtn(kind, px, act, extra) {
@@ -2079,10 +2083,11 @@ function cbtn(kind, px, act, extra) {
 }
 const cbLabeled = (kind, px, act, label, extra) => `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px">${cbtn(kind, px, act, extra)}<span style="font-size:12px;font-weight:600">${label}</span></span>`;
 
-/* ---------- Word Hunt campaign: books and stages ---------- */
+/* ---------- Word Hunt campaign: books and levels ---------- */
 const hexA = (hex, al) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${al})`; };
 function huntMapBg() { const bi = gs.hbook, th = themeFor(bi)[0]; return `linear-gradient(180deg, ${hexA(th[1], .55)}, ${hexA(th[2], .92)}), url(img/bg/b${(bi * 3 + 5) % 20 + 1}.jpg) center / cover`; }
-const huntStars = (bi) => ((S.hunt || {})[HUNT_BOOKS[bi].id] || []);
+const hkey = () => (gs.gid === 'wordwheel' ? 'wheel' : 'hunt');
+const huntStars = (bi) => ((S[hkey()] || {})[HUNT_BOOKS[bi].id] || []);
 const hbOpen = (i) => i === 0 || (i <= HUNT_BOOKS.length && huntStars(i - 1).reduce((x, y) => x + y, 0) >= Math.ceil(HUNT_STAGES * 3 * 0.85));
 const huntOpen = (bi, s) => s === 0 || (huntStars(bi)[s - 1] || 0) >= 3;
 const starSvg = (on, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on ? '#FFC21A' : '#B9D3E6'}" stroke="${on ? '#D98E00' : '#9DBBD1'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
@@ -2095,18 +2100,18 @@ function viewHuntHome() {
     const panel = (b, i) => {
       const open = bookOpen(i), got = huntStars(i).reduce((x, y) => x + y, 0), n = cleared(i), img = (i * 3 + 5) % 20 + 1;
       return `<div class="hbk ${open ? '' : 'lk'}" ${i === curIx ? 'data-cur="1"' : ''} style="background: linear-gradient(180deg, rgba(20,14,8,.25), rgba(20,14,8,.78)), url(img/bg/b${img}.jpg) center / cover">
-        <div class="hbk-top"><span>${n}/${HUNT_STAGES} stages</span><span style="display:inline-flex;align-items:center;gap:4px">${starSvg(true, 14)}${got}/${HUNT_STAGES * 3}</span></div>
-        <div class="hbk-mid">${open ? `<h2>${esc(b.name)}</h2><span class="hbk-sub">${n >= HUNT_STAGES ? 'All stages cleared' : n ? 'Stage ' + (n + 1) + ' is next' : 'Start here'}</span>` : `<span class="hbk-lock">${lockSvg}</span><h2 style="opacity:.8">${esc(b.name)}</h2><span class="hbk-sub">Fill 85% of the stars in ${esc(HUNT_BOOKS[i - 1].name)} to open</span>`}</div>
+        <div class="hbk-top"><span>${n}/${HUNT_STAGES} levels</span><span style="display:inline-flex;align-items:center;gap:4px">${starSvg(true, 14)}${got}/${HUNT_STAGES * 3}</span></div>
+        <div class="hbk-mid">${open ? `<h2>${esc(b.name)}</h2><span class="hbk-sub">${n >= HUNT_STAGES ? 'All levels cleared' : n ? 'Level ' + (n + 1) + ' is next' : 'Start here'}</span>` : `<span class="hbk-lock">${lockSvg}</span><h2 style="opacity:.8">${esc(b.name)}</h2>`}</div>
         <div class="hbk-bot">${open ? `<button type="button" class="hbk-enter" data-act="hbook" data-i="${i}">ENTER</button>` : ''}</div></div>`;
     };
     setTimeout(() => { const c = $('#hbooks'), t = c && c.querySelector('[data-cur="1"]'); if (c && t) c.scrollLeft = t.offsetLeft - (c.clientWidth - t.clientWidth) / 2; }, 30);
     return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">
     ${cbtn('back', 50, 'hhome')}
-    <div style="display: flex; flex-direction: column"><span class="gw" style="font-size: 12px">Quick and fun</span><h1 class="gw" style="font-size: 22px; font-weight: 700">Word Hunt</h1></div></div>
-    <span class="gw" style="font-size: 14px">Pick a book. Each one has ${HUNT_STAGES} stages of hidden words from that book, and they get harder as you go. Win 3 stars on a stage to open the next. Swipe sideways to see every book.</span>
+    <div style="display: flex; flex-direction: column"><span class="gw" style="font-size: 12px">Quick and fun</span><h1 class="gw" style="font-size: 22px; font-weight: 700">${gs.gid === 'wordwheel' ? 'Word Wheel' : 'Word Hunt'}</h1></div></div>
+    <span class="gw" style="font-size: 14px">Pick a book. Each one has ${HUNT_STAGES} levels ${gs.gid === 'wordwheel' ? 'of crossword words from a wheel of letters, all from' : 'of hidden words from'} that book, and they get harder as you go. Win 3 stars on a level to open the next. Swipe sideways to see every book.</span>
     <div id="hbooks" class="hbks">${HUNT_BOOKS.map(panel).join('')}</div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-      <a href="#" data-act="hfree" class="gw" style="font-size: 14px">Play with friends or a quick game</a>
+      ${gs.gid === 'wordwheel' ? '<span></span>' : '<a href="#" data-act="hfree" class="gw" style="font-size: 14px">Play with friends or a quick game</a>'}
       <span class="gw" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600">Total ${starSvg(true, 16)} ${total} / ${HUNT_BOOKS.length * HUNT_STAGES * 3}</span>
     </div>`);
   }
@@ -2114,24 +2119,226 @@ function viewHuntHome() {
   const btn = (s) => {
     const open = huntOpen(bi, s), stars = st[s] || 0, cur = open && stars < 3;
     const face = open ? `<span class="lvb ${cur ? 'cur' : ''}">${s + 1}</span>` : `<span class="lvb lock">${lockSvg}</span>`;
-    return `<button type="button" ${open ? `data-act="hstage" data-s="${s}"` : 'disabled'} aria-label="Stage ${s + 1}${open ? '' : ', locked'}" style="display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;padding:0;cursor:${open ? 'pointer' : 'default'};font-family:inherit">${face}<span class="lvs">${[0, 1, 2].map((k) => starSvg(k < stars, 17)).join('')}</span></button>`;
+    return `<button type="button" ${open ? `data-act="hstage" data-s="${s}"` : 'disabled'} aria-label="Level ${s + 1}${open ? '' : ', locked'}" style="display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;padding:0;cursor:${open ? 'pointer' : 'default'};font-family:inherit">${face}<span class="lvs">${[0, 1, 2].map((k) => starSvg(k < stars, 17)).join('')}</span></button>`;
   };
   return phoneCol(`<div style="flex: 1; display: flex; align-items: center"><div style="width: 100%; position: relative; padding: 38px 14px 18px; border-radius: 26px; background: linear-gradient(180deg, #FDE9C9, #F7D9A8); border: 5px solid #B4642A; box-shadow: 0 8px 0 #8A4A1C, 0 14px 28px rgba(0,0,0,.35)">
     <div class="lvribbon">${esc(b.name)}</div>
     <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; justify-items: center">${Array.from({ length: HUNT_STAGES }, (_, s) => btn(s)).join('')}</div>
-    <div style="margin-top: 18px; text-align: center; font-size: 13px; color: #6B4A22">${st.reduce((x, y) => x + y, 0)} of ${HUNT_STAGES * 3} stars · Win 3 stars to open the next stage. Stages get harder: bigger boards, then words that bend</div>
+    <div style="margin-top: 18px; text-align: center; font-size: 13px; color: #6B4A22">${st.reduce((x, y) => x + y, 0)} of ${HUNT_STAGES * 3} stars · Win 3 stars to open the next level. ${gs.gid === 'wordwheel' ? 'Levels get harder: more letters on the wheel and more words' : 'Levels get harder: bigger boards, then words that bend'}</div>
   </div></div>
   <div style="display: flex; align-items: center; justify-content: space-between">
     ${cbtn('back', 54, 'hbook', 'data-i="-1"')}
     <span class="gw" style="font-size: 13px">Words come from ${esc(b.name)}</span></div>`);
 }
+// ---- Levels for the other games: 10 levels each; 3 stars open the next level ----
+const STG_GAMES = GAMES.slice(0, 2).flatMap(([, l]) => l.map((g) => g[0])).filter((g) => g !== 'wordhunt');
+const stgStars = (gid) => (S.stg || {})[gid] || [];
+const stgOpen = (gid, s) => s === 0 || (stgStars(gid)[s - 1] || 0) >= 3;
+function stgBg(gid) { const i = Math.max(0, STG_GAMES.indexOf(gid)), th = themeFor(10 + i)[0]; return `linear-gradient(180deg, ${hexA(th[1], .55)}, ${hexA(th[2], .92)}), url(img/bg/b${(i * 3 + 7) % 20 + 1}.jpg) center / cover`; }
+function viewStageMap(gid) {
+  const info = gameInfo(gid), st = stgStars(gid);
+  const btn = (s) => {
+    const open = stgOpen(gid, s), stars = st[s] || 0, cur = open && stars < 3;
+    const face = open ? `<span class="lvb ${cur ? 'cur' : ''}">${s + 1}</span>` : `<span class="lvb lock">${lockSvg}</span>`;
+    return `<button type="button" ${open ? `data-act="sgstage" data-s="${s}"` : 'disabled'} aria-label="Level ${s + 1}${open ? '' : ', locked'}" style="display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;padding:0;cursor:${open ? 'pointer' : 'default'};font-family:inherit">${face}<span class="lvs">${[0, 1, 2].map((k) => starSvg(k < stars, 17)).join('')}</span></button>`;
+  };
+  return phoneCol(`<div style="display: flex; align-items: center; gap: 12px">${cbtn('back', 50, 'hhome')}
+    <div style="display: flex; flex-direction: column"><span class="gw" style="font-size: 12px">${MATURE.includes(gid) ? 'Mature game' : 'Quick game'}</span><h1 class="gw" style="font-size: 22px; font-weight: 700">${esc(info[1])}</h1></div></div>
+  <div style="flex: 1; display: flex; align-items: center"><div style="width: 100%; position: relative; padding: 38px 14px 18px; border-radius: 26px; background: linear-gradient(180deg, #FDE9C9, #F7D9A8); border: 5px solid #B4642A; box-shadow: 0 8px 0 #8A4A1C, 0 14px 28px rgba(0,0,0,.35)">
+    <div class="lvribbon" style="font-size: 16px">Levels</div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; justify-items: center">${Array.from({ length: HUNT_STAGES }, (_, s) => btn(s)).join('')}</div>
+    <div style="margin-top: 18px; text-align: center; font-size: 13px; color: #6B4A22">${st.reduce((x, y) => x + y, 0)} of ${HUNT_STAGES * 3} stars · Win 3 stars to open the next level. Each level has more questions and a shorter clock. ${esc(info[2])}.</div>
+  </div></div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><a href="#" data-act="sfree" class="gw" style="font-size: 14px">Play with friends or a quick game</a></div>`);
+}
+async function startStage(gid, s) {
+  const fill = gid === 'fillverse';
+  const want = fill ? Math.min(6, 2 + (s >> 1)) : [5, 5, 6, 6, 7, 8, 8, 9, 10, 10][s];
+  Object.assign(gs, { gid, scope: gid === 'race' || gid === 'recall' ? 1 : 2, who: 0, tno: false, qi: 1, want, stage: s, fmode: 0, lvl: s < 3 ? 0 : s < 7 ? 1 : 2, tsec: fill ? want * (40 - Math.floor(s * 2.5)) : want * (24 - s) });
+  newGameBg();
+  await startGame();
+}
+function stageEnd() {
+  const g = game, st = g.stage, total = isFill(g.gid) ? g.total : g.qs.length, pct = total ? g.right / total : 0;
+  g.stars = pct >= .85 ? 3 : pct >= .7 ? 2 : pct >= .5 ? 1 : 0; g.pct = pct;
+  S.stg = S.stg || {}; const arr = S.stg[st.gid] = S.stg[st.gid] || Array(HUNT_STAGES).fill(0);
+  g.prevStars = arr[st.s] || 0; if (g.stars > 0) arr[st.s] = Math.max(arr[st.s] || 0, g.stars);
+  save(true);
+  setTimeout(() => { if (game === g) showStgPopup(g); }, 450);
+}
+function showStgPopup(g) {
+  const st = g.stage, info = gameInfo(st.gid), next = g.stars >= 3 && st.s + 1 < HUNT_STAGES, over = g.stars < 1;
+  const el = document.createElement('div'); el.id = 'cpop'; el.className = 'cp-wrap';
+  const star = (k, big) => `<svg class="cp-star ${big ? 'big' : ''}" style="animation-delay: ${.35 + k * .22}s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${k < g.stars ? '#FFC21A' : '#E3D3BC'}" stroke="${k < g.stars ? '#F08A00' : '#BBA588'}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  const total = isFill(g.gid) ? g.total : g.qs.length, unit = isFill(g.gid) ? 'words' : 'answers';
+  el.innerHTML = `<div class="cp-rays"></div>${Array.from({ length: 14 }, (_, i) => `<i class="cp-spark" style="left: ${(i * 37) % 100}%; animation-delay: ${(i % 7) * .18}s"></i>`).join('')}
+  <div class="cp-card" role="dialog" aria-label="Level result">
+    <div class="cp-stars">${star(0)}${star(1, true)}${star(2)}</div>
+    <div class="cp-ribbon ${over ? 'over' : ''}"><span>${esc(info[1])} · Level ${st.s + 1}</span><strong>${over ? 'GAME OVER' : 'COMPLETE'}</strong></div>
+    <div class="cp-body">
+      <span class="cp-lab">SCORE</span><span class="cp-score">${Math.round(g.pct * 100)}%</span>
+      <div class="cp-line"></div>
+      <div class="cp-row"><span>${g.right} of ${total} ${unit}</span><span>${mmss(g.used)}</span></div>
+      <div class="cp-need">${over ? (g.limit && g.used >= g.limit ? 'Time ran out. ' : '') + 'Get at least half right to clear the level.' : (g.stars < 3 ? 'Get 3 stars to open the next level. ' : '') + 'Stars at 50% · 70% · 85% right'}</div>
+      <div class="cp-btns">${cbLabeled('restart', over ? 72 : 54, 'sgagain', over ? 'Try again' : 'Again')}${over ? cbLabeled('close', 54, 'sgexit', 'Exit') : cbLabeled(next ? 'next' : 'check', 72, next ? 'sgnext' : 'sgok', next ? 'Next level' : 'Done')}${cbLabeled('list', 54, 'sgmore', 'Answers')}</div>
+    </div></div>`;
+  document.body.appendChild(el);
+}
+
+/* ---------- Word Wheel: a crossword filled by swiping a wheel of letters ---------- */
+const WHEEL_ALL = HUNT_BOOKS.flatMap((b) => b.words);
+async function startWheelStage(bi, s) {
+  const b = HUNT_BOOKS[bi], p = buildWheel(b.words, WHEEL_ALL, s);
+  if (!p) { toast('Couldn’t build that level. Try again.'); return; }
+  game = { gid: 'wordwheel', wheel: true, qs: [{ q: 'Level ' + (s + 1) }], note: '', i: 0, picks: [], limit: 0, left: 0, used: 0, started: Date.now(), done: false, wp: p, found: {}, bonusFound: {}, revealed: {}, hintsUsed: 0, wrongs: 0, cur: [], hunt: { b: bi, s } };
+  newGameBg();
+  if (location.hash === '#play') route(); else location.hash = '#play';
+}
+const wheelPts = (g) => Math.max(0, Object.keys(g.found).length * 100 - (g.hintsUsed || 0) * 40 - Math.min(g.wrongs || 0, 20) * 5);
+const wheelTime = (g) => { const t = g.tsec || 0; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const wheelCapsule = (g) => `<span id="wpts" style="display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px 0 4px;border-radius:999px;background:linear-gradient(180deg,#5A3A22,#2E1C10);border:2px solid #F2C14E;box-shadow:0 2px 0 #8A5A12,inset 0 2px 3px rgba(255,255,255,.18);color:#fff;font-family:Outfit,sans-serif;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#B07A12"/><circle cx="12" cy="11" r="10" fill="url(#wcg)"/><defs><linearGradient id="wcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset="1" stop-color="#F2A81D"/></linearGradient></defs><path d="M12 5.5l1.9 4 4.3.5-3.2 3 .9 4.3L12 15l-3.9 2.3.9-4.3-3.2-3 4.3-.5z" fill="#fff" opacity=".9"/></svg><span id="wptn">${wheelPts(g)}</span></span>`;
+const wheelCount = (g) => wheelTime(g);
+const wheelRefresh = (g) => { const c = $('#wcount'); if (c) c.textContent = wheelTime(g); const n = $('#wptn'); if (n) n.textContent = wheelPts(g); };
+const wheelPos = (n, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [120 + 78 * Math.cos(a), 120 + 78 * Math.sin(a)]; };
+function wheelGridSvg(g) {
+  const p = g.wp, cs = Math.max(16, Math.min(46, Math.floor(366 / p.cols), Math.floor(300 / p.rows))), gap = 4, st = cs + gap, th = themeFor(g.hunt.b)[0];
+  const on = new Set(), letterAt = {}, fresh = new Set();
+  p.words.forEach((w) => { w.cells.forEach((c, i) => { letterAt[c] = w.w[i]; if (g.found[w.w]) { on.add(c); if (g.lastFound === w.w) fresh.add(c); } }); });
+  const W = p.cols * st - gap, H = p.rows * st - gap + 4;
+  const cells = Object.keys(letterAt).map((c) => {
+    const [x, y] = c.split(',').map(Number), lit = on.has(c), rv = !lit && g.revealed[c];
+    return `<g class="wc ${lit ? 'wlit' : ''} ${fresh.has(c) ? 'wpop' : ''}" data-c="${c}" transform="translate(${x * st},${y * st})"><g class="wci" style="transform-box: fill-box; transform-origin: center"><rect y="3" width="${cs}" height="${cs}" rx="9" fill="${lit ? th[2] : '#3A2A20'}"/><rect width="${cs}" height="${cs}" rx="9" fill="${lit ? 'url(#wgg)' : '#5C4337'}" stroke="${lit ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.12)'}" stroke-width="1.2"/>${lit ? `<ellipse cx="${(cs * .4).toFixed(1)}" cy="${(cs * .2).toFixed(1)}" rx="${(cs * .32).toFixed(1)}" ry="${(cs * .12).toFixed(1)}" fill="rgba(255,255,255,.35)"/>` : ''}${lit || rv ? `<text x="${cs / 2}" y="${(cs * .7).toFixed(1)}" text-anchor="middle" font-size="${(cs * .62).toFixed(1)}" font-weight="800" font-family="Outfit,Inter,sans-serif" fill="${lit ? '#fff' : th[0]}" ${lit ? `stroke="rgba(30,20,10,.45)" stroke-width="${(cs * .06).toFixed(1)}" paint-order="stroke"` : 'opacity=".85"'} pointer-events="none">${letterAt[c]}</text>` : ''}</g></g>`;
+  }).join('');
+  return `<svg id="wgrid" viewBox="0 0 ${W} ${H}" style="width:${W}px;max-width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><defs><linearGradient id="wgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th[0]}"/><stop offset="1" stop-color="${th[1]}"/></linearGradient></defs>${cells}</svg>`;
+}
+function wheelSvg(g) {
+  const L = g.wp.letters, n = L.length, th = themeFor(g.hunt.b)[0], sel = g.cur;
+  const line = sel.length > 1 ? `<polyline points="${sel.map((i) => wheelPos(n, i).map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${th[1]}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` : '';
+  const nodes = L.map((ch, i) => { const [x, y] = wheelPos(n, i), lit = sel.includes(i); return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="27" fill="${lit ? th[1] : 'transparent'}" ${lit ? 'stroke="#fff" stroke-width="2.5"' : ''}/><text x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" text-anchor="middle" font-size="36" font-weight="800" font-family="Outfit,Inter,sans-serif" fill="#fff" stroke="rgba(30,20,10,.4)" stroke-width="2" paint-order="stroke" pointer-events="none">${ch}</text></g>`; }).join('');
+  return `<svg id="wwheel" viewBox="0 0 240 240" style="width:240px;height:240px;touch-action:none;user-select:none;-webkit-user-select:none"><circle cx="120" cy="120" r="118" fill="rgba(30,20,14,.62)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>${line}${nodes}</svg>`;
+}
+const wheelPill = (g) => { const th = themeFor(g.hunt.b)[0], w = g.cur.map((i) => g.wp.letters[i]).join(''); return `<span id="wcur" style="display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:42px;padding:0 18px;border-radius:999px;border:2px solid #fff;background:linear-gradient(180deg,${th[0]},${th[1]});box-shadow:0 3px 0 ${th[2]};color:#fff;font-family:Outfit,sans-serif;font-weight:800;font-size:24px;letter-spacing:.14em;text-shadow:0 2px 0 rgba(0,0,0,.35);box-sizing:border-box;${w ? '' : 'visibility:hidden'}">${w || '·'}</span>`; };
+function viewWheelPlay() {
+  const g = game, p = g.wp;
+  return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span class="gw" style="font-size: 13px; font-weight: 600">Level ${g.hunt.s + 1} of ${HUNT_STAGES}</span>
+    <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E; font-weight: 600">${esc(HUNT_BOOKS[g.hunt.b].name)}</span>
+    <span id="wcount" class="gw" style="font-size: 14px; font-weight: 600">${wheelTime(g)}</span>
+  </div>
+  <div style="display: flex; justify-content: flex-start; margin-top: -2px">${wheelCapsule(g)}</div>
+  <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; align-items: center">
+    <div id="wgridwrap" style="position: relative; display: flex; justify-content: center; width: 100%">${wheelGridSvg(g)}</div>
+    <div id="wpillwrap" style="display: flex; justify-content: center; min-height: 44px">${wheelPill(g)}</div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 6px">
+      <div style="display: flex; flex-direction: column; gap: 14px">${cbtn('shuffle', 50, 'whshuf')}${cbtn('pause', 50, 'hpause')}</div>
+      <div id="wwrap">${wheelSvg(g)}</div>
+      <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><button type="button" id="whhintbtn" data-act="whhint" aria-label="Hint, ${3 - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="whbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${3 - (g.hintsUsed || 0)}</span></button><span id="wbonus" class="gw" style="font-size: 12px; min-height: 16px">${Object.keys(g.bonusFound).length ? '+' + Object.keys(g.bonusFound).length + ' bonus' : ''}</span></div>
+    </div>
+    <span class="gw" style="font-size: 12px; text-align: center; opacity: .85">Swipe the letters to spell a word. Press and hold a found word to see where it is in the Bible.</span>
+  </div>`);
+}
+let whDrag = false, whPress = 0;
+setInterval(() => { const g = game; if (!g || !g.wheel || g.done || g.paused || location.hash !== '#play') return; g.tsec = (g.tsec || 0) + 1; wheelRefresh(g); }, 1000);
+function whAt(sv, e) { const r = sv.getBoundingClientRect(), k = 240 / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, n = game.wp.letters.length; for (let i = 0; i < n; i++) { const [px, py] = wheelPos(n, i); if (Math.hypot(px - x, py - y) < 31) return i; } return -1; }
+function whPaint() { const w = $('#wwrap'); if (w) w.innerHTML = wheelSvg(game); const p = $('#wpillwrap'); if (p) p.innerHTML = wheelPill(game); }
+function whInfo(cell) {
+  const g = game; if (!g || !g.wheel) return;
+  const w = g.wp.words.find((x) => g.found[x.w] && x.cells.includes(cell)); if (!w) return;
+  const th = themeFor(g.hunt.b)[0], o = document.createElement('div'); o.id = 'winfo'; o.className = 'wi-wrap'; o.dataset.act = 'whinfo';
+  o.innerHTML = `<div class="wi-card" style="border-color: ${th[0]}; box-shadow: 0 0 24px 4px ${th[1]}, 0 10px 30px rgba(0,0,0,.5)"><strong style="color: ${th[2]}">${esc(w.w)}</strong><span>${esc(w.clue)}</span><em>Found in ${esc(w.ref)}</em><small>Tap to close</small></div>`;
+  document.body.appendChild(o);
+}
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#wgrid')) e.preventDefault(); });
+document.addEventListener('pointerdown', (e) => {
+  if (!game || !game.wheel || game.done || game.paused) return;
+  const sv = e.target.closest && e.target.closest('#wwheel');
+  if (sv) { const i = whAt(sv, e); if (i >= 0) { game.cur = [i]; whDrag = true; whPaint(); e.preventDefault(); } return; }
+  const c = e.target.closest && e.target.closest('#wgrid .wc.wlit');
+  if (c) { clearTimeout(whPress); whPress = setTimeout(() => whInfo(c.dataset.c), 450); }
+});
+document.addEventListener('pointermove', (e) => {
+  if (!whDrag || !game || !game.wheel) return;
+  const sv = $('#wwheel'); if (!sv) return; const i = whAt(sv, e); if (i < 0) return;
+  const cur = game.cur; if (i === cur[cur.length - 2]) cur.pop(); else if (!cur.includes(i)) cur.push(i); else return;
+  whPaint();
+});
+function whRelease() {
+  clearTimeout(whPress);
+  if (!whDrag) return; whDrag = false;
+  const g = game; if (!g || !g.wheel || g.done) return;
+  const word = g.cur.map((i) => g.wp.letters[i]).join(''); g.cur = [];
+  const pill = $('#wcur'), shake = () => { if (pill) { pill.style.visibility = 'visible'; pill.classList.add('wshake'); pill.textContent = word; setTimeout(() => whPaint(), 420); } else whPaint(); };
+  if (word.length < 3) { whPaint(); return; }
+  if (g.found[word] || g.bonusFound[word]) {
+    shake();
+    const fw = g.wp.words.find((x) => x.w === word);
+    if (fw) fw.cells.forEach((c) => { const el = document.querySelector('#wgrid .wc[data-c="' + c + '"] .wci'); if (el) { el.classList.remove('wwob'); void el.getBoundingClientRect(); el.classList.add('wwob'); } });
+    return;
+  }
+  const hit = g.wp.words.find((x) => x.w === word);
+  if (hit) {
+    g.found[word] = true; g.lastFound = word; whPaint();
+    const gw = $('#wgridwrap'); if (gw) gw.innerHTML = wheelGridSvg(g);
+    wheelRefresh(g);
+    if (gw) { const f = document.createElement('span'); f.className = 'hxfloat'; f.textContent = word; gw.appendChild(f); setTimeout(() => f.remove(), 1100); }
+    if (Object.keys(g.found).length >= g.wp.words.length) { g.done = true; setTimeout(() => wheelStageEnd(), 800); }
+  } else if (g.wp.bonus.includes(word)) {
+    g.bonusFound[word] = true; whPaint();
+    const b = $('#wbonus'); if (b) b.textContent = '+' + Object.keys(g.bonusFound).length + ' bonus';
+    const gw = $('#wgridwrap'); if (gw) { const f = document.createElement('span'); f.className = 'hxfloat'; f.textContent = 'Bonus: ' + word; gw.appendChild(f); setTimeout(() => f.remove(), 1100); }
+  } else { g.wrongs++; shake(); wheelRefresh(g); }
+}
+document.addEventListener('pointerup', whRelease);
+document.addEventListener('pointercancel', whRelease);
+function whShuffle() { const g = game; if (!g || !g.wheel || g.done) return; g.cur = []; shuffle(g.wp.letters); whPaint(); }
+function whHint() {
+  const g = game; if (!g || !g.wheel || g.done || (g.hintsUsed || 0) >= 3) return;
+  const open = g.wp.words.filter((w) => !g.found[w.w]); if (!open.length) return;
+  const w = open[Math.floor(Math.random() * open.length)], c = w.cells.find((k) => !g.revealed[k]);
+  if (c) g.revealed[c] = true; g.hintsUsed = (g.hintsUsed || 0) + 1;
+  const gw = $('#wgridwrap'); if (gw) gw.innerHTML = wheelGridSvg(g);
+  const bd = $('#whbadge'); if (bd) bd.textContent = 3 - g.hintsUsed; wheelRefresh(g);
+}
+function wheelStageEnd() {
+  const g = game, h = g.hunt, b = HUNT_BOOKS[h.b];
+  g.done = true; g.used = Math.round((Date.now() - g.started) / 1000);
+  g.right = Object.keys(g.found).length; g.total = g.wp.words.length; g.cleared = true;
+  // Points decide the stars: 100 per word, minus 40 per hint and 5 per wrong swipe.
+  g.max = g.total * 100;
+  g.score = Math.max(0, g.right * 100 - (g.hintsUsed || 0) * 40 - Math.min(g.wrongs || 0, 20) * 5);
+  g.need = [Math.round(g.max * .3), Math.round(g.max * .6), Math.round(g.max * .85)];
+  g.stars = g.score >= g.need[2] ? 3 : g.score >= g.need[1] ? 2 : 1;
+  S.wheel = S.wheel || {}; const arr = S.wheel[b.id] = S.wheel[b.id] || Array(HUNT_STAGES).fill(0);
+  const wasOpen = h.b + 1 < HUNT_BOOKS.length ? hbOpen(h.b + 1) : true;
+  g.prevStars = arr[h.s] || 0; arr[h.s] = Math.max(arr[h.s] || 0, g.stars);
+  if (!wasOpen && hbOpen(h.b + 1)) g.newBook = h.b + 1;
+  save(true);
+  setTimeout(() => { if (game === g) showStagePopup(g); }, 300);
+  if (g.newBook != null) setTimeout(() => showBookCard(g.newBook), 2400);
+}
+function viewWheelResults() {
+  const g = game, h = g.hunt, b = HUNT_BOOKS[h.b];
+  const row = (w) => `<article style="background:#FFFFFF;border:1px solid #E8E3DC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px"><strong style="font-size:16px">${esc(w.w)}</strong><span style="font-size:14px;color:#3A3530">${esc(w.clue)}</span><span style="font-size:12px;color:#6B655D">Found in ${esc(w.ref)}</span></article>`;
+  return phoneCol(`<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 10px">
+    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #8A440A; font-weight: 600">${esc(b.name)} · Level ${h.s + 1}</span>
+    <h1 style="font-size: 26px; font-weight: 700">Level cleared!</h1>
+    <div style="display: flex; gap: 6px; margin: 6px 0">${[0, 1, 2].map((k) => starSvg(k < g.stars, 44)).join('')}</div>
+    <span style="font-size: 14px; color: #3A3530">${g.score} points · ${g.right} words · ${g.hintsUsed || 0} hints · ${Object.keys(g.bonusFound).length} bonus</span>
+  </div>
+  <section style="display: flex; flex-direction: column; gap: 10px"><h2 style="font-size: 17px; font-weight: 600">The words</h2>${g.wp.words.map(row).join('')}</section>
+  <div style="display: flex; align-items: flex-end; justify-content: center; gap: 22px; margin-top: auto">
+    ${cbLabeled('restart', 54, 'hstage', 'Again', `data-s="${h.s}"`)}
+    ${g.stars >= 3 && h.s + 1 < HUNT_STAGES ? cbLabeled('next', 72, 'hstage', 'Next level', `data-s="${h.s + 1}"`) : ''}
+    <a href="#game/wordwheel" style="text-decoration: none; color: inherit">${cbLabeled('list', 54, '', 'Levels')}</a>
+  </div>`);
+}
 async function startHuntStage(bi, s) {
   const b = HUNT_BOOKS[bi], cfg = STAGE(s), p = makePuzzle(cfg.R, { words: b.words, bent: cfg.bent, avoid: new Set((S.hseen || {})[b.id] || []) }) || makePuzzle(cfg.R, { words: b.words, bent: cfg.bent }) || makePuzzle(cfg.R, { words: b.words });
-  // remember which words this book has shown so the next stages use different ones
+  // remember which words this book has shown so the next levels use different ones
   S.hseen = S.hseen || {}; const seen = (S.hseen[b.id] || []).concat(p.words.map((x) => x.w));
   S.hseen[b.id] = seen.length > b.words.length - 12 ? p.words.map((x) => x.w) : seen; save();
-  if (!p) { toast('Couldn’t build that stage. Try again.'); return; }
-  game = { gid: 'wordhunt', qs: [{ q: 'Stage ' + (s + 1), ...p }], note: '', i: 0, picks: [], limit: cfg.sec, left: cfg.sec, used: 0, started: Date.now(), done: false, flash: null, fmode: 0, flvl: 1, slips: 0, okSet: {}, found: {}, total: p.words.length, hunt: { b: bi, s } };
+  if (!p) { toast('Couldn’t build that level. Try again.'); return; }
+  game = { gid: 'wordhunt', qs: [{ q: 'Level ' + (s + 1), ...p }], note: '', i: 0, picks: [], limit: cfg.sec, left: cfg.sec, used: 0, started: Date.now(), done: false, flash: null, fmode: 0, flvl: 1, slips: 0, okSet: {}, found: {}, total: p.words.length, hunt: { b: bi, s } };
   newGameBg();
   if (location.hash === '#play') route(); else location.hash = '#play';
 }
@@ -2141,11 +2348,12 @@ function huntStageEnd() {
   g.cleared = g.right >= g.total;
   // Points decide the stars: 100 per word, 5 per second left once every word is found, minus 40 per hint.
   const leftS = g.limit ? Math.max(0, g.limit - g.used) : 0;
-  g.max = g.total * 100 + (g.limit ? (g.limit0 || g.limit) * 5 : 0);
+  g.max = g.total * 100 + (g.limit ? Math.round((g.limit0 || g.limit) * 5 * 0.4) : 0);
   g.score = Math.max(0, g.right * 100 + (g.cleared ? leftS * 5 : 0) - (g.hintsUsed || 0) * 40);
   g.need = [Math.round(g.max * .3), Math.round(g.max * .6), Math.round(g.max * .85)];
   g.stars = g.score >= g.need[2] ? 3 : g.score >= g.need[1] ? 2 : g.score >= g.need[0] ? 1 : 0;
   if (g.cleared && g.stars < 1) g.stars = 1;
+  if (g.cleared && g.stars < 2) g.stars = 2;
   S.hunt = S.hunt || {}; const arr = S.hunt[b.id] = S.hunt[b.id] || Array(HUNT_STAGES).fill(0);
   const wasOpen = h.b + 1 < HUNT_BOOKS.length ? hbOpen(h.b + 1) : true;
   g.prevStars = arr[h.s] || 0; if (g.cleared) arr[h.s] = Math.max(arr[h.s] || 0, g.stars);
@@ -2174,22 +2382,22 @@ function showStagePopup(g) {
   const el = document.createElement('div'); el.id = 'cpop'; el.className = 'cp-wrap';
   const star = (k, big) => `<svg class="cp-star ${big ? 'big' : ''}" style="animation-delay: ${.35 + k * .22}s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${k < g.stars ? '#FFC21A' : '#E3D3BC'}" stroke="${k < g.stars ? '#F08A00' : '#BBA588'}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
   el.innerHTML = `<div class="cp-rays"></div>${Array.from({ length: 14 }, (_, i) => `<i class="cp-spark" style="left: ${(i * 37) % 100}%; animation-delay: ${(i % 7) * .18}s"></i>`).join('')}
-  <div class="cp-card" role="dialog" aria-label="Stage complete">
+  <div class="cp-card" role="dialog" aria-label="Level complete">
     <div class="cp-stars">${star(0)}${star(1, true)}${star(2)}</div>
-    <div class="cp-ribbon ${over ? 'over' : ''}"><span>${esc(b.name)} · Stage ${h.s + 1}</span><strong>${over ? 'GAME OVER' : 'COMPLETE'}</strong></div>
+    <div class="cp-ribbon ${over ? 'over' : ''}"><span>${esc(b.name)} · Level ${h.s + 1}</span><strong>${over ? 'GAME OVER' : 'COMPLETE'}</strong></div>
     <div class="cp-body">
       <span class="cp-lab">SCORE</span><span class="cp-score">${g.score}</span>
       <div class="cp-line"></div>
       <div class="cp-row"><span>${g.right} of ${g.total} words</span><span>${mmss(g.used)}</span><span>${g.hintsUsed || 0} ${g.hintsUsed === 1 ? 'hint' : 'hints'}</span></div>
-      <div class="cp-need">${over ? (g.used >= g.limit ? 'Time ran out. ' : '') + 'Find every word to clear the stage.' : (g.stars < 3 ? 'Get 3 stars to open the next stage. ' : '') + 'Stars at ' + g.need[0] + ' · ' + g.need[1] + ' · ' + g.need[2] + ' points'}</div><div class="cp-btns">${cbLabeled('restart', over ? 72 : 54, 'cpagain', over ? 'Try again' : 'Again')}${over ? cbLabeled('close', 54, 'cpexit', 'Exit') : cbLabeled(next ? 'next' : 'check', 72, next ? 'cpnext' : 'cpok', next ? 'Next stage' : 'Done')}${cbLabeled('list', 54, 'cpmore', 'The words')}</div>
+      <div class="cp-need">${over ? (g.used >= g.limit ? 'Time ran out. ' : '') + 'Find every word to clear the level.' : (g.stars < 3 ? 'Get 3 stars to open the next level. ' : '') + 'Stars at ' + g.need[0] + ' · ' + g.need[1] + ' · ' + g.need[2] + ' points'}</div><div class="cp-btns">${cbLabeled('restart', over ? 72 : 54, 'cpagain', over ? 'Try again' : 'Again')}${over ? cbLabeled('close', 54, 'cpexit', 'Exit') : cbLabeled(next ? 'next' : 'check', 72, next ? 'cpnext' : 'cpok', next ? 'Next level' : 'Done')}${cbLabeled('list', 54, 'cpmore', 'The words')}</div>
     </div></div>`;
   document.body.appendChild(el);
 }
 function viewHuntResults() {
   const g = game, h = g.hunt, b = HUNT_BOOKS[h.b], pill = 'display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; font-family: inherit; cursor: pointer;';
   return phoneCol(`<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 10px">
-    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #8A440A; font-weight: 600">${esc(b.name)} · Stage ${h.s + 1}</span>
-    <h1 style="font-size: 26px; font-weight: 700">${g.cleared ? 'Stage cleared!' : (g.left <= 0 || g.used >= g.limit ? 'Time’s up' : 'Stage ended')}</h1>
+    <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #8A440A; font-weight: 600">${esc(b.name)} · Level ${h.s + 1}</span>
+    <h1 style="font-size: 26px; font-weight: 700">${g.cleared ? 'Level cleared!' : (g.left <= 0 || g.used >= g.limit ? 'Time’s up' : 'Level ended')}</h1>
     <div style="display: flex; gap: 6px; margin: 6px 0">${[0, 1, 2].map((k) => starSvg(k < g.stars, 44)).join('')}</div>
     <span style="font-size: 14px; color: #3A3530">${g.score} points · ${g.right} of ${g.total} words · ${mmss(g.used)}</span>
     <span style="font-size: 12px; color: #6B655D">Points decide the stars: 100 per word, 5 per second left when every word is found, minus 40 per hint. Stars at ${g.need[0]}, ${g.need[1]} and ${g.need[2]} points.</span>
@@ -2197,8 +2405,8 @@ function viewHuntResults() {
   <section style="display: flex; flex-direction: column; gap: 10px"><h2 style="font-size: 17px; font-weight: 600">The words</h2>${fillDetail(g, g.picks, 'found')}</section>
   <div style="display: flex; align-items: flex-end; justify-content: center; gap: 22px; margin-top: auto">
     ${cbLabeled('restart', 54, 'hstage', g.cleared ? 'Again' : 'Try again', `data-s="${h.s}"`)}
-    ${g.cleared && h.s + 1 < HUNT_STAGES ? cbLabeled('next', 72, 'hstage', 'Next stage', `data-s="${h.s + 1}"`) : ''}
-    <a href="#game/wordhunt" style="text-decoration: none; color: inherit">${cbLabeled('list', 54, '', 'Stages')}</a>
+    ${g.cleared && h.s + 1 < HUNT_STAGES ? cbLabeled('next', 72, 'hstage', 'Next level', `data-s="${h.s + 1}"`) : ''}
+    <a href="#game/wordhunt" style="text-decoration: none; color: inherit">${cbLabeled('list', 54, '', 'Levels')}</a>
   </div>`);
 }
 async function startGame() {
@@ -2208,12 +2416,14 @@ async function startGame() {
   const limit = gs.tno ? 0 : gs.tsec;
   game = { gid: gs.gid, qs, note, i: 0, picks: [], limit, left: limit, used: 0, started: Date.now(), done: false, flash: null };
   if (isFill(gs.gid)) Object.assign(game, { fmode: gs.fmode, flvl: gs.lvl, slips: 0, okSet: {}, found: {}, total: fillTotal(qs) });
+  if (gs.stage != null) game.stage = { gid: gs.gid, s: gs.stage };
   location.hash = '#play';
 }
 function viewPlay() {
   if (!game) return viewGames();
   if (game.gid === 'fillverse') return viewFillPlay();
   if (game.gid === 'wordhunt') return viewHuntPlay();
+  if (game.gid === 'wordwheel') return viewWheelPlay();
   const g = game, info = gameInfo(g.gid), q = g.qs[Math.min(g.i, g.qs.length - 1)];
   const low = g.limit && g.left <= 20;
   return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -2290,11 +2500,12 @@ function viewHuntPlay() {
   const g = game, r = g.qs[Math.min(g.i, g.qs.length - 1)], low = g.limit && g.left <= 20, lvl = g.flvl;
   const modeTxt = g.mp ? ((gameById(g.mp) || {}).mode === 'live' ? 'Live' : 'Own time') : 'Solo';
   return phoneCol(`<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-    <span class="gw" style="font-size: 13px; font-weight: 600">${g.hunt ? 'Stage ' + (g.hunt.s + 1) + ' of ' + HUNT_STAGES : 'Puzzle ' + (g.i + 1) + ' of ' + g.qs.length}</span>
+    <span class="gw" style="font-size: 13px; font-weight: 600">${g.hunt ? 'Level ' + (g.hunt.s + 1) + ' of ' + HUNT_STAGES : 'Puzzle ' + (g.i + 1) + ' of ' + g.qs.length}</span>
     <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: ${g.mp ? '#E4ECF4' : '#E3EFE6'}; color: ${g.mp ? '#2C4A66' : '#2F5F3E'}; font-weight: 600">${g.hunt ? esc(HUNT_BOOKS[g.hunt.b].name) : modeTxt + ' · ' + FV_LEVELS[lvl]}</span>
     <span id="clock" class="gw" style="display:inline-flex;align-items:center;gap:6px;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="clockt">${g.limit ? mmss(Math.max(0, g.left)) : 'No timer'}</span></span>
   </div>
   <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden"><div id="timebar" style="height:100%;transition:width 1s linear;width:${g.limit ? g.left / g.limit * 100 : g.i / g.qs.length * 100}%;background:${low ? '#C2410C' : '#C96A18'}"></div></div>
+  ${g.hunt ? `<div style="display: flex; justify-content: flex-start; margin-top: -2px">${wheelCapsule(g)}</div>` : ''}
   <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center">
     <div style="display: flex; align-items: baseline; justify-content: space-between"><span id="hxcur" class="gw" style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .12em; min-height: 28px"></span><span id="hxcount" class="gw" style="font-size: 14px; font-weight: 600">${huntCount(r, g.found)}</span></div>
     <div id="hxwrap" style="display: flex; justify-content: center; position: relative">${boardSvg(r, g.found, r.R > 3 ? 21 : 26, hxTiles(r), g.hunt ? g.hunt.b : 2)}</div>
@@ -2302,10 +2513,22 @@ function viewHuntPlay() {
   </div>
   <div style="display: flex; align-items: center; justify-content: space-between">
       ${cbtn('skip', 54, 'fvskip')}
+      ${cbtn('shuffle', 54, 'hxshuf')}
       <button type="button" id="hxhintbtn" data-act="hxhint" aria-label="Hint, ${3 - (g.hintsUsed || 0)} left" style="position: relative; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(20,16,12,.55); display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"><path d="M256 40v40M110 100l30 30M402 100l-30 30M50 245h40M422 245h40"/></g><path d="M256 100c-70 0-128 52-128 128 0 40 22 70 48 96v40h160v-40c26-26 48-56 48-96 0-76-58-128-128-128z" fill="#FF6A00"/><path d="M200 400v14c0 22 24 40 56 40s56-18 56-40v-14" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/><path d="M256 160v70" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/><circle cx="256" cy="275" r="15" fill="#FFFFFF"/></svg><span id="hxbadge" style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 50%; background: #FFD27A; color: #1F1D1A; font-size: 13px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; box-sizing: border-box">${3 - (g.hintsUsed || 0)}</span></button>
       ${cbtn('pause', 54, 'hpause')}
   </div>
   `);
+}
+function hxShuffle() {
+  const g = game; if (!g || g.done || g.paused || g.gid !== 'wordhunt') return;
+  const r = g.qs[g.i], keep = hxTiles(r), svg = $('#hxboard'), size = +(svg && svg.dataset.size || 24);
+  const byWord = new Map(); keep.forEach((t) => { if (t.wi >= 0) { if (!byWord.has(t.wi)) byWord.set(t.wi, []); byWord.get(t.wi)[t.k] = t; } });
+  const items = [...byWord.keys()].map((w) => ({ id: w, w: r.words[w].w })), keys = keep.map((t) => t.q + ',' + t.r);
+  const res = items.length ? retile(keys, items) : null; if (!res) return;
+  res.forEach((path, w) => path.forEach((k, idx) => { const t = byWord.get(w)[idx], [nq, nr] = k.split(',').map(Number); t.q = nq; t.r = nr; }));
+  hxPaint([]);
+  keep.forEach((t, n) => { const el = svg && svg.querySelector('[data-id="' + t.id + '"]'); if (!el) return; const [x, y] = hexXY(t.q, t.r, size); el.style.transition = 'transform .5s cubic-bezier(.3,1.35,.5,1) ' + (n * 10) + 'ms'; el.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)'; el.dataset.q = t.q; el.dataset.r = t.r; });
+  g.hintWord = null; const l = $('#hxlist'); if (l) l.innerHTML = huntHint(g, r);
 }
 let hxIdle = 0;
 setInterval(() => { const b = $('#hxhintbtn'); if (!b || !game || game.done || game.gid !== 'wordhunt' || game.hintWord || (game.hintsUsed || 0) >= 3) return; const idle = Date.now() - (game.lastFind || Date.now()), n = game.wobN || 0; if ((n === 0 && idle > 12000) || (n === 1 && idle > 30000)) { game.wobN = n + 1; b.classList.add('hwob'); setTimeout(() => b.classList.remove('hwob'), 3400); } }, 1000);
@@ -2320,7 +2543,7 @@ function hxHint() {
   if (!left.length) return;
   if ((game.hintsUsed || 0) >= 3) { toast('No hints left. You’re on your own now.'); return; }
   if (game.hintWord && left.some((x) => x.w === game.hintWord)) { toast('Find that word first.'); return; }
-  game.hintsUsed = (game.hintsUsed || 0) + 1; game.hintWord = left[0].w; game.lastFind = Date.now(); { const bb = $('#hxhintbtn'); if (bb) bb.classList.remove('hwob'); }
+  game.hintsUsed = (game.hintsUsed || 0) + 1; { const pn = $('#wptn'); if (pn) pn.textContent = wheelPts(game); } game.hintWord = left[0].w; game.lastFind = Date.now(); { const bb = $('#hxhintbtn'); if (bb) bb.classList.remove('hwob'); }
   const l = $('#hxlist'); if (l) l.innerHTML = huntHint(game, r);
   const b = $('#hxbadge'); if (b) b.textContent = 3 - game.hintsUsed;
 }
@@ -2380,15 +2603,15 @@ function hxRelease() {
     const wrap = $('#hxwrap'); if (wrap) { const f = document.createElement('span'); f.className = 'hxfloat'; f.textContent = hit.w; wrap.appendChild(f); setTimeout(() => f.remove(), 1100); }
     const nowT = Date.now(), quick = game.lastFind && nowT - game.lastFind < 3000; game.lastFind = nowT;
     game.streak = quick ? (game.streak || 1) + 1 : 1;
-    if (game.limit && game.streak >= 2) { // time bonus only for fast streaks: 3s or less between words. The clock jumps forward and keeps counting down
-      const bonus = Math.min(9, 1 + game.streak * 2); game.limit0 = game.limit0 || game.limit; game.limit += bonus; game.left = Math.max(0, game.limit - Math.round((Date.now() - game.started) / 1000));
+    if (game.limit) { // every correct word gives +5s; quick streaks give more // time bonus only for fast streaks: 3s or less between words. The clock jumps forward and keeps counting down
+      const bonus = game.streak >= 2 ? Math.min(9, 1 + game.streak * 2) : 5; game.limit0 = game.limit0 || game.limit; game.limit += bonus; game.left = Math.max(0, game.limit - Math.round((Date.now() - game.started) / 1000));
       const ck = $('#clock'), bar = $('#timebar'), ct = $('#clockt');
       if (ct) ct.textContent = mmss(game.left);
       if (bar) { bar.style.width = Math.min(100, game.left / game.limit * 100) + '%'; bar.classList.remove('tbflash'); void bar.offsetWidth; bar.classList.add('tbflash'); }
-      if (ck) { const chip = document.createElement('span'); chip.className = 'tbonus'; chip.innerHTML = '+' + bonus + 's<small>x' + game.streak + ' streak</small>'; chip.style.fontSize = Math.min(30, 16 + game.streak * 3) + 'px'; ck.appendChild(chip); setTimeout(() => chip.remove(), 1400); ck.classList.remove('tbpop'); void ck.offsetWidth; ck.classList.add('tbpop'); }
+      if (ck) { const chip = document.createElement('span'); chip.className = 'tbonus'; chip.innerHTML = '+' + bonus + 's' + (game.streak >= 2 ? '<small>x' + game.streak + ' streak</small>' : ''); chip.style.fontSize = Math.min(30, 16 + game.streak * 3) + 'px'; ck.appendChild(chip); setTimeout(() => chip.remove(), 1400); ck.classList.remove('tbpop'); void ck.offsetWidth; ck.classList.add('tbpop'); }
     }
     const l = $('#hxlist'); if (l) l.innerHTML = huntHint(game, r);
-    const cn = $('#hxcount'); if (cn) cn.textContent = huntCount(r, game.found);
+    const cn = $('#hxcount'); if (cn) cn.textContent = huntCount(r, game.found); { const pn = $('#wptn'); if (pn) pn.textContent = wheelPts(game); }
     if (Object.keys(game.found).length >= r.words.length) fvNext();
   } else { const b = $('#hxboard'); hxPaint([]); if (b && d.path.length > 1) { b.classList.add('wob'); setTimeout(() => b.classList.remove('wob'), 450); } }
 }
@@ -2481,7 +2704,7 @@ function endGame() {
     fvFinishNums(game);
     const b = st.best.fillverse; game.prevBest = b; game.newBest = !b || game.score > b.score;
     if (game.newBest) st.best.fillverse = { score: game.score, right: game.right, total: game.total, time: game.used, date: iso(today()) };
-    save(true); location.hash = '#results'; return;
+    save(true); if (game.stage) stageEnd(); else location.hash = '#results'; return;
   }
   game.right = game.qs.filter((q, i) => game.picks[i] === q.right).length;
   game.score = game.right * 1000 + (game.limit ? Math.max(0, game.limit - game.used) * 10 : 0);
@@ -2491,10 +2714,11 @@ function endGame() {
   game.prevBest = b;
   if (game.newBest) st.best[game.gid] = { score: game.score, right: game.right, total: game.qs.length, time: game.used, date: iso(today()) };
   save(true);
-  location.hash = '#results';
+  if (game.stage) stageEnd(); else location.hash = '#results';
 }
 function viewResults() {
   if (!game || !game.done) return viewGames();
+  if (game.wheel) return viewWheelResults();
   if (game.hunt) return viewHuntResults();
   if (isFill(game.gid)) return viewFillResults();
   const g = game, info = gameInfo(g.gid), best = gstore().best[g.gid];
@@ -2542,7 +2766,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 63;
+const APPV = 64;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3285,6 +3509,15 @@ function route() {
   if (r !== 'lib' && readSt) { clearTimeout(readSt.timer); readSt = null; }
   applyTheme();
   clearInterval(heroTimer);
+  { // hymn music plays through a game (play, stage pop-ups, results) and stops when the player leaves it
+    const inGame = (r === 'play' || r === 'results') && game && !game.net;
+    let mb = document.getElementById('mbtn');
+    if (inGame) {
+      musicStart();
+      if (!mb) { mb = document.createElement('button'); mb.id = 'mbtn'; mb.type = 'button'; mb.onclick = () => { musicToggle(); mb.textContent = musicMuted() ? '♪̸' : '♪'; mb.style.opacity = musicMuted() ? '.5' : '1'; }; document.body.appendChild(mb); }
+      mb.textContent = musicMuted() ? '♪̸' : '♪'; mb.style.opacity = musicMuted() ? '.5' : '1';
+    } else { musicStop(); if (mb) mb.remove(); }
+  }
   if (!isUser() && !(r === 'lib' && a) && r !== 'library') { goAfter = location.hash && location.hash !== '#' ? location.hash : null; app().innerHTML = viewGate(); window.scrollTo(0, 0); setTimeout(() => { if ($('#gate') && !$('#signin')) needSignIn('Sign in to continue.', 'login'); }, 300); return; }
   if (!isUser() && r === 'lib' && a) { app().innerHTML = viewArticle(a); window.scrollTo(0, 0); fillVerses(); loadLibCounts(); armJoin(a); armRead(a); return; }
   if (!isUser() && r === 'library') { app().innerHTML = viewLibrary(); window.scrollTo(0, 0); loadLibCounts(); return; }
@@ -3313,7 +3546,7 @@ function route() {
   else if (r === 'root') html = viewRoot(a);
   else if (r === 'rday') { html = viewRDay(a, +b); after = fillRDay; }
   else if (r === 'games') { html = viewGames(); after = focusCars; }
-  else if (r === 'game') { if (prevR !== 'game') newGameBg(); if (prevR === 'games' || prevR === '') { gs.hfree = false; gs.hbook = null; } html = viewGameSetup(a); }
+  else if (r === 'game') { if (prevR !== 'game') newGameBg(); if (prevR === 'games' || prevR === '') { gs.hfree = false; gs.sfree = false; gs.hbook = null; } html = viewGameSetup(a); }
   else if (r === 'play') { html = viewPlay(); after = () => { if (game && !game.done) tickGame(); }; }
   else if (r === 'results') html = viewResults();
   else if (r === 'invite') html = viewInvite();
@@ -4185,7 +4418,16 @@ document.addEventListener('click', async (e) => {
   else if (act === 'pickms') { mapState.sel = +t.dataset.i; rerender(); }
   else if (act === 'tno') { gs.tno = !gs.tno; rerender(); }
   else if (act === 'gset') { gs[t.dataset.k] = +t.dataset.v; rerender(); }
-  else if (act === 'gstart') { startGame(); }
+  else if (act === 'whshuf') { whShuffle(); }
+  else if (act === 'whhint') { whHint(); }
+  else if (act === 'whinfo') { const o = $('#winfo'); if (o) o.remove(); }
+  else if (act === 'gstart') { gs.stage = null; gs.want = null; startGame(); }
+  else if (act === 'sfree') { e.preventDefault(); gs.sfree = true; gs.stage = null; gs.want = null; rerender(); }
+  else if (act === 'sgstage') { await startStage(gs.gid, +t.dataset.s); }
+  else if (act === 'sgagain') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await startStage(game.stage.gid, game.stage.s); }
+  else if (act === 'sgnext') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await startStage(game.stage.gid, game.stage.s + 1); }
+  else if (act === 'sgok' || act === 'sgexit') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); const gid = game.stage.gid; clearInterval(gameTimer); gs.sfree = false; location.hash = '#game/' + gid; }
+  else if (act === 'sgmore') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); location.hash = '#results'; }
   else if (act === 'gpick') {
     if (!game || game.done || game.flash != null) return;
     game.flash = +t.dataset.k; const keep = window.scrollY; app().innerHTML = viewPlay(); window.scrollTo(0, keep);
@@ -4227,18 +4469,19 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invpick') { inv.sel[t.dataset.id] = !inv.sel[t.dataset.id]; rerender(); }
   else if (act === 'invsend') { await sendInvites(); }
   else if (act === 'hxhint') { hxHint(); }
+  else if (act === 'hxshuf') { hxShuffle(); }
   else if (act === 'hpause') { if (!game || game.done || game.paused) return; game.paused = true; game.pausedAt = Date.now(); const o = document.createElement('div'); o.id = 'hpause'; o.className = 'cp-wrap'; o.style.background = 'rgba(20,16,12,.97)'; o.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:Outfit,sans-serif"><span style="font-size:34px;font-weight:800;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.4)">PAUSED</span><div style="display:flex;align-items:flex-end;gap:26px">${cbLabeled('restart', 54, 'hrestart', 'Restart')}${cbLabeled('play', 76, 'hresume', 'Resume')}${cbLabeled('close', 54, 'hend', 'End game')}</div></div>`; document.body.appendChild(o); }
   else if (act === 'hresume') { const o = $('#hpause'); if (o) o.remove(); if (game && game.paused) { game.started += Date.now() - game.pausedAt; game.paused = false; game.lastFind = Date.now(); } }
-  else if (act === 'hrestart') { const o = $('#hpause'); if (o) o.remove(); if (game && game.hunt) await startHuntStage(game.hunt.b, game.hunt.s); else { game.paused = false; endGame(); } }
-  else if (act === 'hend' || act === 'cpexit') { e.preventDefault(); ['#hpause', '#cpop'].forEach((s) => { const o = $(s); if (o) o.remove(); }); clearInterval(gameTimer); const hb = game && game.hunt ? game.hunt.b : null; if (game) { game.paused = false; game.done = true; } if (hb != null) { gs.hbook = hb; location.hash = '#game/wordhunt'; } else location.hash = '#games'; }
-  else if (act === 'cpagain') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await startHuntStage(game.hunt.b, game.hunt.s); }
-  else if (act === 'cpnext') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await startHuntStage(game.hunt.b, game.hunt.s + 1); }
-  else if (act === 'cpok') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); location.hash = '#game/wordhunt'; }
+  else if (act === 'hrestart') { const o = $('#hpause'); if (o) o.remove(); if (game && game.hunt) await (game.wheel ? startWheelStage : startHuntStage)(game.hunt.b, game.hunt.s); else { game.paused = false; endGame(); } }
+  else if (act === 'hend' || act === 'cpexit') { e.preventDefault(); ['#hpause', '#cpop'].forEach((s) => { const o = $(s); if (o) o.remove(); }); clearInterval(gameTimer); const hb = game && game.hunt ? game.hunt.b : null; if (game) { game.paused = false; game.done = true; } if (hb != null) { gs.hbook = hb; location.hash = game && game.wheel ? '#game/wordwheel' : '#game/wordhunt'; } else location.hash = '#games'; }
+  else if (act === 'cpagain') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await (game.wheel ? startWheelStage : startHuntStage)(game.hunt.b, game.hunt.s); }
+  else if (act === 'cpnext') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); await (game.wheel ? startWheelStage : startHuntStage)(game.hunt.b, game.hunt.s + 1); }
+  else if (act === 'cpok') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); location.hash = game && game.wheel ? '#game/wordwheel' : '#game/wordhunt'; }
   else if (act === 'cpmore') { e.preventDefault(); const p = $('#cpop'); if (p) p.remove(); location.hash = '#results'; }
   else if (act === 'hbook') { gs.hbook = +t.dataset.i < 0 ? null : +t.dataset.i; rerender(); window.scrollTo(0, 0); }
   else if (act === 'hhome') { location.hash = '#games'; }
   else if (act === 'hfree') { e.preventDefault(); gs.hfree = true; rerender(); }
-  else if (act === 'hstage') { gs.hbook = game && game.hunt ? game.hunt.b : gs.hbook; await startHuntStage(gs.hbook, +t.dataset.s); }
+  else if (act === 'hstage') { gs.hbook = game && game.hunt ? game.hunt.b : gs.hbook; await (gs.gid === 'wordwheel' ? startWheelStage : startHuntStage)(gs.hbook, +t.dataset.s); }
   else if (act === 'invlink') { e.preventDefault(); await sendInvites(true); }
   else if (act === 'sharejoin') { e.preventDefault(); const g = gameById(t.dataset.id); shareTextOut('Remain', (S.profile.name || 'A friend') + ' invited you to play ' + g.title + ' on Remain (Bible study, free). Tap to join: ' + joinLink(g.id)); }
   else if (act === 'invcap') { inv.cap = +t.dataset.id; rerender(); }
