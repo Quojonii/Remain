@@ -566,6 +566,7 @@ function welcomeSheet() {
       ${opt('both', 'Read both today', `${day}'s and today's readings · about 25 min`, true)}
       ${opt('spread', 'Spread it over next week', 'A few extra verses each day, Monday to Thursday', false)}
       ${opt('carry', 'Carry on from today', `${day} stays in your plan to come back to any time`, false)}
+      ${opt('reset', 'Reset to today', 'Move the plan’s dates so your next unfinished day is today. Finished days are kept', false)}
     </fieldset>
     <button type="button" data-act="welcomego" data-n="${m.n}" style="min-height: 52px; border-radius: 14px; border: 0; background: #B85C0E; color: #FFFFFF; font-weight: 600; font-size: 16px">Continue</button>
     <span style="text-align: center; font-size: 13px; color: #6B655D">${studied ? `You've studied ${studied} ${studied === 1 ? 'day' : 'days'} this week. That still counts.` : 'Every day you come back counts.'}</span>
@@ -573,6 +574,13 @@ function welcomeSheet() {
 }
 
 /* ---------- Fasting day ---------- */
+function storyResetDo() {
+  let n0 = 1; while (n0 <= DAYS.length && isDone(n0)) n0++;
+  if (n0 > DAYS.length) { toast('Every day is finished.'); return; }
+  const want = iso(addDays(today(), -(n0 - 1)));
+  if (want === S.profile.startDate) { toast('You are already on today’s day.'); return; }
+  S.profile.startDate = want; save(true); toast('Dates moved to today. Finished days are kept.'); rerender();
+}
 function viewFast() {
   const t = today(), fastToday = isFastDay(t) && todayN() >= 1;
   const fd = fastToday ? t : nextFastFrom(t) || t;
@@ -2778,7 +2786,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 66;
+const APPV = 67;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -4421,7 +4429,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'jsel') { journalState.sel = t.dataset.k; rerender(); if (isPhone()) { const a = $('article'); if (a) a.scrollIntoView({ behavior: 'smooth' }); } }
   else if (act === 'jshare') { const nn = +t.dataset.n; shareTextOut('Remain · Day ' + nn, shareText(nn)); }
   else if (act === 'endfast') { const k = t.dataset.key; if (S.fasts[k] === false) delete S.fasts[k]; else { S.fasts[k] = false; toast('That’s okay. Thank God for today and eat something light.'); } save(true); rerender(); }
-  else if (act === 'welcomego') { const choice = ($('#welcome input:checked') || {}).value; S.welcomed = iso(today()); save(true); const w = $('#welcome'); if (w) w.remove(); if (choice === 'both') location.hash = '#day/' + t.dataset.n; else toast(choice === 'spread' ? 'Your missed reading stays in this week’s list. Read it a little at a time.' : 'Carry on. Your missed reading stays in the plan.'); }
+  else if (act === 'welcomego') { const choice = ($('#welcome input:checked') || {}).value; S.welcomed = iso(today()); save(true); const w = $('#welcome'); if (w) w.remove(); if (choice === 'both') location.hash = '#day/' + t.dataset.n; else if (choice === 'reset') storyResetDo(); else toast(choice === 'spread' ? 'Your missed reading stays in this week’s list. Read it a little at a time.' : 'Carry on. Your missed reading stays in the plan.'); }
   else if (act === 'goalidea') { $('#gTitle').value = t.dataset.t; $('#gType').value = t.dataset.k; $('#gTarget').value = t.dataset.n; $('#gBy').value = +t.dataset.d ? iso(addDays(today(), +t.dataset.d)) : iso(addDays(start(), 89)); $('#gTitle').focus(); }
   else if (act === 'goaldel') { S.goals = S.goals.filter((g) => g.id !== t.dataset.id); save(true); rerender(); }
   else if (act === 'goalplus') { const g = S.goals.find((x) => x.id === t.dataset.id); g.manual = (g.manual || 0) + 1; save(true); rerender(); }
@@ -4483,13 +4491,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invsend') { await sendInvites(); }
   else if (act === 'hxhint') { hxHint(); }
   else if (act === 'hxshuf') { hxShuffle(); }
-  else if (act === 'storyreset') {
-    let n0 = 1; while (n0 <= DAYS.length && isDone(n0)) n0++;
-    if (n0 > DAYS.length) { toast('Every day is finished.'); return; }
-    const want = iso(addDays(today(), -(n0 - 1)));
-    if (want === S.profile.startDate) { toast('You are already on today’s day.'); return; }
-    S.profile.startDate = want; save(true); toast('Dates moved to today. Finished days are kept.'); rerender();
-  }
+  else if (act === 'storyreset') { storyResetDo(); }
   else if (act === 'hpause') { if (!game || game.done || game.paused) return; game.paused = true; game.pausedAt = Date.now(); const o = document.createElement('div'); o.id = 'hpause'; o.className = 'cp-wrap'; o.style.background = 'rgba(20,16,12,.97)'; o.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:Outfit,sans-serif"><span style="font-size:34px;font-weight:800;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.4)">PAUSED</span><div style="display:flex;align-items:flex-end;gap:26px">${cbLabeled('restart', 54, 'hrestart', 'Restart')}${cbLabeled('play', 76, 'hresume', 'Resume')}${cbLabeled('close', 54, 'hend', 'End game')}</div></div>`; document.body.appendChild(o); }
   else if (act === 'hresume') { const o = $('#hpause'); if (o) o.remove(); if (game && game.paused) { game.started += Date.now() - game.pausedAt; game.paused = false; game.lastFind = Date.now(); } }
   else if (act === 'hrestart') { const o = $('#hpause'); if (o) o.remove(); if (game && game.hunt) await (game.wheel ? startWheelStage : startHuntStage)(game.hunt.b, game.hunt.s); else { game.paused = false; endGame(); } }
