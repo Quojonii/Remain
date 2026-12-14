@@ -342,7 +342,7 @@ ${sideNav('home')}
       <section style="${card(6)}">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px">
           <h3 style="font-size: 18px; font-weight: 600">This week's journey</h3>
-          <a href="#plan" style="font-size: 14px; font-weight: 500">Full plan</a>
+          <span style="display: inline-flex; gap: 14px; align-items: baseline"><button type="button" data-act="storyreset" style="background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: #B85C0E; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Reset to today</button><a href="#plan" style="font-size: 14px; font-weight: 500">Full plan</a></span>
         </div>
         ${weekRows(wi, tn)}
       </section>
@@ -508,13 +508,13 @@ function viewHomePhone() {
     ${hp ? `<section style="${card(12, 16, 16)}">
       <div style="display: flex; justify-content: space-between; align-items: baseline">
         <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">This plan</span>
-        <a href="${rBase(hp.set)}/${hp.p.id}" style="font-size: 13px; font-weight: 500">All days</a>
+        <span style="display: inline-flex; gap: 12px; align-items: baseline"><button type="button" data-act="ragain" data-id="${hp.p.id}" style="background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #B85C0E; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Reset to today</button><a href="${rBase(hp.set)}/${hp.p.id}" style="font-size: 13px; font-weight: 500">All days</a></span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 6px">${hp.p.days.map((_, j) => { const dn = rDone(hp.p.id, j + 1), cur = j + 1 === hp.k; return `<a href="#rday/${hp.p.id}/${j + 1}" aria-label="Day ${j + 1}" style="width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; font-size: 13px; font-weight: 600; ${dn ? 'background: #4F8A63; color: #FFFFFF' : cur ? 'background: #B85C0E; color: #FFFFFF' : 'background: #F1EEE9; color: #6B655D'}">${dn ? '✓' : j + 1}</a>`; }).join('')}</div>
     </section>` : `<section style="${card(12, 16, 16)}">
       <div style="display: flex; justify-content: space-between; align-items: baseline">
         <span style="font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B655D; font-weight: 600">This week</span>
-        <a href="#plan" style="font-size: 13px; font-weight: 500">Full plan</a>
+        <span style="display: inline-flex; gap: 12px; align-items: baseline"><button type="button" data-act="storyreset" style="background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #B85C0E; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Reset to today</button><a href="#plan" style="font-size: 13px; font-weight: 500">Full plan</a></span>
       </div>
       <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center">${week}</div>
       ${S.fasting.often !== 'off' ? `<span style="font-size: 12px; color: #6B655D">Ring = fasting ${WEEKDAYS[S.fasting.day]}</span>` : ''}
@@ -2778,7 +2778,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 65;
+const APPV = 66;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -4483,6 +4483,13 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invsend') { await sendInvites(); }
   else if (act === 'hxhint') { hxHint(); }
   else if (act === 'hxshuf') { hxShuffle(); }
+  else if (act === 'storyreset') {
+    let n0 = 1; while (n0 <= DAYS.length && isDone(n0)) n0++;
+    if (n0 > DAYS.length) { toast('Every day is finished.'); return; }
+    const want = iso(addDays(today(), -(n0 - 1)));
+    if (want === S.profile.startDate) { toast('You are already on today’s day.'); return; }
+    S.profile.startDate = want; save(true); toast('Dates moved to today. Finished days are kept.'); rerender();
+  }
   else if (act === 'hpause') { if (!game || game.done || game.paused) return; game.paused = true; game.pausedAt = Date.now(); const o = document.createElement('div'); o.id = 'hpause'; o.className = 'cp-wrap'; o.style.background = 'rgba(20,16,12,.97)'; o.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:Outfit,sans-serif"><span style="font-size:34px;font-weight:800;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.4)">PAUSED</span><div style="display:flex;align-items:flex-end;gap:26px">${cbLabeled('restart', 54, 'hrestart', 'Restart')}${cbLabeled('play', 76, 'hresume', 'Resume')}${cbLabeled('close', 54, 'hend', 'End game')}</div></div>`; document.body.appendChild(o); }
   else if (act === 'hresume') { const o = $('#hpause'); if (o) o.remove(); if (game && game.paused) { game.started += Date.now() - game.pausedAt; game.paused = false; game.lastFind = Date.now(); } }
   else if (act === 'hrestart') { const o = $('#hpause'); if (o) o.remove(); if (game && game.hunt) await (game.wheel ? startWheelStage : startHuntStage)(game.hunt.b, game.hunt.s); else { game.paused = false; endGame(); } }
