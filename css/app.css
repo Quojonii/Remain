@@ -286,3 +286,9 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 
 .wc .wci.wwob{animation:wwob .6s ease-in-out}
 @keyframes wwob{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-12deg) scale(1.12)}35%{transform:rotate(10deg) scale(1.12)}55%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(4deg)}}
+
+#sbshow{display:none;position:fixed;left:14px;top:14px;z-index:60;width:40px;height:40px;border-radius:12px;border:1px solid #E0D9CE;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);place-items:center;cursor:pointer;padding:0}
+body.side-off #sbshow{display:grid}
+body.side-off nav.side-nav{display:none!important}
+body.side-off #sbshow ~ main{padding-top:84px!important}
+body.side-off #sbshow{top:20px;left:clamp(16px,3vw,40px)}

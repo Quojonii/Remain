@@ -189,7 +189,8 @@ function showSlide(i) {
 function sideNav(cur) {
   const items = [['home', 'Today', '#home'], ['plan', 'Plans', '#plans'], ['journal', 'Journal', '#journal'], ['prayer', 'Prayers', '#prayers'], ['verse', 'Memory verses', '#verse'], ['library', 'Library', '#library'], ['fast', 'Fasting', '#fast'], ['map', 'Journey map', '#map'], ['progress', 'Progress', '#progress'], ['goals', 'Goals', '#goals'], ['games', 'Games', '#games'], ['settings', 'Settings', '#settings']];
   const backup = S.lastBackup ? 'Last backup ' + agoText(parseIso(S.lastBackup)) : 'Not backed up yet';
-  return `<nav aria-label="Main" style="flex: 1 1 220px; max-width: 264px; box-sizing: border-box; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px; background: #FFFFFF; border-right: 1px solid #E8E3DC">
+  return `<button type="button" id="sbshow" data-act="sidetoggle" aria-label="Show menu" title="Show menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#4A453F" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><nav aria-label="Main" class="side-nav" style="position: relative; flex: 1 1 220px; max-width: 264px; box-sizing: border-box; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px; background: #FFFFFF; border-right: 1px solid #E8E3DC">
+  <button type="button" data-act="sidetoggle" aria-label="Hide menu" title="Hide menu" style="position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 10px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; padding: 0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#4A453F" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
   <a href="#home" style="display: flex; align-items: center; gap: 10px; padding: 0 10px; text-decoration: none; color: #1F1D1A">
     <span style="flex: 0 0 auto; width: 56px; height: 56px; border-radius: 14px; background: #B85C0E; display: grid; place-items: center">${LOGO(34)}</span>
     <span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 24px">Remain</span><span style="font-size: 13px; color: #6B655D">Rooted in the Word.</span></span>
@@ -2786,7 +2787,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 67;
+const APPV = 68;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3527,6 +3528,7 @@ function route() {
   const [r, a, b] = h.split('/');
   const prevR = prevRoute; prevRoute = r;
   if (r !== 'lib' && readSt) { clearTimeout(readSt.timer); readSt = null; }
+  document.body.classList.toggle('side-off', !!S.sideOff);
   applyTheme();
   clearInterval(heroTimer);
   { // hymn music plays through a game (play, stage pop-ups, results) and stops when the player leaves it
@@ -4491,6 +4493,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invsend') { await sendInvites(); }
   else if (act === 'hxhint') { hxHint(); }
   else if (act === 'hxshuf') { hxShuffle(); }
+  else if (act === 'sidetoggle') { S.sideOff = !S.sideOff; save(true); document.body.classList.toggle('side-off', !!S.sideOff); }
   else if (act === 'storyreset') { storyResetDo(); }
   else if (act === 'hpause') { if (!game || game.done || game.paused) return; game.paused = true; game.pausedAt = Date.now(); const o = document.createElement('div'); o.id = 'hpause'; o.className = 'cp-wrap'; o.style.background = 'rgba(20,16,12,.97)'; o.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:Outfit,sans-serif"><span style="font-size:34px;font-weight:800;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.4)">PAUSED</span><div style="display:flex;align-items:flex-end;gap:26px">${cbLabeled('restart', 54, 'hrestart', 'Restart')}${cbLabeled('play', 76, 'hresume', 'Resume')}${cbLabeled('close', 54, 'hend', 'End game')}</div></div>`; document.body.appendChild(o); }
   else if (act === 'hresume') { const o = $('#hpause'); if (o) o.remove(); if (game && game.paused) { game.started += Date.now() - game.pausedAt; game.paused = false; game.lastFind = Date.now(); } }
