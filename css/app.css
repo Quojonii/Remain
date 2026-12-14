@@ -289,6 +289,8 @@ input.vb.fl[type=text]{margin:0 2px;vertical-align:baseline}
 
 #sbshow{display:none;position:fixed;left:14px;top:14px;z-index:60;width:40px;height:40px;border-radius:12px;border:1px solid #E0D9CE;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);place-items:center;cursor:pointer;padding:0}
 body.side-off #sbshow{display:grid}
-body.side-off nav.side-nav{display:none!important}
+body.side-off nav.side-nav{position:fixed!important;left:0;top:0;bottom:0;width:264px;max-width:264px!important;z-index:70;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none;overflow-y:auto}
+body.side-off.side-peek nav.side-nav{transform:none;box-shadow:6px 0 24px rgba(0,0,0,.18)}
+body.side-off:not(.side-peek) nav.side-nav{visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
 body.side-off #sbshow ~ main{padding-top:84px!important}
 body.side-off #sbshow{top:20px;left:clamp(16px,3vw,40px)}

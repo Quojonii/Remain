@@ -575,6 +575,12 @@ function welcomeSheet() {
 }
 
 /* ---------- Fasting day ---------- */
+document.addEventListener('mousemove', (e) => {
+  const b = document.body; if (!b.classList.contains('side-off')) return;
+  const on = b.classList.contains('side-peek');
+  if (!on && e.clientX <= 6) b.classList.add('side-peek');
+  else if (on && e.clientX > 290) b.classList.remove('side-peek');
+});
 function storyResetDo() {
   let n0 = 1; while (n0 <= DAYS.length && isDone(n0)) n0++;
   if (n0 > DAYS.length) { toast('Every day is finished.'); return; }
@@ -2787,7 +2793,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 68;
+const APPV = 69;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -4493,7 +4499,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'invsend') { await sendInvites(); }
   else if (act === 'hxhint') { hxHint(); }
   else if (act === 'hxshuf') { hxShuffle(); }
-  else if (act === 'sidetoggle') { S.sideOff = !S.sideOff; save(true); document.body.classList.toggle('side-off', !!S.sideOff); }
+  else if (act === 'sidetoggle') { S.sideOff = !S.sideOff; save(true); document.body.classList.toggle('side-off', !!S.sideOff); document.body.classList.remove('side-peek'); }
   else if (act === 'storyreset') { storyResetDo(); }
   else if (act === 'hpause') { if (!game || game.done || game.paused) return; game.paused = true; game.pausedAt = Date.now(); const o = document.createElement('div'); o.id = 'hpause'; o.className = 'cp-wrap'; o.style.background = 'rgba(20,16,12,.97)'; o.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:Outfit,sans-serif"><span style="font-size:34px;font-weight:800;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.4)">PAUSED</span><div style="display:flex;align-items:flex-end;gap:26px">${cbLabeled('restart', 54, 'hrestart', 'Restart')}${cbLabeled('play', 76, 'hresume', 'Resume')}${cbLabeled('close', 54, 'hend', 'End game')}</div></div>`; document.body.appendChild(o); }
   else if (act === 'hresume') { const o = $('#hpause'); if (o) o.remove(); if (game && game.paused) { game.started += Date.now() - game.pausedAt; game.paused = false; game.lastFind = Date.now(); } }
