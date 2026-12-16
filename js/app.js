@@ -1184,14 +1184,19 @@ ${topbar(1100, `<div style="display: flex; gap: 6px">${tabA('#prayers', 'Open ·
 /* ---------- Memory verse practice ---------- */
 const vp = { wi: null, mode: 0, level: 0, typed: 0, slips: 0, built: [], list: false, wrong: null };
 const verseCache = {};
+const curW = () => { if (vp.my) { const m = (S.mylearn || []).find((x) => x.id === vp.my); return m ? { id: 'my:' + m.id, verse: m.ref, my: true, text: m.text } : { id: 'my:' + vp.my, verse: '', my: true, text: '' }; } return WEEKS[vp.wi]; };
+const curText = async () => { const w = curW(); return w.my ? w.text : await verseText(w.verse); };
 async function verseText(ref) { const k = S.profile.translation + ref; if (!verseCache[k]) verseCache[k] = (await getVerseText(S.profile.translation, ref).catch(() => '')).replace(/^[“"‘']+|[”"’']+$/g, ''); return verseCache[k]; }
 function viewVerse(wi, sub) {
   const reachedMax = weekOfN(curN());
-  if (wi == null || isNaN(wi)) wi = reachedMax;
+  const myId = typeof wi === 'string' && wi.startsWith('my:') ? wi.slice(3) : null;
+  const myOn = !!(myId && (S.mylearn || []).some((x) => x.id === myId));
+  if (myOn || wi == null || typeof wi === 'string' || isNaN(wi)) wi = reachedMax;
   wi = Math.min(Math.max(wi, 0), WEEKS.length - 1);
-  if (vp.wi !== wi) { Object.assign(vp, { wi, level: 0, typed: 0, slips: 0, built: [], wrong: null, ok: {} }); }
+  const key = myOn ? 'my:' + myId : wi;
+  if (vp.key !== key) { Object.assign(vp, { key, wi, my: myOn ? myId : null, level: 0, typed: 0, slips: 0, built: [], wrong: null, ok: {} }); }
   vp.list = sub === 'list';
-  const w = WEEKS[wi];
+  const w = vp.my ? curW() : WEEKS[wi];
   const tab = (on) => 'min-height:40px;border:0;border-radius:9px;font-size:13px;cursor:pointer;' + (on ? 'background:#FFFFFF;color:#1F1D1A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#6B655D');
   const coll = WEEKS.slice(0, reachedMax + 1).map((x, i) => i).filter((i) => i !== wi);
   const nextUp = coll.length ? WEEKS[coll[coll.length - 1]] : null;
@@ -1199,7 +1204,7 @@ function viewVerse(wi, sub) {
 <div style="width: min(100%, 520px); min-height: 100vh; box-sizing: border-box; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #1F1D1A; font-size: 14px; line-height: 1.5">
   <div style="display: flex; align-items: center; justify-content: space-between">
     <a href="#home" aria-label="Close practice" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E8E3DC; background: #FFFFFF; display: grid; place-items: center; color: #1F1D1A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
-    <span style="font-size: 13px; color: #6B655D">${weekLabel(wi)} verse · 3 min</span>
+    <span style="font-size: 13px; color: #6B655D">${vp.my ? 'My verse' : weekLabel(wi) + ' verse'} · 3 min</span>
     <span style="width: 44px"></span>
   </div>
 
@@ -1207,9 +1212,12 @@ function viewVerse(wi, sub) {
 
   <section id="practice" style="flex: 1; background: #FFFFFF; border: 1px solid #E8E3DC; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
     ${vp.list ? `<span style="font-size: 13px; font-weight: 600; color: #A9530C">Your collection · ${reachedMax + 1} of ${WEEKS.length}</span>
-      <div style="display: flex; flex-direction: column; gap: 8px">${WEEKS.slice(0, reachedMax + 1).map((x, i) => `<a href="#verse/${i}" style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid ${i === wi ? '#E0B88E' : '#EDE8E1'}; background: ${i === wi ? '#FBEEE2' : '#FBFAF8'}; text-decoration: none; color: #1F1D1A"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">${esc(pretty(x.verse))}</span><span style="font-size: 12px; color: #6B655D">${weekLabel(i)} · ${esc(shortTitle(x))}</span></span>${S.learned[x.id] ? '<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E">Learned</span>' : ''}</a>`).join('')}</div>`
+      <div style="display: flex; flex-direction: column; gap: 8px">${WEEKS.slice(0, reachedMax + 1).map((x, i) => `<a href="#verse/${i}" style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid ${i === wi ? '#E0B88E' : '#EDE8E1'}; background: ${i === wi ? '#FBEEE2' : '#FBFAF8'}; text-decoration: none; color: #1F1D1A"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">${esc(pretty(x.verse))}</span><span style="font-size: 12px; color: #6B655D">${weekLabel(i)} · ${esc(shortTitle(x))}</span></span>${S.learned[x.id] ? '<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E">Learned</span>' : ''}</a>`).join('')}</div>
+      <span style="font-size: 13px; font-weight: 600; color: #A9530C; margin-top: 8px">My verses to learn${(S.mylearn || []).length ? ' · ' + S.mylearn.length : ''}</span>
+      ${(S.mylearn || []).length ? `<div style="display: flex; flex-direction: column; gap: 8px">${S.mylearn.map((m) => `<div style="display: flex; align-items: center; gap: 8px"><a href="#verse/my:${m.id}" style="flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid #EDE8E1; background: #FBFAF8; text-decoration: none; color: #1F1D1A"><span style="font-weight: 600">${esc(pretty(m.ref))}</span>${S.learned['my:' + m.id] ? '<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E3EFE6; color: #2F5F3E">Learned</span>' : ''}</a><button type="button" data-act="mydel" data-id="${m.id}" aria-label="Remove ${esc(m.ref)} from my list" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 13px; color: #6B655D">Remove</button></div>`).join('')}</div>` : '<span style="font-size: 13px; color: #6B655D">Select one or more verses while you read, then tap Learn. They show up here.</span>'}`
     : `<span style="font-size: 13px; font-weight: 600; color: #A9530C">${esc(pretty(w.verse))}</span><div id="vbody" style="display: flex; flex-direction: column; gap: 16px; flex: 1">Loading…</div>`}
   </section>
+  ${vp.list ? '' : `<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><button type="button" data-act="vsay" style="min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #D9D2C8; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1F1D1A">${SPEECH ? 'Say it' : 'I said it from memory'}</button><span id="vsayn" role="status" style="font-size: 13px; color: #6B655D; flex: 1; min-width: 0">${SPEECH ? 'Tap, then say the verse. I will listen.' : 'Your browser cannot listen. Say it out loud, then tap.'}</span>${vp.my ? `<button type="button" data-act="mydel" data-id="${vp.my}" style="background: none; border: 0; padding: 6px 0; font: inherit; font-size: 13px; color: #6B655D; text-decoration: underline">Remove from my list</button>` : ''}</div>`}
 
   <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #FBEEE2">
     <span style="font-size: 13px; color: #3A2A1C"><strong style="color: #8A440A">Practise as often as you like.</strong> ${nextUp ? `Next up: ${esc(pretty(nextUp.verse))} from your collection.` : 'Each week adds a new verse to your collection.'}</span>
@@ -1220,9 +1228,10 @@ function viewVerse(wi, sub) {
   </div>
 </div></div>`;
 }
+const SPEECH = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 async function fillPractice() {
   const el = $('#vbody'); if (!el) return;
-  const w = WEEKS[vp.wi], text = await verseText(w.verse);
+  const text = await curText();
   if (!$('#vbody')) return;
   if (!text) { el.textContent = 'This verse couldn’t be loaded.'; return; }
   const words = text.split(/\s+/);
@@ -2793,7 +2802,7 @@ function viewResults() {
 
 /* ---------- Accounts, sync and friends ---------- */
 let C = null, cloudLoading = null;
-const APPV = 69;
+const APPV = 70;
 const net = { user: null, friends: [], games: [], unsub: [], pushT: null, applying: false, lastRemote: 0, seenInv: new Set(), avail: true };
 const deviceId = (() => { try { let d = localStorage.getItem('remain.device'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('remain.device', d); } return d; } catch (e) { return 'web'; } })();
 const syncOn = () => { try { return localStorage.getItem('remain.sync') !== 'off'; } catch (e) { return true; } };
@@ -3560,7 +3569,7 @@ function route() {
   else if (r === 'journal') html = viewJournal();
   else if (r === 'prayers') html = viewPrayers(a);
   else if (r === 'myverses') html = viewMyVerses();
-  else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : +a, b); after = () => { fillPractice(); mvLink(); }; }
+  else if (r === 'verse') { html = viewVerse(a == null || a === '' ? null : String(a).startsWith('my:') ? a : +a, b); after = () => { fillPractice(); mvLink(); }; }
   else if (r === 'settings') { html = viewSettings(); if (a) after = () => { const t = $('#' + a); if (t) t.scrollIntoView({ block: 'start' }); }; }
   else if (r === 'fast' || fastHome) html = viewFast();
   else if (r === 'map') html = viewMap();
@@ -4008,12 +4017,13 @@ function verseSheet(span) {
       <p style="margin: 0; font-size: 15px; color: #4A453F; max-height: 90px; overflow: auto">${esc(text)}</p>
       <div style="display: flex; align-items: center; gap: 10px">${HV_COL.map((col, i) => `<button type="button" data-hc="${i}" aria-label="Highlight ${['yellow', 'green', 'blue'][i]}" style="width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; background: ${col}; border: ${on && (e.c || 0) === i ? '3px solid #B85C0E' : '2px solid #E1DBD2'}; cursor: pointer"></button>`).join('')}<span style="font-size: 13px; color: #6B655D">${on ? 'Saved to My verses' : 'Pick a colour to save it'}</span></div>
       <textarea id="vnote" rows="2" placeholder="Add a note (optional)" style="width: 100%; box-sizing: border-box; border: 1px solid #E1DBD2; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px">${on ? esc(e.n || '') : ''}</textarea>
-      <div style="display: flex; align-items: center; justify-content: space-between"><a href="#myverses" data-vclose style="font-size: 14px; font-weight: 600">My verses${hvList().length ? ' (' + hvList().length + ')' : ''}</a><span style="display: flex; gap: 14px">${on ? '<button type="button" data-vrm style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; color: #6B655D; text-decoration: underline; cursor: pointer">Remove</button>' : ''}<button type="button" data-vclose style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; font-weight: 600; color: #B85C0E; cursor: pointer">Done</button></span></div></div>`;
+      <div style="display: flex; align-items: center; justify-content: space-between"><button type="button" data-vlearn style="background: none; border: 0; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 600; color: #B85C0E">Learn this verse</button><a href="#myverses" data-vclose style="font-size: 14px; font-weight: 600">My verses${hvList().length ? ' (' + hvList().length + ')' : ''}</a><span style="display: flex; gap: 14px">${on ? '<button type="button" data-vrm style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; color: #6B655D; text-decoration: underline; cursor: pointer">Remove</button>' : ''}<button type="button" data-vclose style="background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; font-weight: 600; color: #B85C0E; cursor: pointer">Done</button></span></div></div>`;
   };
   draw(); document.body.appendChild(o);
   const set = (patch) => { const old = S.hv[k] && !S.hv[k].del ? S.hv[k] : { c: 0, n: '', t: text, r: hvName(b, c, v) }; S.hv[k] = Object.assign({}, old, { t: text, r: hvName(b, c, v), at: Date.now() }, patch); save(true); paintVerse(k); };
   o.addEventListener('click', (ev) => {
     const hc = ev.target.closest('[data-hc]'); if (hc) { const note = o.querySelector('#vnote').value; set({ c: +hc.dataset.hc, n: note }); draw(); return; }
+    if (ev.target.closest('[data-vlearn]')) { o.remove(); learnSpans([span]); return; }
     if (ev.target.closest('[data-vrm]')) { S.hv[k] = { del: 1, at: Date.now() }; save(true); paintVerse(k); draw(); return; }
     if (ev.target.closest('[data-vclose]') || ev.target === o) { const n = o.querySelector('#vnote'); if (n && S.hv[k] && !S.hv[k].del && n.value !== (S.hv[k].n || '')) set({ n: n.value }); o.remove(); }
   });
@@ -4021,6 +4031,63 @@ function verseSheet(span) {
 }
 document.addEventListener('click', (e) => { const s = e.target.closest && e.target.closest('.vs'); if (s) verseSheet(s); });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('vs')) { e.preventDefault(); verseSheet(e.target); } });
+const normW = (x) => x.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
+function lcsLen(a, b) { const m = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)); for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = a[i - 1] === b[j - 1] ? m[i - 1][j - 1] + 1 : Math.max(m[i - 1][j], m[i][j - 1]); return m[a.length][b.length]; }
+async function saySay(btn) {
+  const note = $('#vsayn'), set = (x) => { if (note) note.textContent = x; };
+  if (!SPEECH) { markLearned(); set('Marked as learned. Well done.'); return; }
+  const text = await curText(); if (!text) { set('This verse is not loaded yet.'); return; }
+  const rec = new SPEECH(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+  btn.disabled = true; set('Listening… say the verse now.');
+  rec.onresult = (ev) => {
+    const want = normW(text); let best = 0;
+    for (let i = 0; i < ev.results[0].length; i++) { const got = normW(ev.results[0][i].transcript); best = Math.max(best, lcsLen(want, got) / Math.max(want.length, 1)); }
+    if (best >= 0.85) { set('Yes, that is it. Well done!'); markLearned(); } else set('Not quite (' + Math.round(best * 100) + '% matched). Try again, or practise once more.');
+  };
+  rec.onerror = (ev) => set(ev.error === 'not-allowed' ? 'Allow the microphone to use this.' : ev.error === 'no-speech' ? 'I did not hear anything. Try again.' : 'Could not listen. Try again.');
+  rec.onend = () => { btn.disabled = false; };
+  try { rec.start(); } catch (e) { btn.disabled = false; set('Could not start listening.'); }
+}
+const vsText = (sp) => { const sup = sp.querySelector('sup'); return sp.textContent.slice(sup ? sup.textContent.length : 0).replace(/\s+/g, ' ').trim(); };
+function learnRef(spans) {
+  const P = spans.map((sp) => sp.dataset.vk.split(':').map(Number)), f = P[0], l = P[P.length - 1];
+  if (P.length === 1) return hvName(...f);
+  if (f[0] === l[0] && f[1] === l[1]) return hvName(...f) + '–' + l[2];
+  return hvName(...f) + ' – ' + hvName(...l);
+}
+function learnSpans(spans) {
+  if (!spans.length) return;
+  const ref = learnRef(spans), text = spans.map(vsText).join(' ');
+  S.mylearn = S.mylearn || [];
+  let m = S.mylearn.find((x) => x.ref === ref);
+  if (!m) { m = { id: Date.now().toString(36), ref, text, at: Date.now() }; S.mylearn.push(m); save(true); toast('Added to your verses to learn.'); }
+  location.hash = '#verse/my:' + m.id;
+}
+function saveSpans(spans) {
+  S.hv = S.hv || {};
+  spans.forEach((sp) => { const k = sp.dataset.vk, [b, c, v] = k.split(':').map(Number), old = S.hv[k] && !S.hv[k].del ? S.hv[k] : { c: 0, n: '' }; S.hv[k] = Object.assign({}, old, { t: vsText(sp), r: hvName(b, c, v), at: Date.now() }); paintVerse(k); });
+  save(true); toast(spans.length > 1 ? spans.length + ' verses saved.' : 'Verse saved.');
+}
+function selSpans() {
+  const s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return [];
+  const r = s.getRangeAt(0); return [...document.querySelectorAll('.vs')].filter((sp) => r.intersectsNode(sp));
+}
+let selTimer;
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const L = selSpans(); let bar = document.getElementById('selbar');
+    if (!L.length) { bar?.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'selbar';
+      bar.style.cssText = 'position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: #1F1D1A; box-shadow: 0 6px 24px rgba(0,0,0,.3)';
+      bar.innerHTML = '<button type="button" data-sb="save" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: #FFFFFF; color: #1F1D1A; font-weight: 600; font-size: 14px">Save</button><button type="button" data-sb="learn" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: #C9650F; color: #FFFFFF; font-weight: 600; font-size: 14px">Learn</button>';
+      bar.addEventListener('mousedown', (e) => e.preventDefault());
+      bar.addEventListener('click', (e) => { const b = e.target.closest('[data-sb]'); if (!b) return; const sp = selSpans(); window.getSelection().removeAllRanges(); bar.remove(); if (b.dataset.sb === 'save') saveSpans(sp); else learnSpans(sp); });
+      document.body.appendChild(bar);
+    }
+  }, 250);
+});
 function mvLink() {
   if (document.getElementById('mvl')) return; const h = document.querySelector('main h1, #app h1'); if (!h) return;
   const n = hvList().length, a = document.createElement('a'); a.id = 'mvl'; a.href = '#myverses'; a.textContent = 'My saved verses' + (n ? ' (' + n + ')' : '') + ' →';
@@ -4306,7 +4373,7 @@ document.addEventListener('input', (e) => {
   else if (t.id === 'find') { planState.q = t.value; const v = t.value; app().innerHTML = viewPlan(); const el = $('#find'); el.focus(); el.setSelectionRange(v.length, v.length); }
   else if (t.id === 'firstLetters') {
     const ch = t.value.slice(-1); t.value = ''; if (!ch) return;
-    verseText(WEEKS[vp.wi].verse).then((text) => { const words = text.split(/\s+/); if (firstLetter(words[vp.typed]).toLowerCase() === ch.toLowerCase()) { vp.typed++; vp.wrong = false; } else { vp.slips++; vp.wrong = true; } fillPractice().then(() => { if (vp.typed >= words.length) markLearned(); }); });
+    curText().then((text) => { const words = text.split(/\s+/); if (firstLetter(words[vp.typed]).toLowerCase() === ch.toLowerCase()) { vp.typed++; vp.wrong = false; } else { vp.slips++; vp.wrong = true; } fillPractice().then(() => { if (vp.typed >= words.length) markLearned(); }); });
   }
   else if (t.dataset.act === 'textsize') { S.profile.textSize = +t.value; save(); }
   else if (t.dataset.set && t.type !== 'date' && t.type !== 'time' && t.tagName !== 'SELECT') setPath(t.dataset.set, t.value);
@@ -4333,7 +4400,7 @@ document.addEventListener('input', (e) => { if (e.target.classList && e.target.c
 document.addEventListener('keydown', (e) => { const t = e.target; if (t.classList && t.classList.contains('vb') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); vbCheck(t, true); } });
 let lastSteps = '';
 function stepChanged(n) { const s = stepStates(n).join(); const ch = s !== lastSteps; lastSteps = s; return ch; }
-function markLearned() { const w = WEEKS[vp.wi]; if (!S.learned[w.id]) { S.learned[w.id] = iso(today()); save(true); toast('Well done! ' + pretty(w.verse) + ' is in your collection as learned.'); } }
+function markLearned() { const w = curW(); if (!S.learned[w.id]) { S.learned[w.id] = iso(today()); save(true); toast('Well done! ' + pretty(w.verse) + ' is in your collection as learned.'); } }
 document.addEventListener('change', (e) => {
   const t = e.target, act = t.dataset.act, n = curDayFromHash();
   if (t.dataset.share) { updateWa(); return; }
@@ -4424,10 +4491,12 @@ document.addEventListener('click', async (e) => {
   else if (act === 'delprayer') { S.prayers = S.prayers.filter((x) => x.id !== t.dataset.id); answering = null; save(); rerender(); }
   else if (act === 'vmode') { vp.mode = +t.dataset.i; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; vp.ok = {}; vp.level = 0; rerender(); }
   else if (act === 'vhide') { if (vp.level < 4) vp.level++; vp.ok = {}; fillPractice(); }
+  else if (act === 'mydel') { const id = t.dataset.id; S.mylearn = (S.mylearn || []).filter((x) => x.id !== id); delete S.learned['my:' + id]; save(true); toast('Removed from your list.'); if (vp.my === id) location.hash = '#verse/0/list'; else rerender(); }
+  else if (act === 'vsay') saySay(t);
   else if (act === 'vshow') { vp.level = 0; vp.ok = {}; fillPractice(); }
   else if (act === 'vreset' || act === 'vagain') { if (act === 'vagain' && !vp.list) e.preventDefault(); vp.level = 0; vp.typed = 0; vp.slips = 0; vp.built = []; vp.wrong = null; vp.ok = {}; if (!vp.list) fillPractice(); }
   else if (act === 'piece') {
-    const text = await verseText(WEEKS[vp.wi].verse), parts = phrases(text), i = +t.dataset.i;
+    const text = await curText(), parts = phrases(text), i = +t.dataset.i;
     if (i === vp.built.length) { vp.built.push(i); vp.wrong = null; } else vp.wrong = i;
     await fillPractice(); if (vp.built.length === parts.length) markLearned();
   }
